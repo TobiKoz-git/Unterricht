@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skizzen für neue Lernapps</title>
+<style>
+:root{--ink:#20303d;--ink2:#566572;--rot:#b8322a;--linie:#c9d3da;--schrift:Bahnschrift,"DIN Alternate","Roboto Condensed","Arial Narrow",Arial,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:#dfe5e9;color:var(--ink);font:17px/1.42 var(--schrift)}
+h1,h2,h3,p,ol,ul,dl,dd{margin:0;padding:0}
+a{color:inherit}:focus-visible{outline:3px solid #1b5fd0;outline-offset:2px}
+main{max-width:1440px;margin:auto;padding:26px 22px 50px}
+h1{font-size:34px;font-weight:600;line-height:1.1}.vor{max-width:80ch;margin:8px 0 18px}
+h2{font-size:27px;font-weight:600;margin:38px 0 4px}h2+p{max-width:80ch;margin-bottom:14px}
+#folge{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 26px;list-style:none;counter-reset:f}
+#folge li{counter-increment:f;border-bottom:1px solid #b4c1ca}#folge a{display:flex;gap:10px;padding:9px 0;text-decoration:none;min-height:44px}#folge a:hover b{text-decoration:underline}
+#folge a:before{content:counter(f);min-width:22px;color:var(--ink2)}#folge span{color:var(--ink2);margin-left:auto;white-space:nowrap}
+.blatt{background:#fff;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);margin-bottom:20px;scroll-margin-top:14px}
+.bild{background:#fbfcfd linear-gradient(#e3edf4 1px,transparent 1px) 0 0/100% 20px;border-right:1px solid var(--linie);padding:14px;display:flex;align-items:center}
+.bild svg{width:100%;display:block}
+.text{padding:18px 24px 20px}h3{font-size:25px;font-weight:600;line-height:1.15}.meta{color:var(--ink2);margin-bottom:9px}
+dl{display:grid;grid-template-columns:92px 1fr;gap:7px 14px;margin-top:11px}dt{color:var(--ink2)}.offen{color:var(--rot)}
+svg text{font-family:var(--schrift);fill:var(--ink)}
+.rollen{overflow-x:auto;background:#fff;padding:6px 22px 14px}table{border-collapse:collapse;width:100%;min-width:760px}th,td{text-align:left;vertical-align:top;padding:8px 16px 8px 0;border-bottom:1px solid var(--linie);font-weight:400}thead th{font-weight:600}tr:last-child>*{border:0}
+@media(max-width:900px){main{padding:18px 12px}.blatt{grid-template-columns:minmax(0,1fr)}.bild{border-right:0;border-bottom:1px solid var(--linie);padding:8px}.text{padding:14px}dl{grid-template-columns:minmax(0,1fr);gap:0}dd{margin-bottom:7px}h1{font-size:27px}}
+@media print{body{background:#fff}.blatt{break-inside:avoid;border:1px solid #999}}
+</style>
+</head>
+<body>
+<main>
+<h1>Skizzen für neue Lernapps</h1>
+<p class="vor">Elf Ideen, vier für Mechatroniker LF 1 und sieben für LF 4. Die Bilder zeigen den Hauptbildschirm, nicht das fertige Aussehen. Rot steht, was vor dem Bauen zu entscheiden ist. Vorgeschlagene Reihenfolge:</p>
+<ol id="folge"></ol>
+<h2>Mechatroniker, Lernfeld 1</h2>
+<p>Alle vier Apps benutzen dieselben Anlagen. Wer das Schiebetor im System-Zerleger zerlegt hat, färbt es danach ein, legt seine Flüsse und sucht am Ende seinen Fehler.</p>
+<div id="mech"></div>
+<h2>Inhalt für den System-Zerleger, zum Gegenlesen</h2>
+<p>Drei Anlagen für den Anfang. Aus dieser Tabelle entstehen später die richtigen Zuordnungen in allen vier Apps.</p>
+<div class="rollen"><table><thead><tr><th>Teilsystem</th><th>Teilfunktion</th><th>Funktionseinheit</th></tr></thead><tbody id="inhalt"></tbody></table></div>
+<h2>Elektroniker, Lernfeld 4</h2>
+<p>Ergänzen PC-Werkstatt, Foto-Reise und PC-Konfigurator.</p>
+<div id="lf4"></div>
+</main>
+<script>
+'use strict';
+/* ===== Zeichenhilfen ===== */
+const I='#20303d',G='#8897a3',E='#d9534a',S='#3d9bd8',N='#e2b400',W='#fff';
+const R=(x,y,w,h,f=W,s=I,d='',r=4)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" stroke="${s}" stroke-width="2" ${d?`stroke-dasharray="${d}"`:''}/>`;
+const T=(x,y,t,g=15,a='start',f=I,b=400)=>`<text x="${x}" y="${y}" font-size="${g}" text-anchor="${a}" style="fill:${f}" font-weight="${b}">${t}</text>`;
+const L=(p,s=I,w=2,d='')=>`<polyline points="${p}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linejoin="round" ${d?`stroke-dasharray="${d}"`:''}/>`;
+const C=(x,y,r,f=W,s=I)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${s}" stroke-width="2"/>`;
+const P=(x1,y1,x2,y2,c=I,w=3,d='')=>{const a=Math.atan2(y2-y1,x2-x1),k=6+w*1.6,q=t=>`${x2-k*Math.cos(a+t)},${y2-k*Math.sin(a+t)}`;return L(`${x1},${y1} ${x2-k*.7*Math.cos(a)},${y2-k*.7*Math.sin(a)}`,c,w,d)+`<polygon points="${x2},${y2} ${q(.45)} ${q(-.45)}" fill="${c}"/>`};
+const K=(x,y,w,t,f=W,s=I,d='')=>R(x,y,w,32,f,s,d,5)+T(x+w/2,y+21,t,14,'middle');           // Karte
+const B=(x,y,w,t)=>R(x,y,w,36,I,I)+T(x+w/2,y+24,t,15,'middle','#fff',600);                   // Knopf
+const bild=(name,i)=>`<svg viewBox="0 0 720 420" role="img" aria-label="Bildschirmskizze ${name}">${R(2,2,716,416,'#fff',I,'',8)}${L('2,40 718,40')}${T(16,27,name,17,'start',I,600)}${i}</svg>`;
+/* Schiebetor, f = Farben je Bauteil */
+const tor=(x,y,k,f={})=>{const z=n=>f[n]||W;let s='';for(let i=0;i<9;i++)s+=L(`${40+i*22},34 ${40+i*22},118`,I,2);
+return `<g transform="translate(${x} ${y}) scale(${k})">${R(0,10,16,134,z('pfosten'))}${R(262,10,16,134,z('pfosten'))}${R(20,24,200,104,z('tor'),I,'',2)}${s}${R(20,128,200,9,z('zahn'),I,'2 2',0)}${L('0,146 330,146',I,4)}${C(240,132,11,z('getriebe'))}${C(240,132,3,I)}${R(226,86,30,34,z('motor'))}${R(288,64,40,56,z('steuer'))}${T(308,97,'St',14,'middle')}${L('256,102 288,102',f.kabel||I,3)}${C(8,2,7,z('leuchte'))}${R(-20,82,14,14,z('licht'))}${L('-6,89 262,89',E,1.5,'5 5')}${R(334,96,16,24,z('taster'))}${L('328,108 334,108')}</g>`};
+const EH={an:['Antriebseinheit','#e39bc4'],ue:['Energieübertragungseinheit','#a9d8f3'],st:['Stütz- und Trageinheit','#b9dfc0'],ar:['Arbeitseinheit','#e58a84'],re:['Steuerungs- und Regelungseinheit','#f2c85c'],ve:['Ver- und Entsorgungseinheit','#cbab93']};
+
+/* ===== Skizzen ===== */
+const zeile=(y,a,b,leer)=>K(372,y,140,a)+L(`512,${y+16} 526,${y+16}`)+K(526,y,176,leer?'Teilfunktion?':b,leer?'#fff8dc':W,leer?E:I,leer?'5 4':'');
+const M=[
+{id:'zerleger',n:'System-Zerleger',u:'mittel bis groß',m:'Standards 1.1.1 und 1.2.1, Übungspaket 1',
+ z:'Eine Anlage in Teilsysteme zerlegen und zu jedem Teilsystem die Teilfunktion nennen.',
+ b:tor(26,96,.86,{motor:'#ffe9a8'})+L('236,170 236,150',G,2,'4 4')+T(30,72,'Teil antippen und herausziehen',14)+K(372,54,140,'Schiebetor',I).replace(/fill:#20303d/,'fill:#fff')+K(526,54,176,'Zufahrt sperren, freigeben')+T(372,108,'Teilsysteme',13,'start',G)+T(526,108,'Teilfunktionen',13,'start',G)+zeile(116,'Antrieb','',1)+zeile(156,'Übertragung','Bewegung übertragen')+zeile(196,'Führung','stützen und führen')+K(372,236,140,'hierher ziehen','#fff8dc',E,'5 4')+T(30,300,'Funktionen',14)+['wandeln','übertragen','speichern','stützen','steuern'].map((t,i)=>K(26+i*104,310,96,t)).join('')+B(570,362,132,'Prüfen')+T(30,386,'Eine Ebene tiefer: Motor zerlegen',15,'start',I,600),
+ a:'Hauptfunktion festlegen, Teilsysteme aus der Zeichnung ziehen, je eine Teilfunktion zuordnen, danach ein Teilsystem weiter zerlegen (Motor in Welle, Wicklung, Anschluss, Gehäuse). Stufe 1 mit Karten, Stufe 2 ohne Vorgaben, Stufe 3 eigene Anlage aus dem Betrieb mit Ausdruck.',
+ i:'Schiebetor, Akkuschrauber, Ständerbohrmaschine. Später Transportband und Sortieranlage.',
+ f:'Bauteil statt Funktion genannt, Ebenen gemischt (Wicklung neben Fräsmaschine), Haupt- und Teilfunktion verwechselt.',
+ o:'',fertig:'../MECH-LF01/System-Zerleger/index.html'},
+{id:'einheiten',n:'Funktionseinheiten färben',u:'klein, nutzt die 3D-Modelle des Zerlegers',m:'Übungspaket 1, Aufgaben 3 und 4',
+ z:'Bauteile einer der sechs Funktionseinheiten zuordnen und die Wahl begründen.',
+ b:Object.values(EH).map((e,i)=>R(18,58+i*46,258,38,e[1],i==1?I:'#9aa7b1','',5)+T(28,83+i*46,e[0],15,'start',I,i==1?600:400)).join('')+tor(330,100,.98,{motor:EH.an[1],getriebe:EH.ue[1],pfosten:EH.st[1],steuer:EH.re[1],kabel:'#8a6248'})+T(330,72,'Stift wählen, Bauteil antippen',14)+R(330,278,370,54,'#fff8dc',N)+T(342,300,'Zahnstange: Warum Energieübertragung?',15,'start',I,600)+T(342,321,'Sie leitet die Bewegung an das Tor weiter.',14)+T(18,388,'4 von 10 Bauteilen gefärbt',15)+B(570,362,132,'Prüfen'),
+ a:'Stift wählen, Bauteile färben, prüfen. Bei jedem Fehler fragt die App nach: Was tut das Teil? Zum Schluss die Gegenprobe: Welche Einheit fehlt, wenn dieses Teil ausfällt?',
+ i:'Dieselben Anlagen. Die sechs Farben entsprechen denen im Lehrbuch.',
+ f:'Getriebe als Antrieb, Sensor als Arbeitseinheit, Schaltschrank nur als Gehäuse gesehen.',
+ o:'Im alten Lernmodul steht das Getriebe des Akkuschraubers in zwei Einheiten. Vorschlag: nur Energieübertragung. Außerdem nennt es die sechs Einheiten „nach DIN EN 61346“. Diese Norm regelt Strukturierung und Kennzeichnung und ist durch DIN EN 81346 ersetzt. Vorschlag: Normbezug weglassen.'},
+{id:'fluesse',n:'Flüsse legen',u:'mittel',m:'Standards 1.2.1 und 1.3.1, Arbeitspaket Blockschaltbild',
+ z:'Energie-, Stoff- und Informationsfluss in ein Blockschaltbild eintragen.',
+ b:R(20,58,520,226,'none',G,'8 6')+T(30,78,'Systemgrenze',13,'start',G)+[[40,96,'Schlüsseltaster'],[210,96,'Steuerung'],[40,176,'Lichtschranke'],[210,216,'Motor'],[330,216,'Getriebe'],[446,216,'Tor']].map((q,i)=>R(q[0],q[1],[130,120,130,90,90,74][i],46,'#eef2f5')+T(q[0]+[65,60,65,45,45,37][i],q[1]+28,q[2],15,'middle')).join('')+P(170,119,210,119,N,6)+P(170,199,238,142,N,6)+P(255,142,255,216,N,6)+P(300,239,330,239,E,6)+P(420,239,446,239,E,6,'6 5')+P(552,76,330,108,E,6)+P(196,310,238,262,E,6)+T(158,320,'Netz',14)+T(556,72,'Netz',14)+T(560,122,'Pfeile',14)+[[E,'Energie'],[S,'Stoff'],[N,'Information']].map((q,i)=>P(560,146+i*36,606,146+i*36,q[0],7)+T(616,151+i*36,q[1],15)).join('')+R(20,336,520,60,'#fdeceb',E)+T(32,360,'Das Tor bewegt sich nicht.',15,'start',I,600)+T(32,382,'Zwischen Getriebe und Tor kommt keine Energie an.',14)+B(560,350,142,'Anlage starten'),
+ a:'Erst die Black Box mit Ein- und Ausgangsgrößen, dann das System öffnen und Pfeile zwischen die Blöcke ziehen. „Anlage starten“ zeigt, wo der Fluss abreißt.',
+ i:'Transportband zum Einstieg, Schiebetor (ohne Stofffluss), Ständerbohrmaschine, Sortieranlage. Umschalter für englische Begriffe.',
+ f:'Signal als Energie gezeichnet, Verluste (Wärme) vergessen, Pfeilrichtung vertauscht, Bediener in das System gesetzt.',
+ o:''},
+{id:'stillstand',n:'Stillstand',u:'klein bis mittel',m:'Fortsetzung zu den ersten drei Apps',
+ z:'Mit dem Wissen über Teilsysteme einen Fehler eingrenzen.',
+ b:R(20,56,330,58,'#fdeceb',E)+T(32,80,'Störung 3 von 8',14)+T(32,102,'Der Motor läuft, das Tor bleibt stehen.',16,'start',I,600)+tor(36,146,.84)+T(380,72,'Welche Einheiten scheiden aus?',15,'start',I,600)+Object.values(EH).map((e,i)=>R(380,84+i*36,322,30,[0,4,5].includes(i)?'#edf0f2':e[1],G,'',4)+T(392,104+i*36,e[0],14,'start',[0,4,5].includes(i)?G:I)+([0,4,5].includes(i)?L(`388,${99+i*36} 640,${99+i*36}`,G,1.5):'')).join('')+T(20,326,'Prüfungen',15,'start',I,600)+['Sichtprüfung Zahnstange','Spannung am Motor','Signal Lichtschranke'].map((t,i)=>K(20+i*184,338,176,t)).join('')+B(580,336,122,'Festlegen')+T(20,396,'Verbraucht: 1 von 4 Prüfungen',14),
+ a:'Störung lesen, Einheiten ausschließen, mit wenigen Prüfungen den Fehler finden und in einem Satz begründen. Jede unnötige Prüfung kostet Zeit.',
+ i:'Je Anlage zwei bis drei Störungen, zum Beispiel lose Zahnstange, verschmutzte Lichtschranke, rutschende Kupplung.',
+ f:'Sofort das Bauteil tauschen, laufende Einheiten verdächtigen, Signal und Energie verwechseln.',
+ o:'Die Störungen sind erfunden. Passen sie zu Ihren Anlagen in der Schule?'}
+];
+const bits=[0,0,1,0,1,0,0,0];
+const F=[
+{id:'drucker',n:'Der 3D-Drucker druckt nicht',u:'groß',m:'LS03 UE07, Standards 4.9.1 und 4.9.2',
+ z:'Einen Netzwerkfehler in sinnvoller Reihenfolge eingrenzen und melden.',
+ b:R(20,56,330,250,'#f4f7f9')+L('190,56 190,210')+L('20,210 350,210')+T(30,76,'Büro 1',14,'start',G)+T(200,76,'Büro 2',14,'start',G)+T(30,230,'Flur',14,'start',G)+R(36,96,56,30)+T(64,116,'PC 1',13,'middle')+R(110,96,56,30)+T(138,116,'PC 2',13,'middle')+R(110,158,66,36,'#fff8dc',E)+T(143,181,'3D',14,'middle')+R(226,120,66,36)+T(259,143,'MFP',14,'middle')+R(150,242,120,50)+T(210,264,'Router, Switch',13,'middle')+T(210,282,'NAS',13,'middle')+L('143,194 143,226 190,226 190,242',S)+L('64,126 64,250 150,250',S)+L('100,218 100,262 150,262',S)+L('138,126 138,140 100,140 100,218',S)+L('259,156 259,226 230,226 230,242',S)+R(370,56,332,196,I)+['&gt; ipconfig','   IPv4-Adresse 192.168.40.101','&gt; ping 192.168.40.1','   Antwort in 1 ms','&gt; ping 192.168.40.21','   Zeitüberschreitung'].map((t,i)=>T(384,84+i*27,t,15,'start','#d8e6ef')).join('')+T(370,280,'Als Nächstes prüfen',15,'start',I,600)+['Kabel, LED','ipconfig','ping','Druckermenü'].map((t,i)=>K(370+(i%2)*170,292+Math.floor(i/2)*40,162,t)).join('')+B(20,364,190,'Störung melden'),
+ a:'Im Büroplan Geräte antippen, Kabel und LEDs ansehen, Befehle eingeben, Druckermenü öffnen, Fehlermeldung schreiben. Danach Zufallsfehler.',
+ i:'Netz, Adressen und Büroplan der LS03.',f:'Neustart zuerst, Drucker getauscht ohne Prüfung, falsches Ziel beim ping, Adresse nur überflogen.',o:''},
+{id:'bit',n:'Bit-Schalter',u:'klein',m:'LS02 UE04, LS03 UE04 und UE08, Standard 4.2.2',
+ z:'Dual, dezimal und hexadezimal umrechnen und die Subnetzmaske verstehen.',
+ b:bits.map((v,i)=>T(58+i*56,78,2**(7-i),15,'middle',G)+R(38+i*56,90,40,74,v?'#ffe9a8':'#edf0f2',I,'',20)+C(58+i*56,v?110:144,15,v?N:W)+T(58+i*56,190,v,20,'middle',I,600)).join('')+[['dezimal','40'],['dual','0010 1000'],['hex','28']].map((q,i)=>T(510,96+i*44,q[0],15,'start',G)+T(590,98+i*44,q[1],22,'start',I,600)).join('')+L('20,216 700,216',G,1)+T(20,244,'Gleiches Netz?',16,'start',I,600)+[['PC',192,168,40,101],['Drucker',192,168,4,21],['Maske',255,255,255,0]].map((z,i)=>T(20,276+i*30,z[0],15)+z.slice(1).map((o,j)=>T(138+j*52,276+i*30,o+(j<3?'.':''),18,'end')).join('')).join('')+R(200,254,46,92,'none',E,'5 4')+K(420,268,100,'ja')+K(532,268,100,'nein')+B(420,340,212,'Bits nebeneinander zeigen'),
+ a:'Frei schalten und zusehen, dann Zielzahlen einstellen, dann Adresse und Maske übereinanderlegen. Zusatz: Warum zeigt der Explorer 2 TB als 1,81 TB?',
+ i:'Zahlen 0 bis 255 zufällig, Adressen aus dem Büronetz.',f:'Stellenwerte von links gezählt, führende Nullen weggelassen, 1000 und 1024 verwechselt.',o:''},
+{id:'waage',n:'Angebots-Waage',u:'klein bis mittel',m:'LS01 UE09 und UE10, Standard 4.5.1',
+ z:'Angebote rechnerisch und nach Gewichtung vergleichen.',
+ b:T(20,68,'Was ist dem Kunden wichtig?',16,'start',I,600)+[['Preis',30],['Leistung',25],['Garantie',25],['Lieferzeit',20]].map((q,i)=>T(20,104+i*46,q[0],16)+L(`110,${99+i*46} 290,${99+i*46}`,G,5)+C(110+q[1]*3.6,99+i*46,11,I)+T(306,104+i*46,q[1]+' %',16)).join('')+T(20,290,'Summe 100 %',16,'start',I,600)+[['A',430,S],['B',375,G],['C',410,G]].map((q,i)=>R(410+i*96,340-q[1]*.55,66,q[1]*.55,q[2])+T(443+i*96,330-q[1]*.55,q[1],17,'middle',I,600)+T(443+i*96,364,'Angebot '+q[0],14,'middle')).join('')+L('396,340 696,340')+K(20,330,160,'Bezugspreis rechnen')+K(190,330,150,'Punkte ansehen'),
+ a:'Bezugspreis Schritt für Schritt berechnen, Punkte vergeben, Gewichte schieben und sehen, wann ein anderes Angebot gewinnt. Empfehlung in einem Satz.',
+ i:'Drei Angebote aus UE09, dazu zufällige Zahlen zum Üben.',f:'Skonto vom Listenpreis abgezogen, Bezugskosten vergessen, Gewichte ergeben nicht 100 %.',o:''},
+{id:'backup',n:'Was passiert, wenn …?',u:'mittel',m:'LS02 UE06, Standard 4.10.4',
+ z:'Ein Backup-Konzept bauen und gegen Schadensfälle prüfen.',
+ b:T(20,68,'Ihr Konzept',16,'start',I,600)+R(20,80,420,190,'none',G,'8 6')+T(32,100,'im Büro',13,'start',G)+R(44,120,90,56)+T(89,153,'PC',15,'middle')+R(190,112,110,72)+T(245,142,'NAS',15,'middle')+T(245,164,'RAID 1',14,'middle')+R(340,120,84,56)+T(382,153,'USB 1',15,'middle')+P(134,148,190,148,S,4)+P(300,148,340,148,S,4)+R(470,80,232,190,'none',G,'8 6')+T(482,100,'außer Haus',13,'start',G)+R(540,120,90,56)+T(585,153,'USB 2',15,'middle')+P(424,148,540,148,S,4,'7 5')+T(44,226,'täglich',14)+T(250,226,'wöchentlich im Wechsel',14)+T(20,302,'Ereignis auslösen',16,'start',I,600)+['Platte defekt','Datei gelöscht','Verschlüsselung','Brand'].map((t,i)=>K(20+i*150,314,142,t,i==2?'#fdeceb':W,i==2?E:I)).join('')+T(20,384,'NAS und USB 1 verschlüsselt. USB 2 rettet den Stand von letzter Woche.',16),
+ a:'Speicher aufstellen, Zeitplan wählen, dann Ereignisse auslösen: Welche Daten überleben, wie alt sind sie? Danach nachbessern.',
+ i:'400 GB Daten, 20 GB Zuwachs je Monat, NAS mit zwei Platten.',f:'RAID für ein Backup gehalten, alle Kopien am selben Ort, USB-Platte dauerhaft angesteckt.',o:''},
+{id:'kabel',n:'Kabelkiste',u:'klein bis mittel',m:'LS01 UE05',
+ z:'Stecker und Buchsen erkennen und Monitore richtig anschließen.',
+ b:R(20,58,300,250,'#edf0f2')+T(32,80,'Rückseite des Rechners',14,'start',G)+R(44,98,62,24,I)+T(120,116,'HDMI',14)+L('44,146 98,146 106,154 106,170 44,170 44,146')+T(120,164,'DisplayPort',14)+R(44,194,42,16,W,I,'',8)+T(120,208,'USB-C',14)+R(44,232,46,20)+T(120,248,'USB-A',14)+R(230,98,40,36)+T(250,152,'LAN',13,'middle')+T(360,76,'Kiste',16,'start',I,600)+[0,1,2,3].map(i=>`<path d="M${370+i*84} 100 q-20 60 30 70 t10 74" fill="none" stroke="${I}" stroke-width="5"/>`+R(356+i*84,86,30,18,[W,'#ffe9a8',W,W][i])).join('')+R(360,268,342,62,'#fff8dc',N)+T(372,292,'USB-C steckt, der Monitor bleibt dunkel.',15,'start',I,600)+T(372,314,'Diese Buchse gibt kein Bild aus. Woran erkennbar?',14)+T(20,350,'Auftrag: Zwei Monitore und die Maus anschließen',16)+B(570,362,132,'Einschalten'),
+ a:'Kabel aus der Kiste ziehen und stecken. Falsche Stecker passen nicht, falsche Buchsen bleiben dunkel. Danach Blitzrunde: Stecker benennen.',
+ i:'Alle Anschlüsse aus UE05, selbst gezeichnet.',f:'HDMI und DisplayPort verwechselt, Monitor am Mainboard statt an der Grafikkarte, USB-C immer für Bild gehalten.',o:''},
+{id:'platz',n:'CAD-Platz einrichten',u:'mittel',m:'LS01 UE08',
+ z:'Einen Bildschirmarbeitsplatz ergonomisch aufstellen und die Wahl begründen.',
+ b:R(20,56,400,300,'#f4f7f9')+L('110,56 330,56',S,7)+`<polygon points="130,60 310,60 300,220 190,220" fill="#ffe9a8" opacity=".75"/>`+R(170,220,160,62)+R(196,228,50,9,I)+R(252,228,50,9,I)+C(250,312,17)+P(250,296,250,244,G,2,'4 4')+T(262,346,'Blick zum Fenster',14)+T(220,84,'Fenster, Süd',14,'middle')+T(446,76,'Prüfliste',16,'start',I,600)+['Blendung','Sehabstand','Bewegungsfläche','Kabelwege'].map((t,i)=>C(456,104+i*36,9,i==0?E:'#7dbb8a')+T(476,109+i*36,t,16)).join('')+R(446,250,256,62,'#fdeceb',E)+T(458,274,'Das Fenster blendet.',15,'start',I,600)+T(458,296,'Tisch um 90° drehen und prüfen.',14)+K(446,326,120,'Drehen')+B(576,324,126,'Prüfen'),
+ a:'Tisch, Monitore und Stuhl im Raumplan verschieben und drehen. Lichteinfall und Abstände werden sofort sichtbar. Ergebnis als Skizze drucken.',
+ i:'Büro 1 aus der Mappe, 5,0 m × 4,0 m.',f:'Monitor vor das Fenster gestellt, Abstand nur geschätzt, Weg zur Tür verstellt.',
+ o:'Die Maße nach ASR A6 muss ich vor dem Bauen nachschlagen.'},
+{id:'start',n:'Startvorgang',u:'klein',m:'LS02 UE01',
+ z:'Beschreiben, was zwischen Einschalten und Anmeldung geschieht.',
+ b:R(20,56,300,176,I)+T(170,134,'Kein startfähiges',18,'middle','#d8e6ef')+T(170,160,'Laufwerk gefunden',18,'middle','#d8e6ef')+T(350,76,'Bis wohin kam der Rechner?',16,'start',I,600)+['Netzteil liefert Spannung','UEFI prüft die Hardware','UEFI sucht den Bootloader','Bootloader lädt den Kern','Anmeldung'].map((t,i)=>R(350,90+i*46,300,36,i==2?'#fdeceb':i<2?'#dff0e3':W,i==2?E:I)+T(366,113+i*46,t,15)+(i<4?P(500,126+i*46,500,136+i*46,I,2):'')).join('')+T(20,270,'Welcher Schritt fehlt?',16,'start',I,600)+K(20,284,150,'Secure Boot')+K(180,284,140,'Treiber laden')+B(20,350,170,'Rechner starten'),
+ a:'Schritte ordnen und den Rechner starten. Danach umgekehrt: Aus dem Bildschirm schließen, an welcher Stelle der Start hängen bleibt.',
+ i:'Sechs bis acht Schritte aus UE01.',f:'UEFI und Betriebssystem vertauscht, Bootloader ausgelassen, Secure Boot für ein Passwort gehalten.',o:''}
+];
+
+/* ===== Inhalt zum Gegenlesen ===== */
+const INHALT={
+'Schiebetor. Hauptfunktion: Zufahrt sperren und freigeben':[['Zuleitung und Netzteil','mit elektrischer Energie versorgen','ve'],['Elektromotor','elektrische in mechanische Energie wandeln','an'],['Getriebe mit Ritzel','Drehzahl verkleinern, Drehmoment vergrößern','ue'],['Zahnstange','Drehbewegung in geradlinige Bewegung wandeln','ue'],['Torflügel','Zufahrt sperren oder freigeben','ar'],['Führung, Rollen, Pfosten','tragen und führen','st'],['Steuerung mit Schlüsseltaster, Lichtschranke, Meldeleuchte','Signale aufnehmen, verarbeiten und ausgeben','re']],
+'Akkuschrauber. Hauptfunktion: schrauben und bohren ohne Netzanschluss':[['Akkupack mit Kontakten','Energie speichern und bereitstellen','ve'],['Elektromotor','elektrische in mechanische Energie wandeln','an'],['Planetengetriebe und Spindel','Drehzahl verkleinern, Drehmoment vergrößern und übertragen','ue'],['Drehmomentkupplung','bei erreichtem Drehmoment trennen','ue'],['Bohrfutter mit Bit oder Bohrer','Werkzeug halten, Schraube oder Werkstück bearbeiten','ar'],['Gehäuse mit Griff und Lagern','stützen, Kräfte aufnehmen','st'],['Drücker, Richtungsschalter, Elektronik','Drehzahl und Drehrichtung vorgeben','re']],
+'Ständerbohrmaschine. Hauptfunktion: Bohrungen herstellen':[['Netzanschluss, Kühlschmiermittelsystem','mit Energie und Kühlschmierstoff versorgen','ve'],['Elektromotor','elektrische in mechanische Energie wandeln','an'],['Hauptgetriebe','Drehzahl und Drehmoment anpassen','ue'],['Vorschubgetriebe','Drehbewegung in Vorschubbewegung wandeln','ue'],['Bohrspindel mit Bohrfutter und Bohrer','Werkzeug aufnehmen und Schnittbewegung ausführen','ar'],['Fußplatte, Ständer, Bohrtisch','stützen und tragen','st'],['Schalttafel','ein- und ausschalten, Drehzahl vorgeben','re']]};
+const FOLGE=['zerleger','einheiten','fluesse','drucker','bit','waage','stillstand','backup','kabel','platz','start'];
+
+/* ===== Ausgabe ===== */
+const $=i=>document.getElementById(i),alle=[...M,...F];
+const blatt=s=>`<article class="blatt" id="${s.id}"><div class="bild">${bild(s.n,s.b)}</div><div class="text"><h3>${s.n}</h3><p class="meta">${s.m}</p><p>${s.z}</p><dl><dt>Ablauf</dt><dd>${s.a}</dd><dt>Inhalt</dt><dd>${s.i}</dd><dt>Typische Fehler</dt><dd>${s.f}</dd><dt>Umfang</dt><dd>${s.u}</dd>${s.fertig?`<dt>Stand</dt><dd><a href="${s.fertig}">Gebaut, App öffnen</a></dd>`:''}${s.o?`<dt class="offen">Offen</dt><dd class="offen">${s.o}</dd>`:''}</dl></div></article>`;
+$('mech').innerHTML=M.map(blatt).join('');$('lf4').innerHTML=F.map(blatt).join('');
+$('folge').innerHTML=FOLGE.map(i=>{const s=alle.find(x=>x.id==i);return `<li><a href="#${i}"><b>${s.n}</b><span>${M.includes(s)?'MECH LF 1':'LF 4'}</span></a></li>`}).join('');
+$('inhalt').innerHTML=Object.entries(INHALT).map(([k,z])=>`<tr><th colspan="3" scope="colgroup" style="font-weight:600;font-size:19px;padding-top:18px">${k}</th></tr>`+z.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td><span style="background:${EH[r[2]][1]};padding:2px 8px;border-radius:3px">${EH[r[2]][0]}</span></td></tr>`).join('')).join('');
+</script>
+</body>
+</html>

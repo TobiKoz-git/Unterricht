@@ -15,7 +15,7 @@ Die Schritte 2 bis 4 öffnen sich, sobald die Kette stimmt.
 
 ## Inhalte anpassen
 
-Alle Texte und Zuordnungen stehen in `index.html` im Abschnitt **INHALTE**. Die Lösungen sind dort im Quelltext lesbar.
+Alle Texte und Zuordnungen stehen in `index.html` im Abschnitt **INHALTE**. Bei den Begriffen gilt zuerst die Lösungstabelle, weitere vertretbare Stationen stehen als vierte Angabe dahinter. Die Lösungen sind dort im Quelltext lesbar.
 
 ## Quellen
 

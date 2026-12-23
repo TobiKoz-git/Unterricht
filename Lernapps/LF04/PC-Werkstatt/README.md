@@ -10,6 +10,8 @@
 | Explosionsansicht | Alle Bauteile mit Namen, stufenlos auseinanderziehbar |
 | Quiz | 12 Fragen, Grundlagen oder Profi |
 
+Der Stand beim Zerlegen bleibt im Browser gespeichert, „Neu beginnen“ setzt ihn zurück.
+
 ## Inhalte anpassen
 
 Alle Texte stehen in `index.html` im Abschnitt **3 FACHTEXTE**: Aufgabe, Kenndaten, Ausbauanleitung, beschriftete Einzelheiten und Ausbaureihenfolge (`req`).

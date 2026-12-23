@@ -19,6 +19,7 @@ nav{display:flex}
 nav button{padding:0 20px;font-size:18px;color:#dbe8f3;border-bottom:5px solid transparent;border-top:5px solid transparent}
 nav button:hover{color:#fff;background:#1d4b77}
 nav button[aria-pressed=true]{color:#fff;border-bottom-color:var(--esd);font-weight:600}
+#neu{align-self:center;color:#dbe8f3;font-size:16px;white-space:nowrap;text-decoration:underline;text-underline-offset:4px}#neu:hover{color:#fff}
 header button:focus-visible{outline-color:#fff;outline-offset:-5px}
 #stand{margin-left:auto;align-self:center;font-size:16px;color:#dbe8f3;white-space:nowrap}
 #liste{grid-area:liste;overflow:auto;background:var(--flaeche);border-right:1px solid var(--linie);padding:14px 0 20px}
@@ -91,8 +92,8 @@ dt,dd{margin:0;padding:6px 0;border-bottom:1px solid var(--linie)}dt{color:var(-
 body.fragt #liste{display:none}body.fragt{grid-template-columns:0 1fr 392px}
 #kein3d{position:fixed;inset:0;background:var(--flaeche);display:grid;place-content:center;padding:30px;max-width:none;z-index:9}
 #kein3d div{max-width:560px}
-@media(max-width:1180px){body{grid-template-columns:216px 1fr 330px}header{gap:14px}nav button{padding:0 13px}#stand{display:none}}
-@media(max-width:860px){body.fragt{grid-template-columns:1fr}body{grid-template:auto minmax(0,52vh) 1fr/1fr;grid-template-areas:"kopf" "mitte" "info"}#liste{display:none}header{padding:0 10px;overflow-x:auto}header h1{display:none}nav{flex:1}nav button{flex:1;text-align:center;padding:0 8px;font-size:16px}#info{border-left:0;border-top:1px solid var(--linie);padding:16px}#leiste{left:8px;right:8px;bottom:8px}.kl{padding:6px 10px;font-size:15px}}
+@media(max-width:1180px){body{grid-template-columns:216px 1fr 330px}header{gap:14px}nav button{padding:0 13px}#stand{display:none}#neu{margin-left:auto}}
+@media(max-width:860px){body.fragt{grid-template-columns:1fr}body{grid-template:auto minmax(0,52vh) 1fr/1fr;grid-template-areas:"kopf" "mitte" "info"}#liste{display:none}header{padding:0 10px;overflow-x:auto}header h1{display:none}nav{flex:1}nav button{flex:1;text-align:center;padding:0 8px;font-size:16px}#info{border-left:0;border-top:1px solid var(--linie);padding:16px}header{gap:6px;padding:0 6px}nav button{padding:0 5px;font-size:15px}#neu{font-size:14px;white-space:normal;line-height:1.15;width:62px;text-align:right}#leiste{left:8px;right:8px;bottom:8px}.kl{padding:6px 10px;font-size:15px}}
 </style>
 </head>
 <body>
@@ -104,6 +105,7 @@ body.fragt #liste{display:none}body.fragt{grid-template-columns:0 1fr 392px}
     <button data-modus="quiz" aria-pressed="false">Quiz</button>
   </nav>
   <div id="stand"></div>
+  <button id="neu">Neu beginnen</button>
 </header>
 <div id="liste" role="navigation" aria-label="Bauteilliste"></div>
 <main id="mitte">
@@ -920,7 +922,12 @@ const knopf=(k,t,kl,dis)=>`<button class="${kl}" data-tu="${k}"${dis?' disabled'
 function daten(p){return'<dl>'+p.daten.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')+'</dl>'}
 function vorbereitung(){const s=[[!Z.an,'PC herunterfahren','Über das Betriebssystem ausschalten, nicht über den Taster.','aus','Herunterfahren'],[!drin(P('netzkabel')),'Netzkabel ziehen','Schalter am Netzteil auf 0, dann das Kabel abziehen.','kabel','Netzkabel ziehen'],[Z.entladen,'Restladung abbauen','Einschalttaster etwa 5 Sekunden gedrückt halten. So entladen sich die Kondensatoren auf dem Mainboard.','entladen','Taster drücken'],[Z.esd,'Vor Entladung schützen','ESD-Armband anlegen und erden. Schon ein nicht spürbarer Funke kann Chips zerstören.','esd','Armband anlegen']];const j=s.findIndex(x=>!x[0]);
   return'<ol class="schritte">'+s.map(([f,n,t,k,b],i)=>`<li class="${f?'fertig':i===j?'':'spaeter'}"><div><b>${n}</b>${i===j?`<p>${t}</p>`+knopf(k,b,'haupt'):''}</div></li>`).join('')+'</ol>'}
-function zeige(){liste();stand();if(Z.modus==='quiz'&&!Z.einzel){quizZeigen();return}
+/* Der Stand beim Zerlegen bleibt gespeichert. Explosionsansicht und Quiz ändern ihn nicht. */
+const SPEICHER='pc-werkstatt-1';
+function sichern(){if(Z.modus!=='zerlegen')return;try{localStorage.setItem(SPEICHER,JSON.stringify({raus:beweglich.filter(p=>!drin(p)).map(p=>p.id),an:Z.an,entladen:Z.entladen,esd:Z.esd}))}catch(e){}}
+function laden(){try{const s=JSON.parse(localStorage.getItem(SPEICHER));if(!s||!Array.isArray(s.raus))return;for(const p of beweglich)if(s.raus.includes(p.id))p.ziel=p.a=1;Z.an=!!s.an&&!s.raus.length;Z.entladen=!!s.entladen;Z.esd=!!s.esd}catch(e){}}
+$('#neu').onclick=()=>{if(confirm('Alles wieder einbauen und von vorn beginnen?')){try{localStorage.removeItem(SPEICHER)}catch(e){}location.reload()}};
+function zeige(){liste();stand();sichern();if(Z.modus==='quiz'&&!Z.einzel){quizZeigen();return}
   const p=Z.einzel||Z.wahl;let h='';
   if(Z.einzel){h=`<button class="link" data-tu="zurueck">Zurück zur Übersicht</button><h2 style="margin-top:12px">${p.name}</h2><p class="engl" lang="en">${p.engl}</p>`;if(p.warn)h+=`<p class="warn">${p.warn}</p>`;
     if(p.offen)h+='<div class="tun">'+knopf('oeffnen',Z.offenZiel?'Wieder schließen':p.offen,'haupt')+'</div>';
@@ -1002,7 +1009,7 @@ cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-.12,0],ArrowRight:[.12,0]
 addEventListener('keydown',e=>{if(e.key==='Escape'){if(Z.einzel){einzel(null)}else if(Z.modus!=='quiz')waehle(null)}});
 new ResizeObserver(()=>wach()).observe(cv);cv.addEventListener('webglcontextlost',()=>location.reload());
 /* ---------- Start ---------- */
-fahre(SICHT.gehaeuse,true);zeige();leiste();wach();
+laden();fahre(beweglich.every(drin)?SICHT.gehaeuse:SICHT.tisch,true);zeige();leiste();wach();
 </script>
 </body>
 </html>
