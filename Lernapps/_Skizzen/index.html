@@ -81,7 +81,7 @@ const M=[
  a:'Erst die Black Box mit Ein- und Ausgangsgrößen, dann das System öffnen und Pfeile zwischen die Blöcke ziehen. „Anlage starten“ zeigt, wo der Fluss abreißt.',
  i:'Transportband zum Einstieg, Schiebetor (ohne Stofffluss), Ständerbohrmaschine, Sortieranlage. Umschalter für englische Begriffe.',
  f:'Signal als Energie gezeichnet, Verluste (Wärme) vergessen, Pfeilrichtung vertauscht, Bediener in das System gesetzt.',
- o:''},
+ o:'',fertig:'../MECH-LF01/Fluesse-legen/index.html'},
 {id:'stillstand',n:'Stillstand',u:'klein bis mittel',m:'Fortsetzung zu den ersten drei Apps',
  z:'Mit dem Wissen über Teilsysteme einen Fehler eingrenzen.',
  b:R(20,56,330,58,'#fdeceb',E)+T(32,80,'Störung 3 von 8',14)+T(32,102,'Der Motor läuft, das Tor bleibt stehen.',16,'start',I,600)+tor(36,146,.84)+T(380,72,'Welche Einheiten scheiden aus?',15,'start',I,600)+Object.values(EH).map((e,i)=>R(380,84+i*36,322,30,[0,4,5].includes(i)?'#edf0f2':e[1],G,'',4)+T(392,104+i*36,e[0],14,'start',[0,4,5].includes(i)?G:I)+([0,4,5].includes(i)?L(`388,${99+i*36} 640,${99+i*36}`,G,1.5):'')).join('')+T(20,326,'Prüfungen',15,'start',I,600)+['Sichtprüfung Zahnstange','Spannung am Motor','Signal Lichtschranke'].map((t,i)=>K(20+i*184,338,176,t)).join('')+B(580,336,122,'Festlegen')+T(20,396,'Verbraucht: 1 von 4 Prüfungen',14),

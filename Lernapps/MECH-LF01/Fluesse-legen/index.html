@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flüsse legen</title>
+<style>
+:root{--ink:#1d262e;--ink2:#54616c;--stahl:#36434f;--stahl2:#28323b;--grund:#e4e8eb;--linie:#c3ccd3;--gut:#1d7a3a;--guth:#ddf0e2;--rot:#b3231a;--roth:#fae4e1;--rat:#fdf0d8;
+--E:#cf4a43;--Eh:#f3cfcc;--S:#2f8bcb;--Sh:#cde5f6;--I:#dba100;--Ih:#f9e6ae;
+--schrift:Bahnschrift,"DIN Alternate","Roboto Condensed","Arial Narrow",Arial,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:var(--grund);color:var(--ink);font:400 17px/1.35 var(--schrift)}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation}
+:focus-visible{outline:3px solid #1b5fd0;outline-offset:2px}
+header{background:var(--stahl);color:#fff;display:flex;flex-wrap:wrap;align-items:stretch;gap:0 22px;padding:0 20px;min-height:54px}
+h1{font-size:22px;font-weight:600;align-self:center}
+#anlagen{display:flex;margin-left:auto}#anlagen button{padding:0 14px;min-height:54px;color:#d3dce3;border-block:5px solid transparent}#anlagen button:hover{background:var(--stahl2);color:#fff}#anlagen [aria-current]{color:#fff;font-weight:600;border-bottom-color:#fff}
+#anlagen small{display:block;font-size:14px;font-weight:400;line-height:1.1;color:#c4d0d9}
+.leise{color:#d3dce3;text-decoration:underline;text-underline-offset:4px;min-height:44px}.leise:hover{color:#fff}
+main{max-width:1640px;margin:auto;padding:12px 20px 20px}
+#schritte{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:12px}
+#schritte button{background:#d0d8de;padding:8px 12px;text-align:left;min-height:44px}#schritte button:disabled{color:#5f6d78;cursor:default}#schritte .fertig{background:#bcd8c5}#schritte [aria-current]{background:var(--ink);color:#fff;font-weight:600}
+#flaeche{display:grid;gap:12px 14px;align-items:start}
+#flaeche.box{grid-template:"k k k" "a z b" "c c c"/minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr)}
+#flaeche.bild{grid-template:"a z" auto "a c" 1fr/minmax(0,2fr) minmax(300px,1fr)}
+#flaeche.ende{grid-template:"c"/minmax(0,1fr)}
+#k{grid-area:k}#a{grid-area:a;min-width:0}#b{grid-area:b;min-width:0}#c{grid-area:c;min-width:0}#zeichnung{grid-area:z}
+h2{font-size:24px;line-height:1.15;font-weight:600;text-wrap:balance}h3{font-size:18px;font-weight:600}.auf{color:var(--ink2);margin-top:3px;max-width:90ch}#k .auf{max-width:none}
+.weiss{background:#fff;padding:14px 18px 16px}
+#zeichnung{position:relative;background:#eef1f3;height:240px;overflow:hidden}.box #zeichnung{height:calc(100vh - 440px);min-height:250px;border:3px solid var(--ink)}
+#buehne{display:block;width:100%;height:100%;touch-action:none;cursor:grab}#buehne:active{cursor:grabbing}#buehne:focus-visible{outline-offset:-3px}
+#werkzeug{position:absolute;left:7px;bottom:7px;display:flex;gap:5px}#werkzeug button{background:#fffd;border:1.5px solid var(--stahl);border-radius:5px;padding:3px 10px;min-height:34px;font-size:15px}#werkzeug button:hover{background:#fff}
+#kein3d{position:absolute;inset:0;padding:18px;background:#fff}
+/* Schritt 1: Felder links und rechts der Black Box */
+.seite{display:grid;gap:8px;height:100%}.seite h3{line-height:1}
+.fach{display:block;width:100%;text-align:left;position:relative;padding:8px 26px 8px 12px;min-height:76px;border:2px dashed transparent;clip-path:polygon(0 0,calc(100% - 18px) 0,100% 50%,calc(100% - 18px) 100%,0 100%)}
+.fach.E{background:var(--Eh)}.fach.S{background:var(--Sh)}.fach.I{background:var(--Ih)}.fach>b{font-weight:600;display:block;margin-bottom:3px}
+.fach.ziel{filter:brightness(.95)}
+.kein{clip-path:none;background:#fff;border-color:#8d9ba6;border-radius:5px;padding-right:12px;min-height:56px}
+.karten{display:flex;flex-wrap:wrap;gap:8px}.karte{background:#fff;border:2px solid var(--stahl);border-radius:5px;padding:7px 13px;min-height:44px;line-height:1.15;text-align:left;touch-action:none}.karte:hover{background:#f3f6f8}.karte[aria-pressed=true]{background:var(--ink);color:#fff}
+.fach .karte{display:inline-block;min-height:34px;padding:4px 9px;margin:2px 4px 2px 0;font-size:16px}.karte.ok{border-color:transparent;background:#ffffffb8;cursor:default}.karte.ok:after{content:" ✓";font-weight:700;color:var(--gut)}
+.unten{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.42fr);gap:14px;align-items:start}
+#geist{position:fixed;z-index:9;pointer-events:none;transform:translate(-50%,-60%);background:var(--ink);color:#fff;border-radius:5px;padding:8px 14px}
+/* Schritt 2 und 3: Blockschaltbild */
+.arten{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:6px}.arten button{display:flex;align-items:center;gap:9px;border:3px solid transparent;border-radius:5px;padding:4px 11px;min-height:46px;text-align:left;line-height:1.1}.arten button:hover{border-color:#1d262e66}.arten [aria-pressed=true]{border-color:var(--ink);font-weight:600}
+.arten small{margin-left:auto;font-size:15px;font-weight:400}.arten .E,.bu.E{background:var(--Eh)}.arten .S,.bu.S{background:var(--Sh)}.arten .I,.bu.I{background:var(--Ih)}
+.bu{display:inline-grid;place-items:center;width:25px;height:25px;border-radius:50%;color:#fff;font-weight:600;font-size:15px;flex:none}.bu.E{background:var(--E)}.bu.S{background:var(--S)}.bu.I{background:var(--I);color:#1d262e}
+.rolle{background:#fff;overflow:auto}
+svg.plan{display:block;width:100%;height:auto;max-height:calc(100vh - 170px);touch-action:none;user-select:none;-webkit-user-select:none}
+.plan text{font:500 17px var(--schrift);text-anchor:middle;fill:var(--ink);pointer-events:none}.plan .grenze{fill:#f5f7f8;stroke:#6d7b86;stroke-width:2;stroke-dasharray:10 7}.plan .gt{text-anchor:end;font-size:15px;fill:#54616c}
+.block rect{fill:#dfe5ea;stroke:var(--stahl);stroke-width:2}.block.aussen rect{fill:#fff;stroke-dasharray:4 4}.plan[data-zug] .block{cursor:crosshair}.plan[data-zug] .block:hover rect{fill:#cfd8df}.block.wahl rect{fill:var(--ink)}.plan .block.wahl text{fill:#fff}.block.halt rect{stroke:var(--rot);stroke-width:5;fill:var(--roth)}.block:focus,.pf:focus{outline:none}.block:focus-visible,.pf:focus-visible{outline:3px solid #1b5fd0;outline-offset:1px}
+.pf .l{fill:none;stroke-width:7}.pf.E .l{stroke:var(--E)}.pf.S .l{stroke:var(--S)}.pf.I .l{stroke:var(--I)}.pf.E .f{fill:var(--E)}.pf.S .f{fill:var(--S)}.pf.I .f{fill:var(--I)}.plan .pf text{font-size:14px;font-weight:600;fill:#fff}.plan .pf.I text{fill:#1d262e}.pf .h{fill:none;stroke:transparent;stroke-width:28}.pf[data-a]{cursor:pointer}.pf[data-a]:hover .l{stroke-width:11}
+.pf.auch .l{stroke-width:4}.pf.falsch .l{stroke-dasharray:7 6}.pf.falsch .x{stroke:var(--rot);stroke-width:5;stroke-linecap:round}.pf.r .l,.pf.r .f{filter:drop-shadow(0 0 5px #1d7a3a);stroke-width:11}.pf.weg{opacity:.3}
+.pf .w{fill:none;stroke:#fff;stroke-width:3;stroke-dasharray:3 15;stroke-linecap:round;animation:lauf .7s linear infinite,da .01s var(--v,0s) both}
+@keyframes lauf{to{stroke-dashoffset:-18}}@keyframes da{from{opacity:0}to{opacity:1}}
+#zug{fill:none;stroke-width:6;pointer-events:none;stroke-dasharray:10 6}#zug.E{stroke:var(--E)}#zug.S{stroke:var(--S)}#zug.I{stroke:var(--I)}
+.haupt{background:var(--ink);color:#fff;border-radius:5px;padding:10px 22px;min-height:46px;font-weight:600}.haupt:hover:enabled{background:#000}.haupt:disabled{background:#d0d8de;color:#5f6d78;cursor:default}
+.neben{border:2px solid var(--stahl);border-radius:5px;padding:8px 16px;min-height:46px;background:#fff}.neben:hover{background:#eef2f5}
+.tun{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}.tun span{color:var(--ink2)}
+.meld{padding:10px 14px;margin-top:10px;border-radius:5px;background:var(--rat)}.meld.gut{background:var(--guth)}.meld.halt{background:var(--roth)}.meld b{font-weight:600}.meld li+li,.meld p+p{margin-top:6px}
+.fall{background:var(--ink);color:#fff;border-radius:5px;padding:12px 16px;margin-top:8px;font-size:19px;line-height:1.3}.zahl{color:var(--ink2)}
+table{border-collapse:collapse;width:100%;max-width:1000px;margin-top:12px}th{text-align:left;font-weight:600;padding:6px 12px;border-bottom:2px solid var(--ink)}td{padding:8px 12px;border-bottom:1px solid var(--linie);vertical-align:top}td:first-child{font-weight:600}td.E{background:var(--Eh)}td.S{background:var(--Sh)}td.I{background:var(--Ih)}
+.ende .rolle{max-width:1000px;margin-top:12px}
+.quelle{font-size:14px;color:var(--ink2);padding:12px 2px 0}.nurdruck{display:none}
+@media(max-width:1000px){header{padding:0 12px}h1{padding:8px 0}#anlagen{margin:0;width:100%;order:3}#anlagen button{flex:1;padding:4px 7px;min-height:48px;line-height:1.1}#sprache{margin-left:auto}main{padding:8px 10px 20px}#flaeche{gap:8px}
+#flaeche.box{grid-template:"k k" "z z" "a b" "c c"/minmax(0,1fr) minmax(0,1fr)}.box #zeichnung,#zeichnung{height:200px;min-height:0}#flaeche.bild{grid-template:"a" "c" "z"/minmax(0,1fr)}.unten{grid-template-columns:minmax(0,1fr)}
+svg.plan{min-width:800px;max-height:none;touch-action:pan-x pan-y}.karte{touch-action:manipulation}.gross{display:none}}
+@media(max-width:560px){body{font-size:16px}header{gap:0 12px}h1{font-size:19px}.leise{font-size:15px}#anlagen button:not([aria-current]) span{display:none}#anlagen [aria-current]{flex:2 0 auto}#anlagen button{font-size:15px}#schritte{gap:2px;margin-bottom:8px}#schritte button{font-size:0;text-align:center;padding:4px 2px;min-height:40px}#schritte button:before{content:attr(data-n);font-size:16px}#schritte [aria-current]:before{content:attr(data-n) " von 4"}h2{font-size:21px}.box #zeichnung,#zeichnung{height:140px}.fach{padding:7px 20px 7px 8px;min-height:60px}.fach.kein{padding-right:8px}.karte{padding:5px 10px;min-height:42px}.karten{gap:6px}.arten button{padding:3px 6px;gap:0 5px;font-size:15px;flex-wrap:wrap;align-content:center}.arten .bu{width:20px;height:20px;font-size:13px}.arten small{font-size:14px;margin:0;width:100%}.weiss{padding:12px}td,th{padding:7px 6px}}
+@media(min-width:1001px) and (max-height:760px){body{font-size:16px}main{padding-top:8px}#schritte{margin-bottom:8px}#schritte button{min-height:38px;padding:5px 12px}h2{font-size:21px}#flaeche{gap:8px 12px}.box #zeichnung{height:calc(100vh - 400px)}#zeichnung{height:200px}.fach{min-height:62px;padding-block:5px}.seite{gap:6px}.weiss{padding:10px 14px 12px}.karte{min-height:40px;padding:5px 11px}.arten button{min-height:40px}.meld{padding:7px 12px;margin-top:7px}.tun{margin-top:8px}.fall{font-size:17px;padding:9px 13px}svg.plan{max-height:calc(100vh - 158px)}}
+@media(prefers-reduced-motion:reduce){.pf .w{animation:none}}
+@media print{@page{size:landscape}body{background:#fff;font-size:14px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}header,#schritte,.tun,.nichtdruck,.quelle{display:none!important}.nurdruck{display:block}main,.weiss{padding:0}.pf .w{display:none}.ende .rolle{max-width:210mm}tr,svg{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><h1>Flüsse legen</h1><nav id="anlagen" aria-label="Anlagen"></nav><button class="leise" id="sprache" data-a="sprache"></button><button class="leise" id="neu">Neu beginnen</button></header>
+<main>
+  <nav id="schritte" aria-label="Schritte"></nav>
+  <div id="flaeche"><div id="k"></div><div id="a"></div><section id="zeichnung" aria-label="3D-Modell"><canvas id="buehne" tabindex="0" aria-label="3D-Modell der Anlage. Pfeiltasten drehen, Plus und Minus zoomen."></canvas><div id="werkzeug"></div><div id="kein3d" hidden><h3>3D-Ansicht nicht verfügbar</h3><p>Bitte schalten Sie im Browser die Hardwarebeschleunigung ein. Alle Aufgaben lassen sich trotzdem lösen.</p></div></section><div id="b"></div><section id="c"></section></div>
+  <p class="quelle">Mechatroniker und Produktionstechnologen, LF 1. Der Stand bleibt auf diesem Gerät gespeichert, bis Sie „Neu beginnen“ wählen.</p>
+</main>
+<script>
+'use strict';
+/* =====================================================================
+   1  INHALT (hier anpassen)
+   bl: Blöcke des Schaltbilds. n Name (| trennt Zeilen), en englisch, p Lage [x,y] im Feld 980 x 500, a:1 außerhalb der Systemgrenze, t zugehörige Teile im 3D-Modell
+   gr: Systemgrenze [x,y,Breite,Höhe]
+   pf: Pfeile in der Reihenfolge, in der die Anlage anläuft: [von, nach, Art E/S/I, was fließt, Störbild, wenn der Pfeil fehlt, 1 = vorgegeben]
+   auch: Pfeile, die ebenfalls stimmen, aber nicht verlangt werden
+   ka: Karten für die Black Box: n, en, z Ziel (e hinein, a heraus + Art; x gehört nirgends hin), h Hinweis
+   st: Störungen: [Beobachtung, von, nach, Erklärung]
+   stufe: 1 und 2 zeigen je Fluss, wie viele Pfeile fehlen, 3 nur die Summe, 4 nichts
+   ===================================================================== */
+const ART={E:{n:'Energie',en:'Energy'},S:{n:'Stoff',en:'Material'},I:{n:'Information',en:'Information'}};
+const ANLAGEN={
+band:{stufe:1,n:'Transportband',en:'Conveyor belt',des:'des Transportbands',gr:[195,112,585,378],
+ bl:{netz:{n:'Stromnetz',en:'Power grid',p:[72,200],a:1,t:['netz']},bed:{n:'Bediener',en:'Operator',p:[72,445],a:1},luft:{n:'Umgebung',en:'Surroundings',p:[290,50],a:1},lager:{n:'Wareneingang',en:'Goods in',p:[690,50],a:1,t:['ware']},ver:{n:'Versand',en:'Dispatch',p:[905,200],a:1},
+  feld:{n:'Bedienfeld',en:'Control panel',p:[290,445],t:['feld']},steu:{n:'Steuerung',en:'Controller',p:[290,325],t:['kasten']},mot:{n:'Elektromotor',en:'Electric motor',p:[290,200],t:['motor']},getr:{n:'Getriebe',en:'Gearbox',p:[490,200],t:['getr']},band:{n:'Gurt mit|Rollen',en:'Belt and|rollers',p:[690,200],t:['band']}},
+ pf:[['netz','steu','E','elektrische Energie','Die Anzeige der Steuerung bleibt dunkel.'],['bed','feld','I','Tastendruck','Niemand sagt der Anlage, dass sie anlaufen soll.',1],['feld','steu','I','Startsignal','Die Taste „Start“ ist gedrückt, die Steuerung reagiert nicht.'],['steu','mot','I','Schaltbefehl','Die Steuerung hat den Start erkannt, der Motor läuft trotzdem nicht an.'],['netz','mot','E','elektrische Energie','Der Motor hat den Befehl, aber keine Kraft.',1],['mot','getr','E','Drehbewegung','Der Motor dreht sich, das Getriebe steht.'],['getr','band','E','Drehbewegung, langsam und kräftig','Das Getriebe dreht sich, das Band steht.'],['lager','band','S','Kisten','Das Band läuft leer.',1],['band','ver','S','Kisten','Die Kisten verlassen das Band nicht.'],['mot','luft','E','Wärme','Die Rechnung geht nicht auf: Der Motor nimmt mehr Energie auf, als er in Bewegung wandelt. Wo bleibt der Rest?']],
+ auch:[['netz','feld','E'],['getr','luft','E'],['band','luft','E'],['feld','bed','I'],['steu','feld','I']],
+ ka:{strom:{n:'elektrische Energie',en:'electrical energy',z:'eE',h:'Ohne sie läuft nichts. Sie kommt über das Kabel.'},kiste1:{n:'Kiste am Bandanfang',en:'box at the start',z:'eS',h:'Die Kiste wird transportiert. Alles, was man anfassen und wiegen kann, ist Stoff.'},start:{n:'Druck auf „Start“',en:'pressing “Start”',z:'eI',h:'Der Finger treibt das Band nicht an. Er teilt nur etwas mit.'},kiste2:{n:'Kiste am Bandende',en:'box at the end',z:'aS',h:'Die Kiste ist angekommen und verlässt die Anlage.'},warm:{n:'Wärme und Geräusch',en:'heat and noise',z:'aE',h:'Motor und Getriebe werden warm. Diese Energie geht ungenutzt an die Umgebung.'},lampe:{n:'Leuchte „Band läuft“',en:'“Running” light',z:'aI',h:'Die Leuchte soll nicht den Raum erhellen, sie zeigt etwas an.'},bed:{n:'Bediener',en:'operator',z:'x',h:'Ein Mensch steht neben der Anlage. Hinein geht nur, was er ihr mitteilt.'}},
+ st:[['Motor und Getriebe drehen sich hörbar, der Gurt steht still.','getr','band','Die Drehbewegung kommt nicht am Gurt an, zum Beispiel weil die Antriebsrolle durchrutscht.'],['Die Taste „Start“ schaltet einwandfrei. Die Steuerung hat Strom, zeigt aber keinen Startbefehl an.','feld','steu','Das Signal geht zwischen Bedienfeld und Steuerung verloren, etwa durch eine lose Leitung.'],['Das Band läuft, aber seit Minuten liegt keine Kiste darauf.','lager','band','Energie und Information fließen, nur der Stofffluss ist unterbrochen.']]},
+bohr:{stufe:2,n:'Ständerbohrmaschine',en:'Pillar drill',des:'der Ständerbohrmaschine',gr:[190,112,600,378],
+ bl:{netz:{n:'Stromnetz',en:'Power grid',p:[72,200],a:1,t:['kabel']},bed:{n:'Bediener',en:'Operator',p:[72,445],a:1},luft:{n:'Umgebung',en:'Surroundings',p:[275,50],a:1},lager:{n:'Rohteile',en:'Blanks',p:[700,50],a:1},ver:{n:'Fertigteile|und Späne',en:'Finished parts|and chips',p:[905,200],a:1},
+  tafel:{n:'Schalttafel',en:'Switch panel',p:[275,325],t:['tafel']},mot:{n:'Elektromotor',en:'Electric motor',p:[275,200],t:['motor']},riem:{n:'Riementrieb',en:'Belt drive',p:[490,200],t:['riem']},stelle:{n:'Bohrspindel mit|Schraubstock',en:'Spindle and|vice',p:[700,200],t:['spin','schraub']},kss:{n:'Kühlschmier-|anlage',en:'Coolant|system',p:[480,335],t:['kss']},vor:{n:'Vorschub-|getriebe',en:'Feed gear',p:[620,445],t:['vor']}},
+ pf:[['bed','tafel','I','Tastendruck','Niemand gibt den Befehl zum Einschalten.'],['tafel','mot','I','Schaltbefehl','„Ein“ ist gedrückt, der Motor bleibt stehen.'],['netz','mot','E','elektrische Energie','Der Motor soll laufen, hat aber keine Kraft.'],['mot','riem','E','Drehbewegung','Der Motor dreht sich, die Riemenscheiben stehen.'],['riem','stelle','E','Drehbewegung','Der Riemen läuft, der Bohrer dreht sich nicht.'],['lager','stelle','S','Rohteil','Der Schraubstock ist leer.'],['bed','vor','E','Muskelkraft am Handkreuz','Der Bohrer dreht sich, senkt sich aber nicht. Der Motor ist dafür nicht zuständig.'],['vor','stelle','E','Vorschubbewegung','Das Handkreuz dreht sich, der Bohrer bleibt oben.'],['netz','kss','E','elektrische Energie','Die Pumpe für den Kühlschmierstoff läuft nicht.'],['kss','stelle','S','Kühlschmierstoff','Die Pumpe läuft, die Bohrstelle bleibt trocken.'],['stelle','ver','S','Werkstück mit Bohrung, Späne','Das fertige Teil bleibt in der Maschine.'],['mot','luft','E','Wärme','Die Rechnung geht nicht auf: Der Motor nimmt mehr Energie auf, als er in Bewegung wandelt. Wo bleibt der Rest?']],
+ auch:[['netz','tafel','E'],['stelle','luft','E'],['riem','luft','E'],['kss','luft','E'],['tafel','bed','I'],['tafel','kss','I'],['bed','stelle','S']],
+ ka:{strom:{n:'elektrische Energie',en:'electrical energy',z:'eE',h:'Sie kommt über das Netzkabel und treibt den Motor an.'},hand:{n:'Kraft am Handkreuz',en:'force on the feed handle',z:'eE',h:'Hier teilt der Bediener nichts mit, er drückt den Bohrer mit seiner Kraft nach unten.'},roh:{n:'Rohteil',en:'blank',z:'eS',h:'Es wird bearbeitet. Was man anfassen und wiegen kann, ist Stoff.'},ein:{n:'Druck auf „Ein“',en:'pressing “On”',z:'eI',h:'Der Finger treibt nichts an, er gibt einen Befehl.'},teil:{n:'Werkstück mit Bohrung',en:'drilled workpiece',z:'aS',h:'Dafür ist die Maschine da. Es kommt fertig heraus.'},span:{n:'Späne',en:'chips',z:'aS',h:'Auch Abfall ist Stoff und verlässt die Maschine.'},warm:{n:'Wärme und Geräusch',en:'heat and noise',z:'aE',h:'Energie geht nicht verloren, sie wird an die Umgebung abgegeben.'},lampe:{n:'Betriebsleuchte',en:'operating light',z:'aI',h:'Sie zeigt dem Bediener den Zustand an.'},mot:{n:'Elektromotor',en:'electric motor',z:'x',h:'Er ist ein Teil der Maschine und fließt nicht hinein oder heraus.'}},
+ st:[['Der Riemen läuft, doch der Bohrer dreht sich nicht.','riem','stelle','Die Drehbewegung erreicht die Spindel nicht, zum Beispiel weil die Riemenscheibe lose ist.'],['Die Pumpe läuft, trotzdem wird der Bohrer heiß. Am Schlauchende kommt nichts an.','kss','stelle','Hier fehlt kein Strom, sondern der Kühlschmierstoff. Der Schlauch ist verstopft.'],['Der Bediener dreht am Handkreuz. Es dreht sich leicht mit, aber der Bohrer senkt sich nicht.','vor','stelle','Die Vorschubbewegung kommt nicht an der Spindel an.'],['Die Maschine bohrt einwandfrei, nur die Kühlschmieranlage ist ohne Spannung.','netz','kss','Die Energiezufuhr der Pumpe ist unterbrochen. Der Weg zum Motor ist in Ordnung.']]},
+tor:{stufe:3,n:'Schiebetor',en:'Sliding gate',des:'des Schiebetors',gr:[190,112,656,378],
+ bl:{netz:{n:'Stromnetz',en:'Power grid',p:[72,180],a:1,t:['netz']},bed:{n:'Fahrer',en:'Driver',p:[72,315],a:1},auto:{n:'Auto in der|Einfahrt',en:'Car in the|gateway',p:[72,440],a:1},luft:{n:'Umgebung',en:'Surroundings',p:[440,50],a:1},pers:{n:'Personen|am Tor',en:'People at|the gate',p:[916,440],a:1},
+  tast:{n:'Schlüssel-|taster',en:'Key switch',p:[270,315],t:['taster']},licht:{n:'Lichtschranke',en:'Light barrier',p:[270,440],t:['licht']},steu:{n:'Steuerung',en:'Controller',p:[440,315],t:['kasten']},mot:{n:'Elektromotor',en:'Electric motor',p:[440,180],t:['motor']},getr:{n:'Getriebe',en:'Gearbox',p:[610,180],t:['getr']},zahn:{n:'Zahnstange',en:'Rack',p:[780,180],t:['zahn']},tor:{n:'Torflügel',en:'Gate leaf',p:[780,315],t:['blatt']},leu:{n:'Meldeleuchte',en:'Signal light',p:[650,440],t:['ampel']}},
+ pf:[['netz','steu','E','elektrische Energie','Die Anzeige am Steuerkasten bleibt dunkel.'],['bed','tast','I','Schlüsseldrehung','Niemand gibt den Befehl „Auf“.'],['tast','steu','I','Signal „Auf“','Der Schlüssel ist gedreht, die Steuerung weiß nichts davon.'],['auto','licht','I','Hindernis vorhanden','Die Lichtschranke hat nichts zu melden, obwohl ein Auto im Weg steht.'],['licht','steu','I','Signal „Weg versperrt“','Die Steuerung würde das Tor schließen, obwohl etwas im Weg steht.'],['steu','leu','I','Meldebefehl','Das Tor soll anfahren, aber die Meldeleuchte bleibt aus.'],['leu','pers','I','Warnung','Die Leuchte blinkt, aber für wen?'],['steu','mot','I','Fahrbefehl','Der Weg ist frei und „Auf“ ist gemeldet. Der Motor läuft nicht an.'],['netz','mot','E','elektrische Energie','Der Motor hat den Fahrbefehl, aber keine Kraft.'],['mot','getr','E','Drehbewegung','Der Motor dreht sich, das Getriebe steht.'],['getr','zahn','E','Bewegung am Ritzel','Das Ritzel dreht sich, die Zahnstange steht.'],['zahn','tor','E','geradlinige Bewegung','Die Zahnstange wird geschoben, der Torflügel steht.'],['mot','luft','E','Wärme','Die Rechnung geht nicht auf: Der Motor nimmt mehr Energie auf, als am Tor ankommt. Wo bleibt der Rest?']],
+ auch:[['netz','licht','E'],['netz','tast','E'],['netz','leu','E'],['getr','luft','E'],['zahn','luft','E'],['tor','luft','E'],['leu','bed','I'],['steu','pers','I'],['tor','licht','I']],
+ ohne:'Das Schiebetor bearbeitet und transportiert keinen Stoff. Autos und Personen gehen hindurch, das System selbst bewegt sie nicht.',
+ ka:{strom:{n:'elektrische Energie',en:'electrical energy',z:'eE',h:'Sie wird über die Zuleitung zugeführt.'},schl:{n:'Befehl am Schlüsseltaster',en:'key switch command',z:'eI',h:'Der Schlüssel bewegt das Tor nicht. Er meldet einen Wunsch.'},hind:{n:'Hindernis in der Einfahrt',en:'obstacle in the gateway',z:'eI',h:'Das System nimmt nicht das Auto auf, sondern die Meldung, dass etwas im Weg steht.'},blink:{n:'Blinkendes Warnlicht',en:'flashing warning light',z:'aI',h:'Es soll Personen warnen. Was geht also hinaus?'},bew:{n:'Bewegung des Tores',en:'movement of the gate',z:'aE',h:'Bewegung ist mechanische Energie. Sie ist der Nutzen der Anlage.'},warm:{n:'Wärme und Reibung',en:'heat and friction',z:'aE',h:'Diese Energie wird an die Umgebung abgegeben.'},auto:{n:'Auto',en:'car',z:'x',h:'Es fährt mit eigener Kraft hindurch. Die Anlage bewegt oder verändert es nicht.'},blatt:{n:'Torflügel',en:'gate leaf',z:'x',h:'Er gehört zur Anlage und bleibt da. Hinaus geht nur seine Bewegung.'},fahr:{n:'Fahrer',en:'driver',z:'x',h:'Der Mensch gehört nicht zum System. Hinein geht nur sein Befehl.'}},
+ st:[['Die Lichtschranke erkennt das Auto, ihre Kontrolllampe leuchtet. Das Tor fährt trotzdem zu.','licht','steu','Das Signal entsteht, kommt aber nicht bei der Steuerung an.'],['Das Ritzel am Getriebe dreht sich, die Zahnstange bewegt sich nicht.','getr','zahn','Ritzel und Zahnstange greifen nicht ineinander, die Bewegung wird nicht übertragen.'],['Das Tor fährt wie gewohnt. Nur die Meldeleuchte bleibt dunkel, obwohl die Lampe in Ordnung ist.','steu','leu','Der Meldebefehl kommt nicht an. Alle anderen Wege funktionieren.'],['Die Steuerung zeigt „Tor öffnet“ an. Am Motor liegt das Netz an, aber der Fahrbefehl erreicht ihn nicht.','steu','mot','Energie allein genügt nicht. Ohne Information weiß der Motor nicht, dass er laufen soll.']]},
+sort:{stufe:4,n:'Sortieranlage',en:'Sorting system',des:'der Sortieranlage',gr:[185,108,615,318],
+ bl:{netz:{n:'Stromnetz',en:'Power grid',p:[480,466],a:1,t:['netz']},bed:{n:'Mitarbeiter',en:'Operator',p:[72,342],a:1},luft:{n:'Umgebung',en:'Surroundings',p:[270,46],a:1},lager:{n:'Lager im|Untergeschoss',en:'Basement|store',p:[480,46],a:1},ver:{n:'Obere und|untere Strecke',en:'Upper and|lower line',p:[908,165],a:1},
+  mot:{n:'Getriebe-|motor',en:'Geared|motor',p:[270,165],t:['motor']},band:{n:'Förderband',en:'Conveyor',p:[480,165],t:['band']},wei:{n:'Weiche mit|Antrieb',en:'Diverter|with drive',p:[715,165],t:['weiche']},feld:{n:'Bedienfeld',en:'Control panel',p:[270,300],t:['feld']},steu:{n:'Steuerung',en:'Controller',p:[480,300],t:['kasten']},licht:{n:'Lichtschranken|Bauhöhe',en:'Height light|barriers',p:[715,300],t:['licht']},leu:{n:'Leuchte|„Bereit“',en:'“Ready”|light',p:[270,388],t:['leuchte']}},
+ pf:[['netz','steu','E','elektrische Energie','Am Bedienfeld und an der Steuerung bleibt alles dunkel.'],['steu','leu','I','Meldung „bereit“','Die Anlage ist bereit, zeigt es aber nicht an.'],['leu','bed','I','Anzeige „Bereit“','Der Mitarbeiter wartet. Er erfährt nicht, dass er starten darf.'],['bed','feld','I','Tastendruck','Die Leuchte „Bereit“ ist an, aber niemand startet.'],['feld','steu','I','Startsignal','„Start“ ist gedrückt, die Steuerung reagiert nicht.'],['steu','mot','I','Schaltbefehl','Der Start ist erkannt, der Getriebemotor läuft nicht an.'],['netz','mot','E','elektrische Energie','Der Getriebemotor hat den Befehl, aber keine Kraft.'],['mot','band','E','Drehbewegung','Der Getriebemotor dreht sich, das Förderband steht.'],['lager','band','S','Stapelboxen','Das Förderband läuft leer.'],['licht','steu','I','Bauhöhe der Box','Die Box fährt vorbei, die Steuerung kennt ihre Höhe nicht.'],['steu','wei','I','Stellbefehl','Die Höhe ist bekannt, die Weiche weiß nicht, wohin sie schwenken soll.'],['netz','wei','E','elektrische Energie','Die Weiche hat den Stellbefehl, aber keine Kraft.'],['band','wei','S','Stapelboxen','Die Boxen kommen nicht bei der Weiche an.'],['wei','ver','S','sortierte Boxen','Die Weiche ist gestellt, aber die Box verlässt sie nicht.'],['mot','luft','E','Wärme','Die Rechnung geht nicht auf: Der Getriebemotor nimmt mehr Energie auf, als am Band ankommt. Wo bleibt der Rest?']],
+ auch:[['netz','feld','E'],['netz','licht','E'],['netz','leu','E'],['band','licht','I'],['lager','licht','I'],['band','luft','E'],['wei','luft','E'],['feld','bed','I'],['steu','feld','I']],
+ ka:{strom:{n:'elektrische Energie',en:'electrical energy',z:'eE',h:'Alle Antriebe und die Steuerung brauchen sie.'},box1:{n:'gemischte Stapelboxen',en:'mixed boxes',z:'eS',h:'Sie werden befördert und sortiert.'},start:{n:'Befehl „Start“',en:'“Start” command',z:'eI',h:'Der Befehl kommt vom Bedienfeld. Er treibt nichts an.'},not:{n:'Betätigung Not-Halt',en:'emergency stop',z:'eI',h:'Auch das ist eine Mitteilung an die Anlage.'},hoehe:{n:'Bauhöhe der Box',en:'height of the box',z:'eI',h:'Gemeint ist nicht die Box, sondern ihr Messwert.'},box2:{n:'nach Höhe sortierte Boxen',en:'boxes sorted by height',z:'aS',h:'Dafür ist die Anlage da.'},bereit:{n:'Leuchte „Bereit“',en:'“Ready” light',z:'aI',h:'Sie sagt dem Mitarbeiter, dass er starten darf.'},hub:{n:'Hub der Boxen ins Erdgeschoss',en:'lifting to the ground floor',z:'aE',h:'Wer etwas anhebt, gibt Energie ab. Sie steckt danach in der Höhe der Box.'},warm:{n:'Wärme und Geräusch',en:'heat and noise',z:'aE',h:'Diese Energie wird an die Umgebung abgegeben.'},licht:{n:'Lichtschranke',en:'light barrier',z:'x',h:'Sie ist ein Bauteil im System. Sie nimmt nur etwas auf.'},mit:{n:'Mitarbeiter',en:'operator',z:'x',h:'Er steht außerhalb der Systemgrenze.'}},
+ st:[['Alle Boxen landen auf der unteren Strecke. Die Steuerung zeigt die Bauhöhe richtig an, der Antrieb der Weiche hat Spannung.','steu','wei','Die Höhe ist bekannt und Energie ist da. Nur der Stellbefehl kommt nicht an.'],['Die Boxen unterbrechen die Lichtschranken sauber. Die Steuerung meldet „Höhe unbekannt“.','licht','steu','Gemessen wird, aber die Information erreicht die Steuerung nicht.'],['Der Getriebemotor dreht sich, das Förderband steht.','mot','band','Die Drehbewegung wird nicht auf das Band übertragen.'],['Die Weiche hat den Stellbefehl erhalten, ihre Anzeige meldet „Unterspannung“.','netz','wei','Der Befehl ist da, die Energie für die Bewegung fehlt.'],['Alles ist betriebsbereit und der Mitarbeiter steht am Bedienfeld. Die Leuchte leuchtet, ist aber mit Folie überklebt. Er wartet.','leu','bed','Die Information verlässt das System nicht. Auch der Weg zum Menschen gehört zum Informationsfluss.']]}
+};
+
+/* =====================================================================
+   2  3D-TECHNIK (WebGL 2, ohne Fremdbibliothek, aus der PC-Werkstatt)
+   ===================================================================== */
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]], sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const mul=(a,s)=>[a[0]*s,a[1]*s,a[2]*s], dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const len=a=>Math.hypot(...a), norm=a=>mul(a,1/(len(a)||1)), mix=(a,b,t)=>a+(b-a)*t, mix3=(a,b,t)=>a.map((v,i)=>mix(v,b[i],t));
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), ease=t=>t*t*(3-2*t);
+const qAxis=(ax,deg)=>{const h=deg*Math.PI/360,s=Math.sin(h);return[ax[0]*s,ax[1]*s,ax[2]*s,Math.cos(h)]};
+const qMul=(a,b)=>[a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0],a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3],a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]];
+const AX={x:[1,0,0],y:[0,1,0],z:[0,0,1]};
+const qRot=list=>(list||[]).reduce((q,[a,d])=>qMul(qAxis(AX[a],d),q),[0,0,0,1]);
+function slerp(a,b,t){let d=a[0]*b[0]+a[1]*b[1]+a[2]*b[2]+a[3]*b[3];if(d<0){b=b.map(v=>-v);d=-d}
+  if(d>.9995){const r=a.map((v,i)=>mix(v,b[i],t)),l=Math.hypot(...r);return r.map(v=>v/l)}
+  const o=Math.acos(d),s=Math.sin(o),x=Math.sin((1-t)*o)/s,y=Math.sin(t*o)/s;return a.map((v,i)=>v*x+b[i]*y)}
+/* 4x4-Matrizen, spaltenweise */
+const I4=()=>[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
+function mm(a,b){const o=new Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o}
+const mT=(x,y,z)=>[1,0,0,0,0,1,0,0,0,0,1,0,x,y,z,1];
+function mQ(q,p=[0,0,0],s=1){const[x,y,z,w]=q;return[(1-2*(y*y+z*z))*s,2*(x*y+z*w)*s,2*(x*z-y*w)*s,0,2*(x*y-z*w)*s,(1-2*(x*x+z*z))*s,2*(y*z+x*w)*s,0,2*(x*z+y*w)*s,2*(y*z-x*w)*s,(1-2*(x*x+y*y))*s,0,p[0],p[1],p[2],1]}
+const about=(c,q,p,s=1)=>mm(mQ(q,p,s),mT(-c[0],-c[1],-c[2]));   // dreht um c und setzt c nach p
+const tp=(m,p)=>[m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12],m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13],m[2]*p[0]+m[6]*p[1]+m[10]*p[2]+m[14]];
+const td=(m,p)=>[m[0]*p[0]+m[4]*p[1]+m[8]*p[2],m[1]*p[0]+m[5]*p[1]+m[9]*p[2],m[2]*p[0]+m[6]*p[1]+m[10]*p[2]];
+const basis=(x,y,z,o)=>[...x,0,...y,0,...z,0,...o,1];
+function look(e,t){const z=norm(sub(e,t)),x=norm(cross([0,1,0],z)),y=cross(z,x);return[x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,e),-dot(y,e),-dot(z,e),1]}
+function persp(fov,asp,n,f){const t=1/Math.tan(fov/2);return[t/asp,0,0,0,0,t,0,0,0,0,(f+n)/(n-f),-1,0,0,2*f*n/(n-f),0]}
+function ortho(l,r,b,t,n,f){return[2/(r-l),0,0,0,0,2/(t-b),0,0,0,0,-2/(f-n),0,-(r+l)/(r-l),-(t+b)/(t-b),-(f+n)/(f-n),1]}
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647, rr=(a,b)=>a+(b-a)*rnd();
+
+/* ---------- Bildatlas: alle Aufdrucke, Leiterbahnen, Gitter ---------- */
+const ATLAS=2048, atlas=document.createElement('canvas');atlas.width=atlas.height=ATLAS;
+const actx=atlas.getContext('2d');actx.fillStyle='#fff';actx.fillRect(0,0,16,16);
+const WHITE=[4/ATLAS,4/ATLAS,8/ATLAS,8/ATLAS], FONT='Bahnschrift,"DIN Alternate","Roboto Condensed",Arial,sans-serif';
+const TS=.9,SP=16,hoehe=new Array(ATLAS/SP).fill(0);hoehe[0]=hoehe[1]=24;   // Füllhöhe je Spalte des Atlas
+function tex(w,h,draw){const W=Math.ceil(w*TS),H=Math.ceil(h*TS),n=Math.ceil((W+8)/SP);let best=1e9,bi=0;
+  for(let i=0;i+n<=hoehe.length;i++){let m=0;for(let k=i;k<i+n;k++)if(hoehe[k]>m)m=hoehe[k];if(m<best){best=m;bi=i}}
+  if(best+H>ATLAS)throw Error('Bildatlas voll');const x=bi*SP,y=best;for(let k=bi;k<bi+n;k++)hoehe[k]=y+H+8;
+  actx.save();actx.translate(x,y);actx.beginPath();actx.rect(0,0,W,H);actx.clip();actx.scale(W/w,H/h);draw(actx,w,h);actx.restore();
+  return[(x+.5)/ATLAS,(y+.5)/ATLAS,(x+W-.5)/ATLAS,(y+H-.5)/ATLAS]}
+function txt(c,s,x,y,size,col='#fff',o={}){c.save();c.translate(x,y);if(o.rot)c.rotate(o.rot*Math.PI/180);c.fillStyle=col;c.font=(o.w||400)+' '+size+'px '+FONT;c.textAlign=o.a||'left';c.textBaseline='middle';c.fillText(s,0,0);c.restore()}
+
+/* ---------- Körper aus Grundformen ---------- */
+const hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255);
+const mat=(h,rough=.6,metal=0,emi=0)=>({c:hex(h),r:rough,m:metal,e:emi});
+class Geo{
+  constructor(){this.v=[];this.m=null;this.min=[1e9,1e9,1e9];this.max=[-1e9,-1e9,-1e9]}
+  with(m,f){const o=this.m;this.m=o?mm(o,m):m;f(this);this.m=o;return this}
+  vert(p,n,mt,u,w){if(this.m){p=tp(this.m,p);n=norm(td(this.m,n))}
+    for(let i=0;i<3;i++){this.min[i]=Math.min(this.min[i],p[i]);this.max[i]=Math.max(this.max[i],p[i])}
+    this.v.push(p[0],p[1],p[2],n[0],n[1],n[2],mt.c[0],mt.c[1],mt.c[2],mt.r,mt.m,mt.e,u,w)}
+  tri(a,b,c,mt,na,nb,nc){if(!na)na=nb=nc=norm(cross(sub(b,a),sub(c,a)));const u=WHITE[0],w=WHITE[1];this.vert(a,na,mt,u,w);this.vert(b,nb,mt,u,w);this.vert(c,nc,mt,u,w)}
+  q4(a,b,c,d,mt,na,nb,nc,nd){if(na){this.tri(a,b,c,mt,na,nb,nc);this.tri(a,c,d,mt,na,nc,nd)}else{this.tri(a,b,c,mt);this.tri(a,c,d,mt)}}
+  /* bedruckte Fläche: o = Ecke links oben, u = nach rechts, w = nach unten */
+  pic(o,u,w,t,mt=mat('#ffffff',.55)){if(this.m&&dot(cross(this.m.slice(0,3),this.m.slice(4,7)),this.m.slice(8,11))<0)t=[t[2],t[1],t[0],t[3]];const n=norm(cross(w,u)),a=o,b=add(o,u),c=add(b,w),d=add(o,w);
+    this.vert(a,n,mt,t[0],t[1]);this.vert(b,n,mt,t[2],t[1]);this.vert(c,n,mt,t[2],t[3]);this.vert(a,n,mt,t[0],t[1]);this.vert(c,n,mt,t[2],t[3]);this.vert(d,n,mt,t[0],t[3])}
+  bx(x0,y0,z0,x1,y1,z1,mt,b=0){
+    const lo=[Math.min(x0,x1),Math.min(y0,y1),Math.min(z0,z1)],hi=[Math.max(x0,x1),Math.max(y0,y1),Math.max(z0,z1)];
+    b=Math.min(b,(hi[0]-lo[0])/2.01,(hi[1]-lo[1])/2.01,(hi[2]-lo[2])/2.01);
+    const P=(s,i)=>[0,1,2].map(k=>s[k]?(k===i?hi[k]:hi[k]-b):(k===i?lo[k]:lo[k]+b));
+    for(let i=0;i<3;i++)for(let s=0;s<2;s++){const j=(i+1)%3,k=(i+2)%3,n=[0,0,0];n[i]=s?1:-1;
+      const c=[[0,0],[1,0],[1,1],[0,1]].map(([a,d])=>{const t=[0,0,0];t[i]=s;t[j]=a;t[k]=d;return P(t,i)});this.q4(...c,mt,n,n,n,n)}
+    if(b>0){for(let i=0;i<3;i++){const j=(i+1)%3,k=(i+2)%3;for(let a=0;a<2;a++)for(let d=0;d<2;d++){
+        const t0=[0,0,0],t1=[0,0,0];t0[j]=t1[j]=a;t0[k]=t1[k]=d;t1[i]=1;const n=[0,0,0];n[j]=a?1:-1;n[k]=d?1:-1;const nn=norm(n);
+        this.q4(P(t0,j),P(t1,j),P(t1,k),P(t0,k),mt,nn,nn,nn,nn)}}
+      for(let c=0;c<8;c++){const t=[c&1,c>>1&1,c>>2&1],n=norm(t.map(v=>v?1:-1));this.tri(P(t,0),P(t,1),P(t,2),mt,n,n,n)}}
+    return this}
+  box(cx,cy,cz,sx,sy,sz,mt,b=0){return this.bx(cx-sx/2,cy-sy/2,cz-sz/2,cx+sx/2,cy+sy/2,cz+sz/2,mt,b)}
+  cyl(a,b,r0,mt,o={}){const r1=o.r1??r0,sg=o.seg||20,d=norm(sub(b,a)),x=norm(cross(Math.abs(d[1])<.9?[0,1,0]:[1,0,0],d)),y=cross(d,x);
+    const R=i=>{const t=i/sg*Math.PI*2;return add(mul(x,Math.cos(t)),mul(y,Math.sin(t)))};
+    for(let i=0;i<sg;i++){const n0=R(i),n1=R(i+1),a0=add(a,mul(n0,r0)),a1=add(a,mul(n1,r0)),b0=add(b,mul(n0,r1)),b1=add(b,mul(n1,r1));
+      this.q4(a0,a1,b1,b0,mt,n0,n1,n1,n0);if(!o.open){const c=o.cap||mt,e=mul(d,-1);this.tri(a,a1,a0,c,e,e,e);this.tri(b,b0,b1,c,d,d,d)}}return this}
+  ring(c,d,ri,ro,h,mt,sg=40){d=norm(d);const e=add(c,mul(d,h)),x=norm(cross(Math.abs(d[1])<.9?[0,1,0]:[1,0,0],d)),y=cross(d,x),nd=mul(d,-1);
+    for(let i=0;i<sg;i++){const f=k=>{const t=k/sg*Math.PI*2;return add(mul(x,Math.cos(t)),mul(y,Math.sin(t)))},n0=f(i),n1=f(i+1),p=(b,n,r)=>add(b,mul(n,r));
+      this.q4(p(e,n0,ri),p(e,n1,ri),p(e,n1,ro),p(e,n0,ro),mt,d,d,d,d);this.q4(p(c,n0,ri),p(c,n1,ri),p(c,n1,ro),p(c,n0,ro),mt,nd,nd,nd,nd);
+      this.q4(p(c,n0,ro),p(c,n1,ro),p(e,n1,ro),p(e,n0,ro),mt,n0,n1,n1,n0);const i0=mul(n0,-1),i1=mul(n1,-1);this.q4(p(c,n0,ri),p(c,n1,ri),p(e,n1,ri),p(e,n0,ri),mt,i0,i1,i1,i0)}return this}
+  tube(pts,r,mt,sg=7){let up=[0,0,1],prev=null,pn=null;
+    for(let i=0;i<pts.length;i++){const d=norm(sub(pts[Math.min(i+1,pts.length-1)],pts[Math.max(i-1,0)]));
+      let x=sub(up,mul(d,dot(up,d)));if(len(x)<.05)x=cross(d,[1,.3,.2]);x=norm(x);up=x;const y=cross(d,x),ring=[],ns=[];
+      for(let k=0;k<=sg;k++){const t=k/sg*Math.PI*2,n=add(mul(x,Math.cos(t)),mul(y,Math.sin(t)));ns.push(n);ring.push(add(pts[i],mul(n,r)))}
+      if(prev)for(let k=0;k<sg;k++)this.q4(prev[k],prev[k+1],ring[k+1],ring[k],mt,pn[k],pn[k+1],ns[k+1],ns[k]);prev=ring;pn=ns}return this}
+  /* Platte in der x/y-Ebene mit rechteckigen Löchern [x0,y0,x1,y1] */
+  plate(x0,y0,x1,y1,z0,z1,holes,mt){const cut=(a,b,k)=>[...new Set([a,b,...holes.flatMap(h=>[h[k],h[k+2]])])].filter(v=>v>=a&&v<=b).sort((p,q)=>p-q),X=cut(x0,x1,0),Y=cut(y0,y1,1);
+    for(let i=0;i<X.length-1;i++)for(let j=0;j<Y.length-1;j++){const cx=(X[i]+X[i+1])/2,cy=(Y[j]+Y[j+1])/2;if(!holes.some(h=>cx>h[0]&&cx<h[2]&&cy>h[1]&&cy<h[3]))this.bx(X[i],Y[j],z0,X[i+1],Y[j+1],z1,mt)}return this}
+  /* quadratischer Rahmen mit rundem Loch (Lüfterrahmen) */
+  sqHole(h,r,z0,z1,mt,sg=64){for(let i=0;i<sg;i++){const f=k=>{const t=(k+.5)/sg*Math.PI*2,c=Math.cos(t),s=Math.sin(t),m=Math.min(h/Math.max(Math.abs(c),Math.abs(s)),h*1.3);return[c,s,m]},[c,s,m]=f(i),[C,S,M]=f(i+1),Z=[0,0,1],z=[0,0,-1];
+      this.q4([c*r,s*r,z1],[C*r,S*r,z1],[C*M,S*M,z1],[c*m,s*m,z1],mt,Z,Z,Z,Z);this.q4([c*r,s*r,z0],[C*r,S*r,z0],[C*M,S*M,z0],[c*m,s*m,z0],mt,z,z,z,z);
+      this.q4([c*r,s*r,z0],[C*r,S*r,z0],[C*r,S*r,z1],[c*r,s*r,z1],mt,[-c,-s,0],[-C,-S,0],[-C,-S,0],[-c,-s,0]);this.q4([c*m,s*m,z0],[C*M,S*M,z0],[C*M,S*M,z1],[c*m,s*m,z1],mt)}return this}
+}
+function spline(p,n=10){const o=[];for(let i=0;i<p.length-1;i++){const a=p[Math.max(i-1,0)],b=p[i],c=p[i+1],d=p[Math.min(i+2,p.length-1)];
+  for(let k=0;k<n;k++){const t=k/n,t2=t*t,t3=t2*t;o.push([0,1,2].map(j=>.5*(2*b[j]+(c[j]-a[j])*t+(2*a[j]-5*b[j]+4*c[j]-d[j])*t2+(3*b[j]-a[j]-3*c[j]+d[j])*t3)))}}o.push(p[p.length-1]);return o}
+
+/* ---------- WebGL ---------- */
+const cv=document.getElementById('buehne');
+const gl=cv.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance',preserveDrawingBuffer:false});
+const VS=`#version 300 es
+layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec3 c;layout(location=3)in vec3 m;layout(location=4)in vec2 t;
+uniform mat4 uVP,uM,uL;out vec3 vW,vN,vC,vM;out vec2 vT;out vec4 vS;
+void main(){vec4 w=uM*vec4(p,1.);vW=w.xyz;vN=mat3(uM)*n;vC=c;vM=m;vT=t;vS=uL*w;gl_Position=uVP*w;}`;
+const FS=`#version 300 es
+precision highp float;precision highp sampler2DShadow;in vec3 vW,vN,vC,vM;in vec2 vT;in vec4 vS;out vec4 o;
+uniform sampler2D uTex,uAO;uniform sampler2DShadow uSh;uniform vec3 uEye,uLD,uBg;uniform vec2 uRes;uniform float uA,uHasAO,uFog,uGlow,uDim,uTexel;uniform vec4 uTint;
+vec3 lin(vec3 c){return pow(c,vec3(2.2));}
+float soft(float x,float w,float r){return smoothstep(-w-r,-w+r+.02,x)*(1.-smoothstep(w-r,w+r+.02,x));}
+vec3 env(vec3 d,float r){float h=d.y;vec3 c=mix(vec3(.20,.24,.29),vec3(.52,.56,.60),smoothstep(-.7-r*.3,.35+r*.4,h));
+ float s=max(h,.0001);vec2 q=d.xz/s;float k=step(.0,h);
+ c+=k*vec3(2.1,2.05,1.95)*soft(q.x+.25,.75,.08+r*.9)*soft(q.y-.35,.5,.08+r*.9)*(1.-r*.45);
+ float a=atan(d.x,d.z);c+=vec3(1.0,1.05,1.1)*soft(a-1.35,.28,.05+r*.6)*soft(h-.15,.5,.05+r*.5)*(1.-r*.5);
+ c+=vec3(.8,.78,.74)*soft(a+1.1,.2,.05+r*.6)*soft(h-.1,.45,.05+r*.5)*(1.-r*.5);return c;}
+vec3 spec(vec3 N,vec3 V,vec3 L,vec3 F0,float r){vec3 H=normalize(V+L);float a=r*r,nh=max(dot(N,H),0.),nl=max(dot(N,L),0.),nv=max(dot(N,V),.02),d=nh*nh*(a*a-1.)+1.;
+ float D=a*a/(3.1416*d*d),k=(r+1.)*(r+1.)/8.,G=1./((nl*(1.-k)+k)*(nv*(1.-k)+k)*4.);vec3 F=F0+(1.-F0)*pow(1.-max(dot(H,V),0.),5.);return min(D*G,14.)*F*nl;}
+void main(){vec4 tx=texture(uTex,vT);if(tx.a<.45)discard;
+ vec3 N=normalize(vN),V=normalize(uEye-vW);if(dot(N,V)<0.)N=-N;
+ vec3 b=lin(vC*tx.rgb);float r=clamp(vM.x,.08,1.),m=vM.y*(1.-uTint.a);b=mix(b,lin(uTint.rgb),uTint.a);
+ vec3 s=vS.xyz/vS.w*.5+.5;float nl=max(dot(N,uLD),0.),sh=0.;
+ if(s.x>0.&&s.x<1.&&s.y>0.&&s.y<1.&&s.z<1.){float bias=.0007+.0016*(1.-nl);for(int i=0;i<4;i++)sh+=texture(uSh,vec3(s.xy+vec2(i<2?-1.:1.,i%2==0?-.6:.6)*(i==1||i==2?1.:1.35)*uTexel*1.3,s.z-bias));sh*=.25;}else sh=1.;
+ float ao=uHasAO>.5?texture(uAO,gl_FragCoord.xy/uRes).r:1.;
+ vec3 F0=mix(vec3(.04),b,m),kd=b*(1.-m);
+ vec3 amb=mix(vec3(.30,.33,.37),vec3(.62,.65,.68),N.y*.5+.5);
+ vec3 L2=normalize(vec3(-.5,.35,.8));
+ vec3 c=kd*(amb*ao+vec3(2.1,2.0,1.88)*nl*sh+vec3(.42,.46,.52)*max(dot(N,L2),0.)*ao);
+ c+=spec(N,V,uLD,F0,max(r,.18))*vec3(2.0,1.95,1.85)*sh;
+ float fr=pow(1.-max(dot(N,V),0.),5.);vec3 Fe=F0+(max(vec3(1.-r),F0)-F0)*fr;
+ c+=env(reflect(-V,N),r)*Fe*mix(1.,ao*ao,.8)*mix(.55,1.,sh)*.95;
+ c+=b*vM.z*uGlow*2.5*(1.-uTint.a);
+ c*=.7;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);c=pow(clamp(c,0.,1.),vec3(1./2.2));
+ c=mix(c,uBg,uDim);
+ float f=uFog*smoothstep(70.,190.,length(vW.xz-vec2(0.,20.)));o=vec4(mix(c,uBg,f),uA<1.?clamp(uA+fr*.5,0.,1.):1.);}`;
+const FS_D=`#version 300 es
+precision highp float;in vec2 vT;uniform sampler2D uTex;uniform vec4 uId;out vec4 o;void main(){if(texture(uTex,vT).a<.45)discard;o=uId;}`;
+const VQ=`#version 300 es
+out vec2 u;void main(){u=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(u*2.-1.,0.,1.);}`;
+const FS_AO=`#version 300 es
+precision highp float;in vec2 u;uniform sampler2D uD;uniform vec4 uP;uniform vec2 uRes;out vec4 o;
+vec3 pos(vec2 t){float z=texture(uD,t).r*2.-1.;float vz=2.*uP.z*uP.w/(uP.w+uP.z-z*(uP.w-uP.z));return vec3((t*2.-1.)/uP.xy*vz,-vz);}
+void main(){vec3 p=pos(u);if(-p.z>uP.w*.95){o=vec4(1.);return;}vec2 e=1./uRes;
+ vec3 l=p-pos(u-vec2(e.x,0.)),r=pos(u+vec2(e.x,0.))-p,d=p-pos(u-vec2(0.,e.y)),t=pos(u+vec2(0.,e.y))-p;
+ vec3 n=normalize(cross(abs(l.z)<abs(r.z)?l:r,abs(d.z)<abs(t.z)?d:t));
+ float a=fract(52.98*fract(dot(floor(gl_FragCoord.xy),vec2(.06711,.00584))))*6.283,occ=0.;float R=3.2;
+ for(int i=0;i<14;i++){float k=(float(i)+.5)/14.;float g=a+float(i)*2.4;vec2 q=vec2(cos(g),sin(g))*sqrt(k)*R*uP.xy/-p.z*.5;vec3 v=pos(u+q)-p;float L=length(v)+.0001;
+  occ+=max(dot(n,v)/L-.12,0.)*smoothstep(R*1.6,R*.3,L);}
+ o=vec4(clamp(1.-occ/14.*2.3,0.,1.));}`;
+const FS_BL=`#version 300 es
+precision highp float;in vec2 u;uniform sampler2D uD;uniform vec2 uRes;out vec4 o;void main(){float s=0.;for(int i=-2;i<2;i++)for(int j=-2;j<2;j++)s+=texture(uD,u+(vec2(i,j)+.5)/uRes).r;o=vec4(s/16.);}`;
+const FS_OL=`#version 300 es
+precision highp float;in vec2 u;uniform sampler2D uD;uniform vec2 uRes;uniform float uW;out vec4 o;
+void main(){vec3 c=texture(uD,u).rgb,m=vec3(0.);for(int i=0;i<16;i++){float a=float(i)*.3927;m=max(m,texture(uD,u+vec2(cos(a),sin(a))*uW/uRes).rgb);if(i%2==0)m=max(m,texture(uD,u+vec2(cos(a),sin(a))*uW*.5/uRes).rgb);}
+ vec3 e=m*(1.-c);if(e.g>.4)o=vec4(.76,.13,.08,1.);else if(e.r>.4)o=vec4(.07,.1,.13,1.);else if(e.b>.4)o=vec4(.11,.15,.18,.75);else if(c.g>.5)o=vec4(.86,.16,.12,.25);else if(c.r>.5)o=vec4(1.,1.,1.,.12);else discard;}`;
+function prog(v,f){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}
+  gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));const u={};for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const a=gl.getActiveUniform(p,i).name;u[a]=gl.getUniformLocation(p,a)}return{p,u}}
+let pMain,pFlat,pAO,pBl,pOl,emptyVAO;if(gl){pMain=prog(VS,FS);pFlat=prog(VS,FS_D);pAO=prog(VQ,FS_AO);pBl=prog(VQ,FS_BL);pOl=prog(VQ,FS_OL);emptyVAO=gl.createVertexArray()}
+function upload(g){const a=new Float32Array(g.v),vao=gl.createVertexArray();gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,a,gl.STATIC_DRAW);
+  [[0,3,0],[1,3,12],[2,3,24],[3,3,36],[4,2,48]].forEach(([l,s,o])=>{gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,s,gl.FLOAT,false,56,o)});gl.bindVertexArray(null);const n=a.length/14;g.v=null;return{vao,n}}
+let atlasTex;function uploadAtlas(){atlasTex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,atlasTex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas);gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAX_LOD,4);const e=gl.getExtension('EXT_texture_filter_anisotropic');if(e)gl.texParameterf(gl.TEXTURE_2D,e.TEXTURE_MAX_ANISOTROPY_EXT,8);atlas.width=atlas.height=1}
+function target(w,h,kind){const t=gl.createTexture(),f=gl.createFramebuffer();gl.bindTexture(gl.TEXTURE_2D,t);const depth=kind!=='color';
+  if(depth)gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,w,h);else gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA8,w,h);
+  const fl=kind==='depth'?gl.NEAREST:gl.LINEAR;gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,fl);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,fl);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  if(kind==='shadow')gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,depth?gl.DEPTH_ATTACHMENT:gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);
+  if(depth){gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE)}return{t,f,w,h,free(){gl.deleteTexture(t);gl.deleteFramebuffer(f);if(this.rb)gl.deleteRenderbuffer(this.rb)}}}
+function withDepth(T){T.rb=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,T.rb);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,T.w,T.h);gl.bindFramebuffer(gl.FRAMEBUFFER,T.f);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,T.rb);return T}
+const SHN=gl?Math.min(2560,gl.getParameter(gl.MAX_TEXTURE_SIZE)):0,shadow=gl&&target(SHN,SHN,'shadow');
+/* fein: scharfes Standbild. In Bewegung wird mit der Auflösung "stufe" gezeichnet, die sich an den Rechner anpasst. */
+let rt=null,quality=1,fein=true,stufe=1.1;
+function resize(){const p=devicePixelRatio||1,d=Math.min(p,fein?1.75:stufe),w=Math.max(2,Math.round(cv.clientWidth*d)),h=Math.max(2,Math.round(cv.clientHeight*d));if(rt&&cv.width===w&&cv.height===h)return;
+  cv.width=w;cv.height=h;if(rt)Object.values(rt).forEach(x=>x.free());const a=Math.ceil(w/2),b=Math.ceil(h/2);rt={z:target(a,b,'depth'),ao:target(a,b,'color'),bl:target(a,b,'color'),mask:withDepth(target(w,h,'color'))}}
+const bindT=(u,t,loc)=>{gl.activeTexture(gl.TEXTURE0+u);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(loc,u)};
+const LD=norm([-.38,.86,.52]);
+/* list: [{vao,n,M,alpha,id,glow,dim}] */
+function drawList(P,list,flt){for(const d of list){if(!flt(d))continue;gl.uniformMatrix4fv(P.u.uM,false,d.M);if(P===pMain){gl.uniform1f(P.u.uA,d.alpha);gl.uniform1f(P.u.uGlow,d.glow);gl.uniform1f(P.u.uDim,d.dim||0);gl.uniform4fv(P.u.uTint,d.tint||[0,0,0,0])}gl.bindVertexArray(d.vao);gl.drawArrays(gl.TRIANGLES,0,d.n)}}
+const ID=I4();
+function render(list,cam,bg,o){
+  gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.depthMask(true);gl.disable(gl.SCISSOR_TEST);
+  const P=cam.P,VP=mm(P,cam.V);
+  const c=o.center,R=o.radius,L=mm(ortho(-R,R,-R,R,10,10+R*3.2),look(add(c,mul(LD,10+R*1.6)),c));
+  const flat=(vp,t,w,h,f)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,t);gl.viewport(0,0,w,h);gl.clear(gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(pFlat.u.uVP,false,vp);drawList(pFlat,list,f)};
+  gl.useProgram(pFlat.p);bindT(0,atlasTex,pFlat.u.uTex);
+  if(o.shadowDirty){gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,2);flat(L,shadow.f,SHN,SHN,d=>d.alpha===1&&!d.ground);gl.disable(gl.POLYGON_OFFSET_FILL)}
+  if(quality){flat(VP,rt.z.f,rt.z.w,rt.z.h,d=>d.alpha===1);
+    gl.disable(gl.DEPTH_TEST);gl.bindVertexArray(emptyVAO);gl.bindFramebuffer(gl.FRAMEBUFFER,rt.ao.f);gl.useProgram(pAO.p);bindT(0,rt.z.t,pAO.u.uD);gl.uniform4f(pAO.u.uP,P[0],P[5],cam.n,cam.f);gl.uniform2f(pAO.u.uRes,rt.z.w,rt.z.h);gl.drawArrays(gl.TRIANGLES,0,3);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,rt.bl.f);gl.useProgram(pBl.p);bindT(0,rt.ao.t,pBl.u.uD);gl.uniform2f(pBl.u.uRes,rt.z.w,rt.z.h);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST)}
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.clearColor(...bg,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  const u=pMain.u;gl.useProgram(pMain.p);gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniformMatrix4fv(u.uL,false,L);gl.uniform3fv(u.uEye,cam.eye);gl.uniform3fv(u.uLD,LD);gl.uniform3fv(u.uBg,bg);gl.uniform2f(u.uRes,cv.width,cv.height);gl.uniform1f(u.uHasAO,quality);gl.uniform1f(u.uFog,1);gl.uniform1f(u.uTexel,1/SHN);
+  bindT(0,atlasTex,u.uTex);bindT(1,rt.bl.t,u.uAO);bindT(2,shadow.t,u.uSh);
+  drawList(pMain,list,d=>d.alpha===1);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);drawList(pMain,list,d=>d.alpha<1);gl.depthMask(true);
+  const mark=o.mark;if(list.some(d=>mark(d))){gl.disable(gl.BLEND);gl.bindFramebuffer(gl.FRAMEBUFFER,rt.mask.f);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
+    gl.useProgram(pFlat.p);bindT(0,atlasTex,pFlat.u.uTex);gl.uniformMatrix4fv(pFlat.u.uVP,false,VP);for(const d of list){const k=mark(d);if(k){gl.uniform4f(pFlat.u.uId,k==='sel'?1:0,k==='block'?1:0,k==='hover'?1:0,1);drawList(pFlat,[d],()=>1)}}
+    gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.useProgram(pOl.p);bindT(0,rt.mask.t,pOl.u.uD);gl.uniform2f(pOl.u.uRes,cv.width,cv.height);gl.uniform1f(pOl.u.uW,3*cv.width/cv.clientWidth);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.bindVertexArray(emptyVAO);gl.drawArrays(gl.TRIANGLES,0,3);gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST)}
+}
+function pick(list,cam,x,y){const s=cv.width/cv.clientWidth,px=Math.floor(x*s),py=cv.height-1-Math.floor(y*s),b=new Uint8Array(4);gl.bindFramebuffer(gl.FRAMEBUFFER,rt.mask.f);gl.viewport(0,0,cv.width,cv.height);gl.enable(gl.SCISSOR_TEST);gl.scissor(px,py,1,1);gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.useProgram(pFlat.p);bindT(0,atlasTex,pFlat.u.uTex);gl.uniformMatrix4fv(pFlat.u.uVP,false,mm(cam.P,cam.V));for(const d of list){if(!d.id)continue;gl.uniform4f(pFlat.u.uId,d.id/255,0,0,1);drawList(pFlat,[d],()=>1)}
+  gl.readPixels(px,py,1,1,gl.RGBA,gl.UNSIGNED_BYTE,b);gl.disable(gl.SCISSOR_TEST);return b[0]}
+
+const $=i=>document.getElementById(i);
+/* =====================================================================
+   3  FORMEN: Hilfen für Drehkörper, Zahnräder, Schalen, Motoren
+   Längen in Modelleinheiten. x nach rechts, y nach oben, z zum Betrachter
+   ===================================================================== */
+const TAU=Math.PI*2,X_=[1,0,0],Y_=[0,1,0],Z_=[0,0,1],neg=a=>mul(a,-1);
+const C={dark:mat('#2a3036',.5),black:mat('#17191c',.5),rubber:mat('#1c1e21',.9),steel:mat('#c6cbcf',.3,1),brushed:mat('#a6acb1',.45,1),alu:mat('#d3d7da',.4,1),iron:mat('#6d747a',.5,1),copper:mat('#c9743f',.28,1),gold:mat('#e2b34a',.28,1),
+ white:mat('#f0f1ef',.5),grey:mat('#8b9399',.55),lgrey:mat('#c4cace',.55),red:mat('#c3281f',.42),yellow:mat('#f0bd12',.45),green:mat('#2c9447',.45),blue:mat('#2464a8',.45),orange:mat('#ea7b1c',.45),pcb:mat('#0f4a38',.42),chip:mat('#1c1e21',.38),
+ zink:mat('#aab2b7',.42,.85),moos:mat('#31584a',.5),stein:mat('#b3b5b2',.95),petrol:mat('#0f5f6b',.42),guss:mat('#7f9aa6',.5),gussd:mat('#54707d',.5),holz:mat('#d9b27c',.8),glas:mat('#9fb2ba',.08),lampe:mat('#ff9a2e',.3,0,.5),strahl:mat('#ff2a1c',.4,0,1),ledg:mat('#4dff8e',.4,0,1),boden:mat('#e3e7e9',.95)};
+const rahmen=(c,d)=>{d=norm(d);const x=norm(cross(Math.abs(d[1])<.9?Y_:X_,d));return basis(x,cross(d,x),d,c)};
+/* Drehkörper: Profil [[Höhe,Radius],…] ab c in Richtung d */
+function dreh(g,c,d,pr,mt,sg=36){const N=[];for(let i=0;i<pr.length-1;i++){const h=pr[i+1][0]-pr[i][0],r=pr[i+1][1]-pr[i][1],l=Math.hypot(h,r)||1;N.push([-r/l,h/l])}
+ const nn=(i,s)=>{const a=N[i],b=N[s?i+1:i-1];if(!b||a[0]*b[0]+a[1]*b[1]<.72)return a;const l=Math.hypot(a[0]+b[0],a[1]+b[1]);return[(a[0]+b[0])/l,(a[1]+b[1])/l]};
+ g.with(rahmen(c,d),k=>{for(let s=0;s<sg;s++){const a=s/sg*TAU,b=(s+1)/sg*TAU,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
+  for(let i=0;i<pr.length-1;i++){const[h0,r0]=pr[i],[h1,r1]=pr[i+1],p=nn(i,0),q=nn(i,1);k.q4([ca*r0,sa*r0,h0],[cb*r0,sb*r0,h0],[cb*r1,sb*r1,h1],[ca*r1,sa*r1,h1],mt,[ca*p[1],sa*p[1],p[0]],[cb*p[1],sb*p[1],p[0]],[cb*q[1],sb*q[1],q[0]],[ca*q[1],sa*q[1],q[0]])}}})}
+const kugel=(g,c,r,mt,sg=20)=>dreh(g,sub(c,[0,r,0]),Y_,Array.from({length:11},(_,i)=>[r-r*Math.cos(i/10*Math.PI),r*Math.sin(i/10*Math.PI)]),mt,sg);
+/* sternförmiges Vieleck um den Nullpunkt, von z0 bis z1, Drehung je Schicht für Wendeln */
+function stern(g,pts,z0,z1,mt,dreh_=0,n=1){const P=(i,k)=>{const f=k/n,a=dreh_*f,[x,y]=pts[i%pts.length];return[x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a),mix(z0,z1,f)]};
+ for(let i=0;i<pts.length;i++){for(let k=0;k<n;k++)g.q4(P(i,k),P(i+1,k),P(i+1,k+1),P(i,k+1),mt);g.tri([0,0,z0],P(i+1,0),P(i,0),mt);g.tri([0,0,z1],P(i,n),P(i+1,n),mt)}}
+/* Zahnrad: Mitte c, Achse d, Kopfkreis r, Breite h, z Zähne */
+function zrad(g,c,d,r,h,z,mt,t=r*.16,bohr=r*.3){const p=[];for(let i=0;i<z;i++)for(const[f,q]of[[0,r-t],[.2,r-t],[.34,r],[.66,r],[.8,r-t]])p.push([q*Math.cos((i+f)/z*TAU),q*Math.sin((i+f)/z*TAU)]);
+ g.with(rahmen(c,d),k=>{stern(k,p,0,h,mt);k.ring([0,0,h],Z_,bohr,r*.62,h*.06,mt,28);k.cyl([0,0,-.02],[0,0,h+.02],bohr,C.black,{seg:18})})}
+const vieleck=(n,r,v=0)=>Array.from({length:n},(_,i)=>[r*Math.cos((i+v)/n*TAU),r*Math.sin((i+v)/n*TAU)]);
+/* Schale durch Querschnitte {c Mitte, u, v Richtungen, a, b Halbmaße, e Eckigkeit} */
+function loft(g,q,mt,t0=0,t1=TAU,sg=30){const e=(v,x)=>Math.sign(v)*Math.abs(v)**(2/(x||2)),P=(s,k)=>{const t=mix(t0,t1,k/sg);return add(s.c,add(mul(s.u,s.a*e(Math.cos(t),s.e)),mul(s.v,s.b*e(Math.sin(t),s.e))))};
+ const G=q.map(s=>Array.from({length:sg+1},(_,k)=>P(s,k))),zu=Math.abs(t1-t0-TAU)<.01,N=G.map((r,i)=>r.map((p,k)=>{const a=G[Math.max(i-1,0)][k],b=G[Math.min(i+1,G.length-1)][k],c=r[k?k-1:zu?sg-1:0],d=r[k<sg?k+1:zu?1:sg];let n=norm(cross(sub(b,a),sub(d,c)));if(dot(n,sub(p,q[i].c))<0)n=neg(n);return n}));
+ for(let i=0;i<G.length-1;i++)for(let k=0;k<sg;k++)g.q4(G[i][k],G[i][k+1],G[i+1][k+1],G[i+1][k],mt,N[i][k],N[i][k+1],N[i+1][k+1],N[i+1][k])}
+const rund=(g,n,f)=>{for(let i=0;i<n;i++)g.with(mQ(qAxis(Z_,i/n*360)),k=>f(k,i))};
+const wendel=(c,d,r,h,w,n=16)=>{const B=rahmen(c,d);return Array.from({length:w*n+1},(_,i)=>tp(B,[r*Math.cos(i/n*TAU),r*Math.sin(i/n*TAU),h*i/(w*n)]))};
+const schraube=(g,c,d,r=.35,m=C.steel)=>g.with(rahmen(c,d),k=>{k.cyl([0,0,0],[0,0,r*.55],r,m,{seg:16});k.with(mT(0,0,r*.56),q=>stern(q,vieleck(6,r*.55),0,.01,C.black))});
+const schild=(w,h,zeilen,bg='#d9dde0',fg='#1d262e')=>tex(w,h,c=>{c.fillStyle=bg;c.fillRect(0,0,w,h);c.strokeStyle=fg;c.lineWidth=2;c.strokeRect(4,4,w-8,h-8);zeilen.forEach(([t,x,y,s,o])=>txt(c,t,x,y,s,(o&&o.c)||fg,o))});
+function traces(c,x0,y0,x1,y1,n,p,col,lw=1.4,vert=0){c.strokeStyle=col;c.lineWidth=lw;for(let i=0;i<n;i++){const o=(i-n/2)*p;c.beginPath();if(vert){const m=Math.min(Math.abs(x1-x0),Math.abs(y1-y0)*.6),ys=(y0+y1)/2;c.moveTo(x0+o,y0);c.lineTo(x0+o,ys-Math.sign(y1-y0)*m/2);c.lineTo(x1+o,ys+Math.sign(y1-y0)*m/2);c.lineTo(x1+o,y1)}
+  else{const m=Math.min(Math.abs(y1-y0),Math.abs(x1-x0)*.6),xs=(x0+x1)/2;c.moveTo(x0,y0+o);c.lineTo(xs-Math.sign(x1-x0)*m/2,y0+o);c.lineTo(xs+Math.sign(x1-x0)*m/2,y1+o);c.lineTo(x1,y1+o)}c.stroke()}}
+const SCHILD_M=schild(240,150,[['3~ Mot.',16,30,26,{w:700}],['400 V  50 Hz',16,64,22],['0,55 kW',16,94,22],['1400 1/min',16,124,22]]);
+const GITTER=tex(200,200,c=>{c.fillStyle='#454d54';c.beginPath();c.arc(100,100,99,0,7);c.fill();c.strokeStyle='#0b0c0d';c.lineWidth=9;for(let r=22;r<96;r+=17){c.beginPath();c.arc(100,100,r,0,7);c.stroke()}c.strokeStyle='#454d54';c.lineWidth=9;for(let i=0;i<4;i++){c.beginPath();c.moveTo(100+98*Math.cos(i*.785),100+98*Math.sin(i*.785));c.lineTo(100-98*Math.cos(i*.785),100-98*Math.sin(i*.785));c.stroke()}});
+const rot=(c,d,f)=>t=>about(c,qAxis(d,f(t)*180/Math.PI),c),schieb=(d,f)=>t=>mT(...mul(d,f(t)));
+/* Drehstrommotor. B: Welle nach +z, Flansch bei z=0, Klemmenkasten nach +y */
+function emotor(g,S,B,r,l,m,f){g.with(B,k=>{k.cyl([0,0,-l*.86],[0,0,-l*.06],r*.86,m,{seg:44});
+  rund(k,36,(q,i)=>{if(i>5&&i<13)return;q.bx(r*.84,-r*.022,-l*.85,r,r*.022,-l*.09,m)});
+  dreh(k,[0,0,-l*.1],Z_,[[0,r*.9],[l*.02,r*1.02],[l*.07,r*1.02],[l*.1,r*.8],[l*.1,r*.28],[l*.13,r*.28],[l*.13,0]],m,44);
+  dreh(k,[0,0,-l*.82],neg(Z_),[[0,r*.9],[l*.01,r*1.03],[l*.13,r*1.03],[l*.18,r*.86],[l*.18,0]],C.dark,44);k.pic([-r*.8,-r*.8,-l-.02],[0,r*1.6,0],[r*1.6,0,0],GITTER);
+  rund(k,4,q=>q.with(mQ(qAxis(Z_,45)),w=>schraube(w,[r*.86,0,-l*.03],Z_,r*.08)));
+  k.bx(-r*.5,r*.8,-l*.62,r*.5,r*1.32,-l*.2,m,.12);k.bx(-r*.54,r*1.32,-l*.64,r*.54,r*1.42,-l*.18,C.dark,.08);for(const a of[-1,1])for(const b of[-.58,-.24])schraube(k,[a*r*.42,r*1.42,b*l],Y_,r*.06);
+  k.cyl([r*.5,r*1.06,-l*.41],[r*.78,r*1.06,-l*.41],r*.15,C.black,{seg:6});
+  k.bx(r*.98,-r*.36,-l*.62,r*1.03,r*.36,-l*.26,C.steel);k.pic([r*1.035,r*.34,-l*.27],[0,0,-l*.34],[0,-r*.68,0],SCHILD_M,mat('#ffffff',.4,.4))});
+ S({lauf:rot(tp(B,[0,0,0]),td(B,Z_),f)},k=>k.with(B,q=>{q.cyl([0,0,0],[0,0,l*.24],r*.17,C.steel,{seg:20});q.bx(-r*.04,r*.12,l*.06,r*.04,r*.2,l*.22,C.brushed)}))}
+
+/* =====================================================================
+   4  MODELLE
+   teil(Kennung, {m: Punkt für die Nummer}, Form). ex stammt aus dem System-Zerleger und wird hier nicht gebraucht
+   huelle: Gehäuseteil, das durchsichtig werden kann; lauf: Bewegung im Betrieb
+   ===================================================================== */
+const MODELL={};let bauModell=null;
+function modell(k,o,f){bauModell=MODELL[k]={...o,teile:[],um:null};f()}
+function teil(id,o,f){const g=new Geo(),p={id,ex:[0,0,0],...o,subs:[],a:0,ziel:0,n:bauModell.teile.length+1};
+ f(g,(w,q)=>{const s=new Geo();q(s);p.subs.push({ex:[0,0,0],...w,g:s,al:1})});if(g.v.length)p.subs.unshift({ex:[0,0,0],g,al:1});
+ for(const s of p.subs)s.box=[[...s.g.min],[...s.g.max]];bauModell.teile.push(p)}
+const kabel=(g,p,r=.35,m=C.black,sg=10)=>g.tube(spline(p,10),r,m,sg);
+
+/* ---------- Schiebetor ---------- */
+const TW=t=>(1-Math.cos(t*.6))*6.5;
+modell('tor',{yaw:.42,pit:.24,yawE:.5,pitE:.34},()=>{
+ const um=new Geo();const pf=tex(900,600,(c,w,h)=>{c.fillStyle='#e3e7e9';c.fillRect(0,0,w,h);for(let j=0;j<h/20;j++)for(let i=-1;i<w/40;i++){const x=i*40+(j%2)*20,y=j*20,f=Math.hypot((x+20)/w-.5,(y/h-.5)*1.05)*2;if(f>1)continue;const v=Math.round(205+rr(-8,8)+f*18);c.fillStyle=`rgba(${v},${v+2},${v+3},${Math.min(1,(1-f)*2.2)})`;c.fillRect(x+1,y+1,38,18)}});
+ um.pic([-66,.03,-34],[132,0,0],[0,0,78],pf,mat('#ffffff',.95));um.bx(-26,0,-1.6,42,.32,1.6,C.stein);bauModell.um=um;
+ teil('netz',{ex:[12,0,8],m:[40,4.5,6.6]},(g)=>{g.bx(36.6,1.4,3.6,43.4,7.4,6.4,C.lgrey,.35);g.bx(37,1.8,6.4,43,7,6.7,C.white,.12);g.pic([37.5,6.6,6.72],[5,0,0],[0,-4.4,0],tex(300,264,c=>{c.fillStyle='#f4f5f3';c.fillRect(0,0,300,264);c.fillStyle='#f0bd12';c.beginPath();c.moveTo(62,28);c.lineTo(110,112);c.lineTo(14,112);c.fill();c.strokeStyle='#111';c.lineWidth=6;c.stroke();c.fillStyle='#111';c.beginPath();c.moveTo(66,48);c.lineTo(52,82);c.lineTo(63,82);c.lineTo(57,104);c.lineTo(75,74);c.lineTo(64,74);c.fill();txt(c,'Netzteil',126,46,38,'#1d262e',{w:700});txt(c,'ein 3~ 400 V',126,90,26,'#1d262e');txt(c,'Motor  3~ 400 V',22,156,29,'#1d262e');txt(c,'Steuerung  24 V =',22,200,29,'#1d262e')}));
+  for(const x of[37.5,42.5])for(const y of[2.2,6.6])schraube(g,[x,y,6.7],Z_,.22);for(const x of[37.6,42.4])g.bx(x-.4,0,4.4,x+.4,1.5,5.4,C.zink);g.cyl([39,1.5,5],[39,.8,5],.5,C.black,{seg:12});g.cyl([41.4,1.5,5],[41.4,.8,5],.5,C.black,{seg:12});
+  kabel(g,[[41.4,1,5],[42,.5,8],[46,.4,11],[52,.4,10]],.4);kabel(g,[[39,1,5],[38.4,.5,8],[34.5,.4,9.5],[31.6,.4,7.4]],.3)});
+ teil('motor',{ex:[5,3,12],m:[27,5.6,5.6]},(g,S)=>{emotor(g,S,basis([0,0,-1],Y_,[-1,0,0],[22.2,3.4,5]),2.2,8.4,C.guss,t=>-TW(t)*6);g.bx(24,0,3.6,28.6,1.2,6.4,C.iron,.1);});
+ teil('haube',{m:[29,8.2,6.5]},(g,S)=>{
+  S({huelle:1},k=>{const q=(x,a,b,h)=>({c:[x,0,5],u:Y_,v:Z_,a:h,b,e:5});loft(k,[q(17.1,0,.1,.1),q(17.1,0,2.7,7.9),q(17.6,0,3.15,8.6),q(30.8,0,3.15,8.6),q(31.4,0,2.7,7.9),q(31.4,0,.1,.1)],C.white,-Math.PI/2,Math.PI/2,1);k.bx(17.2,.1,1.9,31.3,8.2,8.1,C.white,.7);k.pic([19.4,6.6,8.13],[5,0,0],[0,-2.2,0],schild(250,110,[['Torantrieb',18,38,38,{w:700}],['3~ 400 V   600 kg',18,80,24]],'#f0f1ef'))})});
+ teil('getr',{ex:[0,0,9],m:[20.4,3.2,6.8]},(g,S)=>{g.bx(17.8,.2,3.2,23,.9,7,C.zink,.1);g.bx(18.3,.9,3.4,22.2,5.2,6.6,C.alu,.35);for(let i=0;i<5;i++)g.bx(18.7+i*.72,1.2,6.6,19+i*.72,4.8,6.85,C.alu);dreh(g,[20.2,1.75,3.4],neg(Z_),[[0,1.15],[.3,1.15],[.35,.8],[.35,0]],C.brushed);for(const x of[18.6,21.9])for(const y of[1.3,4.8])schraube(g,[x,y,6.6],Z_,.22);for(const x of[18.1,22.7])for(const z of[3.6,6.6])schraube(g,[x,.9,z],Y_,.25);g.cyl([20.2,5.2,5],[20.2,5.6,5],.4,C.red,{seg:6});
+  S({lauf:rot([20.2,1.75,1.7],Z_,t=>-TW(t)/1.5)},k=>{zrad(k,[20.2,1.75,1],Z_,1.75,1.5,14,C.steel,.42);k.cyl([20.2,1.75,2.4],[20.2,1.75,3.6],.5,C.steel,{seg:16})})});
+ teil('zahn',{ex:[0,5,5],m:[6,3.7,2.2]},(g,S)=>{S({lauf:schieb(X_,TW)},k=>{k.bx(-21.5,3.35,1.05,24.5,4.2,2.3,C.zink,.05);const p=TAU*1.5/14;for(let i=0;i*p<45.6;i++){const x=-21.4+i*p;k.with(mT(x,0,0),q=>{const a=[0,3.36],b=[.16,2.95],c=[p*.42,2.95],d=[p*.58,3.36];q.q4([a[0],a[1],2.25],[b[0],b[1],2.25],[c[0],c[1],2.25],[d[0],d[1],2.25],C.zink);q.q4([a[0],a[1],1.1],[b[0],b[1],1.1],[c[0],c[1],1.1],[d[0],d[1],1.1],C.zink);q.q4([a[0],a[1],1.1],[b[0],b[1],1.1],[b[0],b[1],2.25],[a[0],a[1],2.25],C.zink);q.q4([b[0],b[1],1.1],[c[0],c[1],1.1],[c[0],c[1],2.25],[b[0],b[1],2.25],C.zink);q.q4([c[0],c[1],1.1],[d[0],d[1],1.1],[d[0],d[1],2.25],[c[0],c[1],2.25],C.zink)})}
+   for(let i=0;i<8;i++){const x=-19+i*5.9;k.bx(x-.8,3.7,.7,x+.8,4.9,1.1,C.iron);schraube(k,[x-.4,3.85,2.3],Z_,.26);schraube(k,[x+.4,3.85,2.3],Z_,.26)}for(let i=1;i<5;i++)k.bx(-21.5+i*9.2-.04,3.3,1.04,-21.5+i*9.2+.04,4.22,2.32,C.black)})});
+ teil('blatt',{ex:[0,12,-3],m:[-9,11.5,1]},(g,S)=>{S({lauf:schieb(X_,TW)},k=>{const m=C.moos;k.bx(-22,2,-.8,25,4.6,.8,m,.12);k.bx(-22,17,-.55,25,18.1,.55,m,.12);k.bx(-22,2,-.6,-20.9,18.1,.6,m,.12);k.bx(23.9,2,-.6,25,18.1,.6,m,.12);k.bx(1,4.5,-.5,2,17.1,.5,m,.08);
+   for(let i=0;i<38;i++){const x=-19.9+i*1.16;if(Math.abs(x-1.5)<.75)continue;k.bx(x-.2,4.5,-.2,x+.2,17.1,.2,m,.05)}k.bx(-22.35,5,-.45,-22,16,.45,C.rubber,.1);k.bx(-14,8.6,.25,-6,13.4,.4,C.white,.05);k.pic([-13.8,13.2,.42],[7.6,0,0],[0,-4.4,0],tex(380,220,c=>{c.fillStyle='#f0bd12';c.fillRect(0,0,380,220);c.fillStyle='#fff';c.fillRect(10,10,360,200);txt(c,'Automatisches Tor',190,64,40,'#1d262e',{a:'center',w:700});txt(c,'Durchgang bei Bewegung',190,122,28,'#1d262e',{a:'center'});txt(c,'verboten',190,160,28,'#1d262e',{a:'center'})}))})});
+ teil('pfosten',{m:[-24.6,13,1.2]},(g,S)=>{const pf_=(x,z,h)=>{g.bx(x-1.1,0,z-1.1,x+1.1,h,z+1.1,C.zink,.15);g.bx(x-1.3,h,z-1.3,x+1.3,h+.35,z+1.3,C.dark,.15);g.bx(x-1.9,0,z-1.9,x+1.9,.45,z+1.9,C.zink,.08);for(const a of[-1.5,1.5])for(const b of[-1.5,1.5])schraube(g,[x+a,.45,z+b],Y_,.3)};
+   pf_(-24.6,0,20);g.bx(-23.5,15,-1,-22.4,17.6,-.65,C.zink);g.bx(-23.5,15,.65,-22.4,17.6,1,C.zink);g.bx(-23.5,2.6,-1.15,-22.5,4,-.85,C.zink);g.bx(-23.5,2.6,.85,-22.5,4,1.15,C.zink);
+   pf_(15,-3.2,20);pf_(15,3.4,20);g.bx(14.2,20.3,-4.2,15.8,21.2,4.4,C.zink,.1);for(const x of[13.4,16.6])for(const z of[-1.15,1.15]){g.cyl([x,16.6,z],[x,18.6,z],.58,C.black,{seg:20});g.cyl([x,18.6,z],[x,20.4,z],.2,C.steel,{seg:10})}g.bx(12.6,19.6,-1.7,17.4,20,1.7,C.zink,.05);
+   });
+ teil('schiene',{m:[-17,1.6,1]},(g,S)=>{g.bx(-24,.32,-.7,41,.5,.7,C.zink);g.cyl([-24,.55,0],[41,.55,0],.28,C.steel,{seg:12});for(let i=0;i<14;i++)for(const z of[-.52,.52])schraube(g,[-22+i*4.7,.5,z],Y_,.16);g.bx(40.6,.3,-.6,41.4,2.4,.6,C.yellow,.1);
+   for(const x of[-17,1.5,20]){S({lauf:t=>mm(mT(TW(t),0,0),about([x,1.62,0],qAxis(Z_,-TW(t)/1*57.3),[x,1.62,0]))},k=>{k.ring([x,1.62,-.45],Z_,.35,1.05,.9,C.brushed,28);k.ring([x,1.62,-.5],Z_,.35,.6,1,C.dark,20);for(let i=0;i<5;i++){const a=i/5*TAU;k.cyl([x+.78*Math.cos(a),1.62+.78*Math.sin(a),-.47],[x+.78*Math.cos(a),1.62+.78*Math.sin(a),.47],.1,C.black,{seg:8})}});
+    S({lauf:schieb(X_,TW)},k=>{k.bx(x-1.5,1.4,-.75,x+1.5,2.1,-.55,C.zink);k.bx(x-1.5,1.4,.55,x+1.5,2.1,.75,C.zink);k.cyl([x,1.62,-.85],[x,1.62,.85],.28,C.steel,{seg:12})})}});
+ teil('kasten',{m:[31.5,14,7.3]},(G_,S)=>{const x=31.5;S({ex:[11,2,-5]},g=>{for(const a of[-1.8,1.8])g.bx(x+a-.35,0,3.6,x+a+.35,9,4.3,C.zink,.05);g.bx(x-3.4,8,3.4,x+3.4,18,6.8,C.lgrey,.35);g.bx(x-3.1,8.3,6.8,x+3.1,17.7,7.1,C.white,.1);g.cyl([x-2.6,13,7.1],[x-2.6,13,7.35],.38,C.dark,{seg:16});
+   g.pic([x-2,17,7.12],[4.6,0,0],[0,-7.6,0],tex(276,456,c=>{c.fillStyle='#e9ecee';c.fillRect(0,0,276,456);c.fillStyle='#13201a';c.fillRect(30,30,216,96);txt(c,'TOR ZU',138,62,34,'#7dffb0',{a:'center',w:700});txt(c,'Lichtschranke frei',138,100,21,'#7dffb0',{a:'center'});[['#2c9447','AUF',170],['#36434f','HALT',252],['#36434f','ZU',334]].forEach(([f,t,y])=>{c.fillStyle=f;c.beginPath();c.roundRect(30,y,216,64,10);c.fill();txt(c,t,138,y+33,32,'#fff',{a:'center',w:700})});txt(c,'Torsteuerung',138,428,24,'#36434f',{a:'center'})}));
+   kabel(g,[[x-.6,8.2,5],[x-.6,4,5.2],[x-1,.5,6.6],[x-3.4,.4,9.2],[25.6,1,9],[25,5.7,7.4]],.26)});});
+ teil('licht',{m:[12,5.6,5.7]},(g,S)=>{
+   for(const px of[-21,12]){g.bx(px-.7,0,5.1,px+.7,6.4,6.3,C.dark,.2);g.bx(px-.55,0,4.95,px+.55,.2,6.5,C.zink);const s=px<0?1:-1;g.cyl([px+s*.7,5,5.7],[px+s*.78,5,5.7],.42,C.black,{seg:20});g.cyl([px+s*.78,5,5.7],[px+s*.85,5,5.7],.28,C.strahl,{seg:14})}
+   S({strahl:1},k=>k.cyl([-20.2,5,5.7],[11.2,5,5.7],.07,C.strahl,{seg:8}));
+   });
+ teil('ampel',{m:[-30,12,6.4]},g=>{g.bx(-30.6,0,4.6,-29.4,10.5,5.8,C.zink,.1);g.bx(-31.4,10,4.3,-28.6,14.2,6.2,C.dark,.3);g.cyl([-30,12.9,6.2],[-30,12.9,6.6],.6,C.green,{seg:22});g.cyl([-30,11.3,6.2],[-30,11.3,6.6],.6,C.red,{seg:22});
+   g.cyl([-24.6,20.35,0],[-24.6,20.9,0],1.1,C.dark,{seg:24});dreh(g,[-24.6,20.9,0],Y_,[[0,.95],[1.5,.95],[2.1,.6],[2.25,0]],C.lampe,24)});
+ teil('taster',{},g=>{const x=-37,z=8;g.bx(x-1.3,0,z-1.3,x+1.3,.4,z+1.3,C.zink,.1);g.bx(x-.8,.4,z-.8,x+.8,10,z+.8,C.dark,.2);g.bx(x-1.1,8,z+.7,x+1.1,11.4,z+1.6,C.lgrey,.2);g.pic([x-1,11.3,z+1.62],[2,0,0],[0,-1.2,0],schild(200,120,[['AUF',50,60,40,{a:'center',w:700}],['ZU',150,60,40,{a:'center',w:700}]],'#e9ecee'));g.cyl([x,9.2,z+1.6],[x,9.2,z+1.9],.55,C.steel,{seg:20});g.bx(x-.1,8.9,z+1.9,x+.1,9.5,z+1.95,C.black);g.bx(x-.07,9,z+1.9,x+.07,9.4,z+3,C.brushed);g.cyl([x-.07,9.2,z+3.4],[x+.07,9.2,z+3.4],.55,C.black,{seg:18})})});
+
+/* ---------- Ständerbohrmaschine ---------- */
+const BV=t=>(1-Math.cos(t*.7))*1.9,BD=t=>t*7;
+const STUFEN=[1.9,2.5,3.1,3.7],rille=(r,h,s=1)=>r.flatMap((q,i)=>[[i*h,q],[i*h+h*.2,q],[i*h+h*.5,q-h*.42],[i*h+h*.8,q],[(i+1)*h,q]]);
+const riemen=(p,q,y,r,m,ax)=>{const a=[],n=18,d=q.c-p.c,w=Math.asin((p.r-q.r)/d);for(let i=0;i<=n;i++){const t=mix(Math.PI/2-w,Math.PI*1.5+w,i/n);a.push([p.c+p.r*Math.cos(t),p.r*Math.sin(t)])}for(let i=0;i<=n;i++){const t=mix(-Math.PI/2+w,Math.PI/2-w,i/n);a.push([q.c+q.r*Math.cos(t),q.r*Math.sin(t)])}a.push(a[0]);const o=[];for(let i=0;i<a.length-1;i++){const l=Math.hypot(a[i+1][0]-a[i][0],a[i+1][1]-a[i][1]),k=Math.max(1,Math.round(l/2.5));for(let j=0;j<k;j++)o.push([mix(a[i][0],a[i+1][0],j/k),mix(a[i][1],a[i+1][1],j/k)])}o.push(a[0]);return o.map(([u,v])=>ax?[u,y,v]:[v,y,u])};
+/* Keilriemen: trapezförmiger Querschnitt entlang der geschlossenen Bahn, h halbe Breite außen, t Dicke */
+function keil(g,p,h,t,m){const n=p.length-1,q=p.map((c,i)=>{const d=norm(sub(p[(i+1)%n],p[(i-1+n)%n])),o=cross(d,Y_),a=add(c,mul(o,t/2)),b=add(c,mul(o,-t/2)),M=[p.reduce((s,v)=>s+v[0],0)/p.length,0,p.reduce((s,v)=>s+v[2],0)/p.length];const aus=dot(o,sub(c,M))>0,A=aus?a:b,B=aus?b:a;return{r:[add(A,[0,h,0]),add(A,[0,-h,0]),add(B,[0,-h*.55,0]),add(B,[0,h*.55,0])],o:aus?o:neg(o)}});
+ for(let i=0;i<n;i++){const a=q[i],b=q[i+1],N=[[a.o,b.o],[[0,-1,0],[0,-1,0]],[neg(a.o),neg(b.o)],[Y_,Y_]];for(let k=0;k<4;k++){const l=(k+1)%4;g.q4(a.r[k],a.r[l],b.r[l],b.r[k],m,N[k][0],N[k][0],N[k][1],N[k][1])}}}
+modell('bohr',{yaw:.72,pit:.2,yawE:.8,pitE:.24},()=>{const S0=[0,0,5.5],M0=[0,0,-15];
+ teil('kss',{ex:[9,0,5],m:[19,5,4.3]},(g)=>{g.bx(14,0,-8,24,7.4,4,C.gussd,.5);g.bx(13.8,7.2,-8.2,24.2,7.9,4.2,C.dark,.2);g.pic([15,6.4,4.02],[8,0,0],[0,-3.6,0],schild(320,144,[['Kühlschmierstoff',160,50,36,{a:'center',w:700}],['Füllstand prüfen',160,100,28,{a:'center'}]],'#e9ecee'));g.bx(22.9,1.2,4,23.5,6,4.12,C.glas);g.bx(23,1.4,4.1,23.4,3.8,4.16,C.blue);dreh(g,[18,7.9,-3],Y_,[[0,2.2],[.6,2.2],[.6,1.7],[4.4,1.7],[5,1.3],[5,0]],C.blue,30);g.cyl([15.6,7.9,-3],[15.6,9.4,-3],.55,C.brushed,{seg:14});
+  const p=spline([[15.6,9.2,-3],[15.3,16,-3],[13.5,24,-1],[10,29.6,3],[6,29.6,6.2],[3.6,27,6.6],[2,24.6,6.2]],14);g.tube(p.slice(0,46),.42,C.black,10);for(let i=46;i<p.length-4;i+=2)kugel(g,p[i],.62,i%4?C.orange:C.orange,12);g.cyl(p[p.length-5],p[p.length-1],.5,C.orange,{r1:.16,seg:14});
+  });
+ teil('kabel',{m:[-13.6,2,13]},g=>{kabel(g,[[-5,37,-9.6],[-9,33,-12],[-11.5,18,-12],[-12,3,-9],[-14,.5,-2],[-16,.5,5],[-15,.55,9]],.42);g.cyl([-15,.95,9],[-14.6,1.2,11],.7,C.dark,{r1:1.1,seg:18});g.cyl([-14.6,1.2,11],[-13.9,1.3,14.4],1.25,C.red,{seg:28});for(let i=0;i<5;i++){const a=i/5*TAU;g.cyl([-13.9+.65*Math.cos(a),1.3+.65*Math.sin(a),14.3],[-13.6+.65*Math.cos(a),1.35+.65*Math.sin(a),15.6],.14,C.gold,{seg:8})}});
+ teil('motor',{ex:[0,2,-13],m:[4.2,38,-15]},(g,S)=>{emotor(g,S,basis(Z_,X_,Y_,[0,46.8,-15]),4.3,14,C.guss,BD);g.bx(-3.4,37,-11.2,3.4,44,-10.4,C.iron,.1)});
+ teil('riem',{m:[0,50.2,-4]},(g,S)=>{g.bx(-6.3,47,-20.3,6.3,47.5,11,C.iron,.1);
+  S({lauf:rot(S0,Y_,BD)},k=>{dreh(k,[0,48,5.5],Y_,[[0,0],...rille(STUFEN,1.1),[4.4,0]],C.alu,48);k.cyl([0,52.4,5.5],[0,52.9,5.5],.9,C.steel,{seg:6})});S({lauf:rot(M0,Y_,BD)},k=>{dreh(k,[0,48,-15],Y_,[[0,0],...rille([...STUFEN].reverse(),1.1),[4.4,0]],C.alu,48);k.cyl([0,52.4,-15],[0,52.8,-15],.8,C.steel,{seg:6})});
+  keil(g,riemen({c:-15,r:2.95},{c:5.5,r:2.35},49.65),.45,.55,C.rubber);g.cyl([4.1,47.5,-5],[4.1,50.4,-5],.4,C.steel,{seg:12});dreh(g,[4.15,49,-5],Y_,[[0,0],[0,1.25],[1.3,1.25],[1.3,0]],C.brushed,28);g.bx(3.7,47.6,-10,4.5,48,-4.6,C.iron,.1);g.cyl([4.1,47.5,-10],[4.1,48.6,-10],.6,C.steel,{seg:6});});
+ teil('geh',{m:[6.2,45.5,-1]},(g,S)=>{const m=C.guss;dreh(g,[0,34.4,5.5],Y_,[[0,2],[0,3],[.4,3.3],[1.6,3.3]],m,36);
+  S({huelle:1},k=>{k.bx(-6,35.8,-10.4,6,47,9.6,m,1.3);k.bx(-6.06,45,-9,6.06,45.4,8.4,C.gussd);k.pic([-6.03,43.5,-6],[0,0,11],[0,-4,0],tex(440,160,c=>{c.fillStyle='#54707d';c.fillRect(0,0,440,160);txt(c,'BM 16',220,62,74,'#fff',{a:'center',w:700});txt(c,'Bohrleistung 16 mm',220,124,34,'#fff',{a:'center'})}));for(const z of[-8.4,7.6])for(const y of[37.4,44])schraube(k,[6,y,z],X_,.35)});
+  S({huelle:1},k=>{k.bx(-6.6,47.5,-20.8,6.6,54,11.4,C.guss,1.5);k.bx(-6.7,49.6,-20.9,6.7,49.9,11.5,C.gussd,.1);k.cyl([0,50.5,11.4],[0,50.5,12],.7,C.black,{seg:20});k.pic([6.62,53,4],[0,0,-9],[0,-2.9,0],tex(450,145,c=>{c.fillStyle='#f4f5f3';c.fillRect(0,0,450,145);c.fillStyle='#f0bd12';c.beginPath();c.moveTo(66,16);c.lineTo(122,116);c.lineTo(10,116);c.fill();c.strokeStyle='#111';c.lineWidth=7;c.stroke();txt(c,'!',66,82,64,'#111',{a:'center',w:700});txt(c,'Vor dem Öffnen',142,42,34,'#1d262e',{w:700});txt(c,'Netzstecker ziehen',142,86,34,'#1d262e')}))})});
+ teil('vor',{ex:[13,0,3],m:[9.6,38.5,2]},(g,S)=>{S({lauf:rot([0,38.5,2],X_,t=>BV(t)/1.1)},k=>{k.cyl([-2.4,38.5,2],[8,38.5,2],.62,C.steel,{seg:18});zrad(k,[-1.2,38.5,2],X_,1.3,2.4,14,C.steel,.3,.5);dreh(k,[6.6,38.5,2],X_,[[0,0],[0,2.3],[.8,2.3],[.9,1.7],[2.6,1.7],[3,1.3],[3,0]],C.brushed,36);
+   for(let i=0;i<3;i++){const a=i/3*TAU+.5,d=[.28,Math.cos(a),Math.sin(a)],p=add([8.6,38.5,2],mul(d,1.3)),q=add([8.6,38.5,2],mul(d,8.4));k.cyl(p,q,.36,C.steel,{seg:14});dreh(k,sub(q,mul(d,.5)),d,[[0,.5],[.3,.9],[1.1,1.15],[2,.95],[2.5,.4],[2.6,0]],C.black,22)}
+   });g.ring([6.1,38.5,2],X_,1.9,2.7,.45,C.dark,36);g.with(rahmen([6.56,38.5,2],X_),k=>rund(k,24,q=>q.bx(2.3,-.04,0,2.65,.04,.02,C.white)))});
+ teil('spin',{ex:[0,-1,13],m:[.6,29.2,7.8]},(g,S)=>{const f=t=>mT(0,-BV(t),0);S({lauf:f},k=>{k.cyl([0,31,5.5],[0,41,5.5],1.95,C.steel,{seg:36});k.ring([0,31.4,5.5],Y_,1.9,2.1,.5,C.brushed,36);for(let i=0;i<14;i++)k.bx(-.9,33+i*.55,3.25,.9,33.28+i*.55,3.75,C.brushed);k.bx(-.9,32.6,3.5,.9,41,3.9,C.steel)});
+  S({lauf:t=>mm(f(t),about(S0,qAxis(Y_,BD(t)*57.3),S0))},k=>{k.cyl([0,41,5.5],[0,47.5,5.5],.85,C.steel,{seg:16});k.with(rahmen([0,41,5.5],Y_),q=>rund(q,8,w=>w.bx(.8,-.12,0,1,.12,6.4,C.steel)));
+   dreh(k,[0,31,5.5],neg(Y_),[[0,0],[0,1.3],[.4,1.3],[.4,1.9],[.6,2.05],[1.9,2.05],[1.9,2.3],[2.6,2.3],[2.6,2],[3.2,1.7],[4,.95],[4,0]],C.brushed,40);k.with(rahmen([0,29.1,5.5],neg(Y_)),q=>{rund(q,26,w=>w.bx(2.2,-.13,0,2.44,.13,.7,C.iron));rund(q,3,w=>{w.cyl([1.9,0,-.7],[2.08,0,-.7],.26,C.black,{seg:12});w.bx(.3,-.2,2,.75,.2,2.4,C.iron)})});
+   const pr=[];for(let i=0;i<24;i++){const a=i/24*TAU,r=.62*(Math.abs(Math.sin(a))>.55?1:.5+.35*Math.abs(Math.sin(a)));pr.push([r*Math.cos(a),r*Math.sin(a)])}k.with(rahmen([0,27,5.5],neg(Y_)),q=>{q.cyl([0,0,0],[0,0,1.2],.62,C.steel,{seg:20});stern(q,pr,1.2,5.8,C.steel,-9,60);q.cyl([0,0,5.8],[0,0,6.2],.58,C.steel,{r1:.03,seg:16})})})});
+ teil('fuss',{m:[9,2.6,11]},(g,S)=>{const m=C.guss;g.bx(-11,0,-14,11,2.6,14,m,.6);g.bx(-9.5,2.6,-2,9.5,3,12.8,C.brushed,.15);for(const x of[-5,0,5])g.bx(x-.45,2.9,-1.8,x+.45,3.03,12.7,C.black);for(const x of[-9.6,9.6])for(const z of[-12.4,12.4])if(z<0)schraube(g,[x,2.6,z],Y_,.6);
+  dreh(g,[0,2.6,-7],Y_,[[0,4.4],[.8,4.4],[1.4,3.4],[4,3.1],[4.4,2.3]],m,40);g.cyl([0,3,-7],[0,47,-7],2.2,C.brushed,{seg:40});g.bx(-.5,6,-4.95,.5,34,-4.6,C.iron);for(let i=0;i<40;i++)g.bx(-.45,6.4+i*.7,-4.65,.45,6.7+i*.7,-4.35,C.iron);
+  });
+ teil('tisch',{m:[7.6,15.2,11.6]},g=>{const m=C.guss;dreh(g,[0,11,-7],Y_,[[0,2.2],[0,3.5],[.3,3.7],[5.4,3.7],[5.7,3.5],[5.7,2.2]],m,40);g.bx(-1.7,11.8,-4,1.7,14.6,2,m,.3);g.bx(-8.5,14.4,-3.4,8.5,16,12.4,m,.4);g.bx(-8,16,-2.9,8,16.25,11.9,C.brushed,.08);for(const x of[-5.6,5.6])g.bx(x-.4,16.2,-2.8,x+.4,16.28,11.8,C.black);
+  g.cyl([3.4,13.8,-7],[6.4,13.8,-7],.5,C.steel,{seg:12});g.bx(6.2,10.2,-7.4,6.8,14.2,-6.6,C.steel,.1);g.cyl([6.8,10.6,-7],[9,10.6,-7],.5,C.black,{seg:16});g.cyl([-3.2,12.4,-7],[-7,13.6,-5.6],.35,C.steel,{seg:10});kugel(g,[-7,13.6,-5.6],.75,C.black);
+  });
+ teil('schraub',{m:[-4.5,19,8.1]},g=>{g.bx(-5.6,16.25,2.6,6,17.2,8.4,C.blue,.15);g.bx(-5.6,17.2,2.9,-3.4,20,8.1,C.blue,.2);g.bx(1.8,17.2,2.9,3.6,19.8,8.1,C.blue,.2);g.bx(-3.4,18,3.1,-3,20,7.9,C.steel);g.bx(1.4,18,3.1,1.8,19.8,7.9,C.steel);g.cyl([3.6,18.4,5.5],[8.6,18.4,5.5],.45,C.steel,{seg:14});g.cyl([8.3,18.4,3.4],[8.3,18.4,7.6],.25,C.steel,{seg:10});g.bx(5,17.2,3.6,6,19.3,7.4,C.blue,.15);g.bx(-3,18,3.4,1.4,20.6,7.6,C.alu,.08);
+  });
+ teil('tafel',{ex:[-12,3,9],m:[-3.4,43.4,11.2]},(g)=>{g.bx(-4.9,37.4,9.6,4.9,45.4,10.8,C.dark,.3);g.pic([-4.6,45.1,10.82],[9.2,0,0],[0,-7.4,0],tex(552,444,c=>{c.fillStyle='#e9ecee';c.fillRect(0,0,552,444);c.fillStyle='#f0bd12';c.fillRect(330,176,200,250);txt(c,'NOT-HALT',430,200,30,'#111',{a:'center',w:700});txt(c,'Bohrspindel',30,40,38,'#1d262e',{w:700});txt(c,'Ein',84,300,30,'#1d262e',{a:'center'});txt(c,'Aus',234,300,30,'#1d262e',{a:'center'});txt(c,'links   0   rechts',430,40,26,'#1d262e',{a:'center'});txt(c,'Betrieb',84,400,28,'#1d262e',{a:'center'})}));
+  const kn=(x,y,r,h,m)=>dreh(g,[x,y,10.8],Z_,[[0,r*1.25],[.2,r*1.25],[.25,r],[h,r],[h+.12,r*.8],[h+.12,0]],m,28);kn(-3.2,41.4,.75,.6,C.green);kn(-.7,41.4,.75,.6,C.red);kn(2.55,43.4,.7,.5,C.black);g.bx(2.4,42.8,11.3,2.7,44,11.55,C.white);dreh(g,[2.55,39.6,10.8],Z_,[[0,.7],[.7,.7],[.75,1.45],[1.1,1.5],[1.4,1.2],[1.5,0]],C.red,32);dreh(g,[-3.2,39.7,10.8],Z_,[[0,.5],[.25,.5],[.35,0]],C.ledg,20)})});
+
+/* ---------- Förderband: T Lage, L Länge, B Breite; Oberseite des Gurts liegt bei y = 0 ---------- */
+const KARTON=mat('#c39a66',.92),KLEBE=mat('#dcc391',.6),GURTL=mat('#5c656d',.9),VG=5,mD=(x,y,w)=>mm(mT(x,y,0),mQ(qAxis(Z_,w)));
+function foerder(g,S,T,L,B,v=VG){const h=B/2,A=()=>T;
+ S({T,lauf:A},k=>{for(const s of[-1,1]){const z=s*(h+.55);k.bx(-.6,-2.5,z-.3,L+.6,.35,z+.3,C.alu,.08);k.bx(-.2,-1.2,z+s*.29,L+.2,-.75,z+s*.34,C.dark);for(const x of[0,L]){k.bx(x-1.1,-2.3,z+s*.28,x+1.1,-.4,z+s*.5,C.zink,.05);k.cyl([x,-1.45,z+s*.45],[x,-1.45,z+s*.8],.4,C.steel,{seg:12})}for(let x=3;x<L-2;x+=5)schraube(k,[x,-1.9,z+s*.3],[0,0,s],.2)}
+  k.bx(0,-.15,-h,L,0,h,C.rubber);k.bx(0,-2.9,-h,L,-2.75,h,C.rubber);k.bx(1.6,-.55,-h+.2,L-1.6,-.2,h-.2,C.zink);for(const x of[0,L])k.ring([x,-1.45,-h],Z_,1.3,1.45,B,C.rubber,32);for(let x=L*.25;x<L-1;x+=L*.25)k.cyl([x,-3.3,-h],[x,-3.3,h],.4,C.brushed,{seg:14})});
+ const p=4;S({T,lauf:t=>mm(T,mT((t*v)%p,0,0))},k=>{for(let x=.2;x<L-p;x+=p)k.bx(x,0,-h+.15,x+.22,.03,h-.15,GURTL)});
+ for(const x of[0,L])S({T,lauf:t=>mm(T,rot([x,-1.45,0],Z_,q=>-q*v/1.45)(t))},k=>{k.cyl([x,-1.45,-h-.1],[x,-1.45,h+.1],1.28,C.steel,{seg:28});for(const s of[-1,1])k.cyl([x+.8,-1.45,s*(h+.1)],[x+.8,-1.45,s*(h+.16)],.25,C.black,{seg:10})})}
+const beine=(g,x,y,B)=>{const h=B/2+.55;for(const s of[-1,1]){g.bx(x-.6,.5,s*h-.45,x+.6,y,s*h+.45,C.alu,.1);g.cyl([x,0,s*h],[x,.5,s*h],1,C.black,{seg:18})}g.bx(x-.4,y*.35,-h,x+.4,y*.35+.9,h,C.alu,.08)};
+const kiste=(k,b,h,t,s)=>{k.bx(-b/2,.02,-t/2,b/2,h,t/2,KARTON,.12);k.bx(-b/2-.02,h-.02,-.45,b/2+.02,h+.02,.45,KLEBE);k.bx(-b/2-.03,h*.6,-.45,-b/2+.01,h,.45,KLEBE);k.pic([-b/2+.5,h*.72,t/2+.02],[2.6,0,0],[0,-1.5,0],schild(260,150,[[s,130,56,44,{a:'center',w:700}],['||| || |||| |',130,112,36,{a:'center'}]],'#f4f5f3'))};
+const pult=(g,x,z,text)=>{g.bx(x-1.6,0,z-1.6,x+1.6,.4,z+1.6,C.zink,.1);g.cyl([x,.4,z],[x,11,z],.6,C.alu,{seg:18});g.with(mm(mT(x,12.5,z),mQ(qAxis(X_,-22))),k=>{k.bx(-3,-2.6,-1.1,3,2.6,.9,C.lgrey,.3);k.pic([-2.8,2.4,.93],[5.6,0,0],[0,-4.8,0],tex(448,384,c=>{c.fillStyle='#e9ecee';c.fillRect(0,0,448,384);c.fillStyle='#f0bd12';c.fillRect(250,170,180,196);txt(c,text,24,44,38,'#1d262e',{w:700});txt(c,'Start',72,206,32,'#1d262e',{a:'center'});txt(c,'Stopp',178,206,32,'#1d262e',{a:'center'});txt(c,'Not-Halt',340,198,30,'#111',{a:'center',w:700});txt(c,'läuft',72,346,28,'#1d262e',{a:'center'})}));
+  const kn=(a,b,r,h,m)=>dreh(k,[a,b,.93],Z_,[[0,r*1.25],[.15,r*1.25],[.2,r],[h,r],[h+.1,r*.8],[h+.1,0]],m,24);kn(-1.9,.9,.5,.4,C.green);kn(-.58,.9,.5,.4,C.red);dreh(k,[1.45,-1.2,.93],Z_,[[0,.5],[.5,.5],[.55,1],[.9,1.05],[1.1,.8],[1.15,0]],C.red,26);dreh(k,[-1.9,-.9,.93],Z_,[[0,.4],[.2,.4],[.35,0]],C.ledg,18)})};
+const skasten=(g,x,y,z,b,h)=>{g.bx(x-b/2,y,z,x+b/2,y+h,z+3,C.lgrey,.3);g.bx(x-b/2+.25,y+.25,z+3,x+b/2-.25,y+h-.25,z+3.25,C.white,.1);g.cyl([x+b/2-.8,y+h/2,z+3.2],[x+b/2-.8,y+h/2,z+3.5],.32,C.dark,{seg:14});g.pic([x-b/2+.7,y+h-.7,z+3.27],[b-2.6,0,0],[0,-(b-2.6)*.5,0],tex(360,180,c=>{c.fillStyle='#e9ecee';c.fillRect(0,0,360,180);c.fillStyle='#13201a';c.fillRect(20,16,320,84);txt(c,'BETRIEB',180,58,44,'#7dffb0',{a:'center',w:700});txt(c,'Steuerung',180,142,40,'#1d262e',{a:'center',w:700})}))};
+const stecker=(g,p,q)=>{const d=norm(sub(q,p));g.cyl(p,add(p,mul(d,3)),.95,C.red,{seg:24});for(let i=0;i<5;i++){const a=i/5*TAU,o=add(p,add(mul(cross(d,Y_),.5*Math.cos(a)),[0,.5*Math.sin(a),0]));g.cyl(add(o,mul(d,2.9)),add(o,mul(d,4)),.11,C.gold,{seg:8})}};
+const getriebe=(g,x,y,z)=>{g.bx(x-2.2,y-2.3,z,x+2.2,y+2.3,z+3.8,C.blue,.4);dreh(g,[x,y,z+3.8],Z_,[[0,1.6],[.25,1.6],[.3,1.1],[.3,0]],C.blue,26);for(let i=0;i<5;i++)g.bx(x-1.9+i*.85,y+2.2,z+.5,x-1.6+i*.85,y+2.5,z+3.3,C.blue);for(const a of[-1.7,1.7])for(const b of[-1.8,1.8])schraube(g,[x+a,y+b,z+3.8],Z_,.24);g.cyl([x,y,z-1.2],[x,y,z],.6,C.steel,{seg:16})};
+
+/* ---------- Transportband ---------- */
+modell('band',{yaw:.42,pit:.28},()=>{const T=mT(-26,14,0);
+ teil('band',{},(g,S)=>{foerder(g,S,T,52,11);for(const x of[-19,2,20])beine(g,x,11.6,11);for(const s of[-1,1]){for(let i=0;i<5;i++)g.bx(-20+i*10-.2,14.3,s*6.05-.15,-20+i*10+.2,16.4,s*6.05+.15,C.zink);g.bx(-24,16,s*5.85-.15,24,16.8,s*5.85+.15,C.alu,.05)}});
+ teil('getr',{},g=>getriebe(g,26,12.55,7));
+ teil('motor',{},(g,S)=>emotor(g,S,basis([0,0,-1],Y_,X_,[23.8,12.55,8.9]),2.1,8.4,C.blue,t=>t*14));
+ teil('kasten',{},g=>{skasten(g,-8,2.6,4.6,8.6,8);g.bx(-11.5,10.4,5,-10.7,12,6,C.zink);g.bx(-5.3,10.4,5,-4.5,12,6,C.zink);kabel(g,[[-4.2,5,6.4],[2,3.6,8.4],[12,5,9],[18,8.5,9],[18.6,10.4,9]],.28)});
+ teil('feld',{},g=>{pult(g,-24,14,'Band');kabel(g,[[-24,1.2,13],[-20,.4,12],[-13,.4,9],[-10,2.7,6.4]],.24)});
+ teil('netz',{},g=>{kabel(g,[[-7,2.7,6],[-6.6,.6,8],[-4,.4,13],[3,.4,16],[8,.6,16]],.34);stecker(g,[8,.95,16],[12,.95,16])});
+ teil('ware',{},(g,S)=>{for(const[o,h]of[[4,6],[21,4.6],[38,6]])S({ex:[0,0,0],lauf:t=>{const x=(o+t*VG)%50;return mT(-25+x,14,0)},T:mT(-25+o,14,0)},k=>kiste(k,6.4,h,6.6,'Ware'))})});
+
+/* ---------- Sortieranlage ---------- */
+const SW=20,SX=[-33,3.2],SL=36,SE=[SX[0]+SL*Math.cos(SW*Math.PI/180),SX[1]+SL*Math.sin(SW*Math.PI/180)],WL=11,WW=17,PS=15,GL=SL+WL+24,sm=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)};
+const uA=t=>(t/PS+.3)%1,wink=t=>{const u=uA(t);return WW*(-1+2*(sm(.3,.4,u)-sm(.8,.9,u)))},aus=s=>{const w=s*WW*Math.PI/180;return[SE[0]+1.6+WL*Math.cos(w)+1.6,SE[1]+WL*Math.sin(w)]};
+const lageBox=(u,s,t)=>{const l=u*GL;if(l<SL)return mm(mD(SX[0],SX[1],SW),mT(l,0,0));if(l<SL+WL)return mm(mD(SE[0]+1.6,SE[1],wink(t)),mT(l-SL,0,0));const a=aus(s);return mT(a[0]+(l-SL-WL)*.9,a[1],0)};
+modell('sort',{yaw:.36,pit:.24},()=>{
+ teil('band',{},(g,S)=>{foerder(g,S,mD(SX[0],SX[1],SW),SL-1.6,9);beine(g,SX[0]+12,SX[1]+1.6,9);beine(g,SX[0]+27,SX[1]+7,9);for(const s of[-1,1]){const a=aus(s);foerder(g,S,mT(a[0],a[1],0),21,9);}
+  const o=aus(1)[1],a=aus(1)[0];for(const x of[a+4,a+18]){beine(g,x,aus(-1)[1]-2.4,9);for(const s of[-1,1])g.bx(x-.6,aus(-1)[1]-2.4,s*5.6-.4,x+.6,o-2.4,s*5.6+.4,C.alu,.1)}});
+ teil('weiche',{},(g,S)=>{const T0=mD(SE[0]+1.6,SE[1],0),f=t=>mD(SE[0]+1.6,SE[1],wink(t));const F=(o,q)=>S({...o,T:T0,lauf:o.lauf||f},q);
+  F({},k=>{for(const s of[-1,1]){const z=s*5.05;k.bx(-.4,-2.4,z-.3,WL+.2,.4,z+.3,C.orange,.1);for(const x of[0,WL-.6])k.cyl([x,-1.45,z+s*.3],[x,-1.45,z+s*.7],.45,C.steel,{seg:12})}k.bx(0,-.15,-4.5,WL-.6,0,4.5,C.rubber);k.bx(0,-2.9,-4.5,WL-.6,-2.75,4.5,C.rubber);for(const x of[0,WL-.6])k.ring([x,-1.45,-4.5],Z_,0,1.45,9,C.rubber,28);for(let x=1;x<WL-1;x+=2)k.bx(x,0,-4.3,x+.2,.03,4.3,GURTL)});
+  g.bx(SE[0]+.6,0,-6.4,SE[0]+2.6,SE[1]-1,-5.7,C.alu,.1);g.bx(SE[0]+.6,0,5.7,SE[0]+2.6,SE[1]-1,6.4,C.alu,.1);g.bx(SE[0]-.2,0,-6.8,SE[0]+3.4,.5,6.8,C.zink,.1);
+  g.bx(SE[0],SE[1]-3.4,6.4,SE[0]+3.4,SE[1]+.4,9.4,C.orange,.3);g.pic([SE[0]+.2,SE[1]-.4,9.43],[3,0,0],[0,-1.8,0],schild(200,120,[['Stell-',100,38,36,{a:'center',w:700}],['antrieb',100,82,36,{a:'center',w:700}]]))});
+ teil('motor',{},(g,S)=>{const x=SE[0]-2.2,y=SE[1]-1.9;g.with(mT(0,0,0),k=>getriebe(k,x,y,-9.6));emotor(g,S,basis([0,0,-1],Y_,X_,[x-2.2,y,-7.8]),1.9,7.4,C.blue,t=>t*14)});
+ teil('licht',{},(g,S)=>{const T=mD(SX[0],SX[1],SW);for(const[l,h]of[[13,2.2],[19,5.2]]){g.with(T,k=>{for(const s of[-1,1]){k.bx(l-.35,-1,s*6-.3,l+.35,h+1.2,s*6+.3,C.zink,.05);k.bx(l-.6,h-.7,s*5.8-.45,l+.6,h+.8,s*5.8+.45,C.yellow,.12)}});S({T,strahl:1,lauf:()=>T},k=>k.cyl([l,h,-5.4],[l,h,5.4],.08,C.strahl,{seg:8}))}});
+ teil('kasten',{},g=>{const x=-9;for(const a of[-2.6,2.6])g.bx(x+a-.35,0,9.4,x+a+.35,4,10.1,C.zink,.05);skasten(g,x,2.4,9,8,7.4);kabel(g,[[x+3.6,3,10],[x+7,.6,10],[SE[0]-1,.5,10],[SE[0]+1.6,2,9],[SE[0]+1.6,SE[1]-3.4,8]],.26)});
+ teil('feld',{},g=>{pult(g,-23,14,'Sortierung');kabel(g,[[-23,1,13.4],[-18,.4,13],[-13,.5,11.4],[-11,2.5,10.6]],.24)});
+ teil('leuchte',{},g=>{const x=-30,z=13;g.bx(x-1.3,0,z-1.3,x+1.3,.4,z+1.3,C.zink,.1);g.cyl([x,.4,z],[x,13,z],.45,C.alu,{seg:16});g.cyl([x,13,z],[x,13.8,z],1.1,C.dark,{seg:24});g.cyl([x,13.8,z],[x,15.6,z],1,C.ledg,{seg:24});g.cyl([x,15.6,z],[x,16,z],1.05,C.dark,{seg:24});g.bx(x-2.3,9.6,z+.5,x+2.3,11.6,z+.7,C.white,.05);g.pic([x-2.2,11.5,z+.72],[4.4,0,0],[0,-1.8,0],schild(220,90,[['Bereit',110,46,52,{a:'center',w:700}]]));kabel(g,[[x,1,z-.6],[x+5,.4,z-2],[-15,.4,11],[-12,2.5,10.4]],.22)});
+ teil('netz',{},g=>{kabel(g,[[-8,2.5,10.6],[-7.6,.6,13],[-4,.4,16],[2,.4,17.4],[7,.6,17.4]],.34);stecker(g,[7,.95,17.4],[11,.95,17.4])});
+ teil('ware',{},(g,S)=>{S({T:lageBox(.3,1,0),lauf:t=>lageBox(uA(t),1,t)},k=>kiste(k,5.4,6.6,5.6,'hoch'));S({T:lageBox(.8,-1,0),lauf:t=>lageBox((uA(t)+.5)%1,-1,t)},k=>kiste(k,5.4,3.6,5.6,'flach'))})});
+
+/* Schiefe und verschobene Teile: Hüllquader für die Kamera nachrechnen */
+for(const m of Object.values(MODELL))for(const p of m.teile)for(const s of p.subs)if(s.T){const e=[];for(let i=0;i<8;i++)e.push(tp(s.T,[s.box[i&1][0],s.box[i>>1&1][1],s.box[i>>2&1][2]]));s.box=[[0,1,2].map(j=>Math.min(...e.map(q=>q[j]))),[0,1,2].map(j=>Math.max(...e.map(q=>q[j])))]}
+
+/* =====================================================================
+   5  STAND
+   ===================================================================== */
+const SCHL='fluesse-legen-1',$$=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,z=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[z]));
+const SCHRITTE=['Ein- und Ausgänge','Blockschaltbild','Störungen','Übersicht'],ARTEN=Object.keys(ART);
+/* o: Feld je Karte, ok: richtige Karten, tipp: Karten mit Hinweis, v: Prüfungen; pf: gezeichnete Pfeile {a,b,k,f fest,x falsch}, w: Starts, m: Meldung nach dem Start, l: Pfeile, die laufen, fertig;
+   si: Nummer der Störung, sw: falsch getippte Pfeile, sr: gelöste Störungen, jetzt: aktuelle Störung gelöst */
+const neuerStand=an=>({s:0,o:{},ok:[],tipp:[],v:0,pf:ANLAGEN[an].pf.filter(p=>p[5]).map(p=>({a:p[0],b:p[1],k:p[2],f:1})),w:0,m:null,fertig:0,si:0,sw:[],sr:0});
+const REIHE=Object.keys(ANLAGEN).sort((a,b)=>ANLAGEN[a].stufe-ANLAGEN[b].stufe);
+const anfang=()=>({an:REIHE[0],art:'E',en:0,d:{}});
+let S=anfang(),karte=null,wahl=null,zeigt=null,lauf=null;
+try{const g=JSON.parse(localStorage.getItem(SCHL));if(g&&g.d&&ANLAGEN[g.an]&&ART[g.art])S=g}catch(e){}
+const sichern=()=>{try{localStorage.setItem(SCHL,JSON.stringify(S))}catch(e){}};
+const A=()=>ANLAGEN[S.an],D=()=>S.d[S.an]??=neuerStand(S.an),nm=o=>S.en?o.en:o.n,flach=o=>nm(o).replace(/-\|/g,'').replace(/\|/g,' '),bn=i=>flach(A().bl[i]);
+/* Ein Schritt gilt erst als erledigt, wenn er richtig gelöst ist. */
+const geloest=an=>{const d=S.d[an],a=ANLAGEN[an];return d?[d.ok.length==Object.keys(a.ka).length,!!d.fertig,d.sr>=a.st.length]:[false,false,false]};
+const breit=matchMedia('(min-width:1001px)');
+const gleich=(p,a,b,k)=>p[0]==a&&p[1]==b&&p[2]==k,soll=(a,b,k)=>A().pf.find(p=>gleich(p,a,b,k)),auch=(a,b,k)=>A().auch.some(p=>gleich(p,a,b,k));
+
+/* =====================================================================
+   6  SZENE: Kamera und Hervorhebung im Modell
+   ===================================================================== */
+const HG=hex('#eef1f3'),FOV=.5,ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const V3={ok:!!gl,k:null,lauf:false,T:0,sel:[],laeuft:false,dirty:true};
+const K={yaw:0,pit:.2,d:120,t:[0,10,0]},KZ={yaw:0,pit:.2,d:120,t:[0,10,0]};let cam=null,lst=[],frei=false;
+function lade(k){const m=MODELL[k];if(m.fertig)return m;for(const t of m.teile)for(const s of t.subs){Object.assign(s,upload(s.g));if(s.huelle)s.al=.3}if(m.um)m.umU=upload(m.um);m.fertig=true;return m}
+const modellJetzt=()=>V3.k&&MODELL[V3.k];
+function passe(sofort){const m=modellJetzt();if(!m||!cv.clientWidth)return;const asp=cv.clientWidth/cv.clientHeight;if(!frei){KZ.yaw=m.yaw;KZ.pit=m.pit}
+ const V=look([Math.sin(KZ.yaw)*Math.cos(KZ.pit),Math.sin(KZ.pit),Math.cos(KZ.yaw)*Math.cos(KZ.pit)],[0,0,0]),P=[];
+ for(const p of m.teile)for(const s of p.subs)for(let i=0;i<8;i++)P.push(tp(V,[s.box[i&1][0],s.box[i>>1&1][1],s.box[i>>2&1][2]]));
+ const th=Math.tan(FOV/2),r=.94,u=Math.min(.2,40/cv.clientHeight),g=[th*asp*r,th*r*.97*(1-u)];let c=[0,1,2].map(i=>(Math.min(...P.map(q=>q[i]))+Math.max(...P.map(q=>q[i])))/2),d=0;
+ for(let n=0;n<6;n++){d=0;for(const q of P)for(const i of[0,1])d=Math.max(d,Math.abs(q[i]-c[i])/g[i]+q[2]-c[2]);for(const i of[0,1]){let a=-1e9,b=1e9;for(const q of P){const w=(d-(q[2]-c[2]))*g[i];a=Math.max(a,(q[i]-c[i])/w);b=Math.min(b,(q[i]-c[i])/w)}c[i]+=(a+b)/2*d*g[i]*.8}}
+ c[1]-=th*d*u;KZ.d=d;KZ.t=[0,1,2].map(i=>V[i*4]*c[0]+V[i*4+1]*c[1]+V[i*4+2]*c[2]);if(sofort||ruhig){K.yaw=KZ.yaw;K.pit=KZ.pit;K.d=KZ.d;K.t=[...KZ.t]}}
+function kamera(){const e=add(K.t,mul([Math.sin(K.yaw)*Math.cos(K.pit),Math.sin(K.pit),Math.cos(K.yaw)*Math.cos(K.pit)],K.d)),n=Math.max(2,K.d*.2),f=K.d*4+100;return{eye:e,V:look(e,K.t),P:persp(FOV,cv.width/cv.height,n,f),n,f}}
+let bodenU=null;
+function szene(){const m=modellJetzt(),l=[];if(!bodenU){const g=new Geo();g.pic([-400,0,-400],[800,0,0],[0,0,800],WHITE,C.boden);bodenU=upload(g)}
+ l.push({...bodenU,M:ID,alpha:1,id:0,ground:1,glow:0});if(m.umU)l.push({...m.umU,M:ID,alpha:1,id:0,glow:0});
+ for(const p of m.teile)for(const s of p.subs)l.push({vao:s.vao,n:s.n,M:s.lauf?s.lauf(V3.T):ID,alpha:s.al>.98?1:s.al,id:p.n,p,glow:1,dim:0});return l}
+let letzte=0;
+const wach=()=>{V3.dirty=true;if(!V3.laeuft&&V3.ok){V3.laeuft=true;letzte=performance.now();requestAnimationFrame(bild)}};
+function bild(t){const m=modellJetzt();if(!m||!cv.clientWidth){V3.laeuft=false;return}
+ const dt=Math.min(.08,Math.max(.001,(t-letzte)/1000));letzte=t;let unruhe=false,form=V3.dirty;const zu_=(a,b,v)=>{const n=a+(b-a)*(1-Math.exp(-dt*v));return Math.abs(b-n)<1e-3?b:n};
+ for(const k of['yaw','pit','d'])if(K[k]!==KZ[k]){K[k]=zu_(K[k],KZ[k],k=='d'?6:9);unruhe=true}for(let i=0;i<3;i++)if(K.t[i]!==KZ.t[i]){K.t[i]=zu_(K.t[i],KZ.t[i],6);unruhe=true}
+ if(V3.lauf){V3.T+=dt;unruhe=form=true}
+ fein=!unruhe;if(unruhe&&dt>.034)stufe=Math.max(.7,stufe-.04);resize();cam=kamera();lst=szene();
+ render(lst,cam,HG,{center:[KZ.t[0],14,0],radius:62,shadowDirty:form,mark:d=>d.p&&V3.sel.includes(d.p.id)?'sel':0});V3.dirty=false;
+ if(unruhe)requestAnimationFrame(bild);else V3.laeuft=false}
+const teileVon=l=>l.flatMap(i=>A().bl[i]?.t||[]);
+function hervor(){const d=D(),s=d.s==2&&A().st[d.si];V3.sel=teileVon(zeigt?[zeigt]:wahl?[wahl]:s&&d.jetzt?[s[1],s[2]]:d.s==1&&d.m?.b?[d.m.b]:[]);if(V3.ok)wach()}
+function zeichne(){if(!V3.ok)return;const neu=V3.k!==S.an;if(neu){lade(S.an);V3.k=S.an;frei=false;V3.lauf=false;V3.T=0}if(neu)passe(true);werkzeug();hervor()}
+function werkzeug(){$('werkzeug').innerHTML=`<button data-a="lauf" aria-pressed="${V3.lauf}">${V3.lauf?'Anhalten':'Laufen lassen'}</button><button data-a="sicht">Zurücksetzen</button>`}
+if(V3.ok){uploadAtlas();new ResizeObserver(()=>{if(modellJetzt()&&cv.clientWidth){passe(true);wach()}}).observe(cv);
+ const Z=new Map();
+ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);Z.set(e.pointerId,[e.clientX,e.clientY])});
+ cv.addEventListener('pointermove',e=>{const o=Z.get(e.pointerId);if(!o)return;const n=[e.clientX,e.clientY];if(Z.size==1){KZ.yaw-=(n[0]-o[0])*.006;KZ.pit=clamp(KZ.pit+(n[1]-o[1])*.006,.02,1.4);K.yaw=KZ.yaw;K.pit=KZ.pit}else{const a=[...Z.entries()].find(([i])=>i!==e.pointerId)[1];KZ.d=clamp(KZ.d*Math.hypot(o[0]-a[0],o[1]-a[1])/Math.max(20,Math.hypot(n[0]-a[0],n[1]-a[1])),25,320)}frei=true;Z.set(e.pointerId,n);wach()});
+ for(const n of['pointerup','pointercancel'])cv.addEventListener(n,e=>{if(Z.delete(e.pointerId)&&!Z.size&&frei){const d=KZ.d;passe();KZ.d=Math.min(KZ.d,Math.max(d,25));if(d>KZ.d)KZ.d=d;wach()}});
+ cv.addEventListener('wheel',e=>{e.preventDefault();frei=true;KZ.d=clamp(KZ.d*Math.exp(e.deltaY*.0011),25,320);wach()},{passive:false});
+ cv.addEventListener('keydown',e=>{const q={ArrowLeft:['yaw',-.15],ArrowRight:['yaw',.15],ArrowUp:['pit',.1],ArrowDown:['pit',-.1]}[e.key];if(q){KZ[q[0]]+=q[1];KZ.pit=clamp(KZ.pit,.02,1.4)}else if(e.key=='+')KZ.d*=.88;else if(e.key=='-')KZ.d*=1.14;else return;e.preventDefault();frei=true;wach()});
+ cv.addEventListener('webglcontextlost',()=>location.reload())}
+else{$('kein3d').hidden=false;cv.hidden=true}
+
+/* =====================================================================
+   7  BLOCKSCHALTBILD
+   ===================================================================== */
+const BW=61,BH=29;
+/* Gerade Pfeile von Rand zu Rand; mehrere zwischen denselben Blöcken liegen nebeneinander */
+function weg(p,alle){const a=A().bl[p.a].p,b=A().bl[p.b].p,g=alle.filter(q=>q.a==p.a&&q.b==p.b||q.a==p.b&&q.b==p.a),v=p.a<p.b?1:-1,dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy),ux=dx/l,uy=dy/l,o=(g.indexOf(p)-(g.length-1)/2)*24*v,ox=-uy*o,oy=ux*o;
+ const raus=(ux,uy,ox,oy)=>Math.min(ux?((ux>0?BW:-BW)-ox)/ux:1e9,uy?((uy>0?BH:-BH)-oy)/uy:1e9)+3,t0=raus(ux,uy,ox,oy),t1=l-raus(-ux,-uy,ox,oy)-1,P=t=>[a[0]+ox+ux*t,a[1]+oy+uy*t].map(z=>+z.toFixed(1)),e=P(t1),h=P(t1-17);
+ return{l:`M${P(t0)}L${P(t1-14)}`,f:`${e} ${[h[0]-uy*11,h[1]+ux*11].map(z=>z.toFixed(1))} ${[h[0]+uy*11,h[1]-ux*11].map(z=>z.toFixed(1))}`,P:f=>P(t0+(t1-14-t0)*f)}}
+/* Buchstaben so auf die Pfeile setzen, dass sie sich nicht verdecken */
+function marken(l){const w=l.map(p=>weg(p,l)),m=[],ab=(q,a,b)=>{const x=b[0]-a[0],y=b[1]-a[1],t=clamp(((q[0]-a[0])*x+(q[1]-a[1])*y)/(x*x+y*y||1),0,1);return Math.hypot(q[0]-a[0]-t*x,q[1]-a[1]-t*y)};
+ w.forEach((g,i)=>{let best=-1;for(const f of[.5,.4,.6,.3,.7,.2,.8]){const q=g.P(f),d=Math.min(40,...m.map(z=>Math.hypot(z[0]-q[0],z[1]-q[1])-12),...w.map((h,j)=>j==i?99:ab(q,h.P(0),h.P(1))));if(d>best+4){best=d;m[i]=q}if(d>19)break}});return{w,m}}
+function pfeil(p,w,m,o={}){const t=`${ART[p.k].n} von ${bn(p.a)} zu ${bn(p.b)}`;
+ return `<g class="pf ${p.k} ${o.c||''}" ${o.a?`data-a="${o.a}" data-v="${p.a}-${p.b}-${p.k}" tabindex="0" role="button" aria-label="${t}${o.a=='weg'?', löschen':''}"`:`role="img" aria-label="${t}"`}><path class="l" d="${w.l}"/><polygon class="f" points="${w.f}"/>${o.w!=null?`<path class="w" style="--v:${o.w}s" d="${w.l}"/>`:''}<circle class="f" cx="${m[0]}" cy="${m[1]}" r="11"/><text x="${m[0]}" y="${m[1]+5}">${p.k}</text>${p.x?`<path class="x" d="M${m[0]-13} ${m[1]-13}l26 26m0-26l-26 26"/>`:''}<path class="h" d="${w.l}"/></g>`}
+function plan(l,o){const a=A(),r=a.gr,mk=marken(l);
+ return `<div class="rolle"><svg class="plan" viewBox="0 0 980 500" ${o.zug?'data-zug':''} role="group" aria-label="Blockschaltbild ${a.des}"><rect class="grenze" x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" rx="4"/><text class="gt" x="${r[0]+r[2]-10}" y="${r[1]+r[3]-10}">${S.en?'System boundary':'Systemgrenze'}</text>${l.map((p,i)=>pfeil(p,mk.w[i],mk.m[i],o.pf(p))).join('')}${Object.entries(a.bl).map(([i,b])=>{const z=nm(b).split('|');return `<g class="block ${b.a?'aussen':''} ${wahl==i?'wahl':''} ${o.halt==i?'halt':''}" data-b="${i}" ${o.zug?`data-a="block" data-v="${i}" tabindex="0" role="button" aria-pressed="${wahl==i}" aria-label="${flach(b)}${b.a?', außerhalb':''}"`:''}><rect x="${b.p[0]-BW}" y="${b.p[1]-BH}" width="${BW*2}" height="${BH*2}" rx="${b.a?20:4}"/>${z.map((t,n)=>`<text x="${b.p[0]}" y="${b.p[1]+6+(n-(z.length-1)/2)*19}">${esc(t)}</text>`).join('')}</g>`}).join('')}</svg></div>`}
+function lege(a,b){const d=D(),k=S.art;wahl=null;if(a!=b&&!d.fertig&&!d.pf.some(p=>p.a==a&&p.b==b&&p.k==k)){d.pf.push({a,b,k});lauf=null;d.m=null}bau()}
+/* Warum ein Pfeil falsch ist; ab Stufe 3 nur ein Fingerzeig */
+function warum(p){const k=ART[p.k].n,l=A().pf.concat(A().auch),um=l.find(q=>gleich(q,p.b,p.a,p.k)),an=l.find(q=>q[0]==p.a&&q[1]==p.b),leicht=A().stufe<3,t=`<b>${bn(p.a)} → ${bn(p.b)}, ${k}:</b> `;
+ if(p.k=='S'&&A().ohne)return t+A().ohne;
+ if(um)return t+(leicht?`Die Richtung ist vertauscht. Es fließt von ${bn(p.b)} zu ${bn(p.a)}.`:'Prüfen Sie die Richtung.');
+ if(an)return t+(p.k=='E'&&an[2]=='I'?(leicht?'Hier wird nur etwas mitgeteilt. Die Kraft kommt woanders her.':'Wird hier etwas angetrieben oder nur etwas mitgeteilt?'):leicht?`Der Weg stimmt, aber hier fließt ${ART[an[2]].n}.`:'Der Weg stimmt, die Art des Flusses nicht.');
+ if(A().bl[p.a].a&&A().bl[p.b].a)return t+'Beide liegen außerhalb der Systemgrenze. Dieser Weg führt nicht durch die Anlage.';
+ return t+(p.k=='E'?'Hier wird keine Energie direkt weitergegeben.':p.k=='S'?'Hier wird kein Stoff bewegt.':'Hier wird keine Meldung direkt weitergegeben.')}
+
+/* =====================================================================
+   8  SCHRITTE
+   ===================================================================== */
+const knopf=(a,t,k='haupt',z='')=>`<button class="${k}" data-a="${a}" ${z}>${t}</button>`;
+/* Schritt 1 */
+const kart=i=>{const d=D(),ok=d.ok.includes(i);return `<button class="karte ${ok?'ok':''}" data-a="karte" data-v="${i}" ${ok?'disabled':`aria-pressed="${karte==i}"`}>${nm(A().ka[i])}</button>`};
+function fach(z,name){const d=D(),l=Object.keys(d.o).filter(i=>d.o[i]==z);return `<div class="fach ${z[1]||'kein'} ${karte?'ziel':''}" data-a="fach" data-v="${z}" tabindex="0" role="button" aria-label="${name}"><b>${name}</b>${l.map(kart).join('')}</div>`}
+function sBox(d){const ids=Object.keys(A().ka),off=ids.filter(i=>!d.o[i]),fertig=d.ok.length==ids.length,tipp=d.tipp.filter(i=>!d.o[i]);
+ $('k').innerHTML=`<h2>${fertig?'Alle Ein- und Ausgänge stimmen':'Was geht hinein, was kommt heraus?'}</h2><p class="auf">${fertig?'Das System ist noch eine Black Box: Sie wissen, was hinein- und herausgeht, aber noch nicht, was darin geschieht.':'Wählen Sie eine Karte und dann das passende Feld. <span class="gross">Ziehen geht auch.</span> Zwei Fragen helfen: Kommt es von außen? Ist es Energie, Stoff oder Information?'}</p>`;
+ $('a').innerHTML=`<div class="seite"><h3>${S.en?'Input':'Eingang'}</h3>${ARTEN.map(k=>fach('e'+k,nm(ART[k]))).join('')}</div>`;$('b').innerHTML=`<div class="seite"><h3>${S.en?'Output':'Ausgang'}</h3>${ARTEN.map(k=>fach('a'+k,nm(ART[k]))).join('')}</div>`;
+ $('c').innerHTML=`<div class="unten"><div>${off.length?`<div class="karten">${[...off].sort((a,b)=>nm(A().ka[a]).localeCompare(nm(A().ka[b]))).map(kart).join('')}</div>`:''}${d.tipp.length&&off.length?`<div class="meld halt" role="status"><b>${d.falsch==1?'Eine Karte liegt':d.falsch+' Karten liegen'} noch nicht richtig.</b> ${A().stufe<3||d.v>1?`<ul>${tipp.slice(0,3).map(i=>`<li><b>${nm(A().ka[i])}:</b> ${A().ka[i].h}</li>`).join('')}</ul>`:'Überlegen Sie neu: Art und Richtung müssen passen.'}</div>`:''}<div class="tun">${fertig?knopf('weiter','System öffnen'):knopf('pruefen','Prüfen','haupt',off.length?'disabled':'')+`<span>${off.length?`noch ${off.length} ${off.length==1?'Karte':'Karten'}`:''}</span>`}</div></div>${fach('x','Gehört an keinen Pfeil')}</div>`}
+/* Schritt 2 */
+function sPlan(d){const a=A(),l=a.pf,hat=p=>d.pf.some(q=>gleich(p,q.a,q.b,q.k)),rest=k=>l.filter(p=>p[2]==k).length-d.pf.filter(q=>q.k==k&&!auch(q.a,q.b,q.k)&&!q.x).length,ges=l.length-d.pf.filter(q=>!auch(q.a,q.b,q.k)&&!q.x).length,zahl=a.stufe<3;
+ const nr=p=>l.findIndex(q=>gleich(q,p.a,p.b,p.k));
+ $('a').innerHTML=(d.fertig?'':`<div class="arten" role="group" aria-label="Art des Flusses">${ARTEN.map(k=>`<button class="${k}" data-a="art" data-v="${k}" aria-pressed="${S.art==k}"><i class="bu ${k}" style="font-style:normal">${k}</i>${nm(ART[k])}${zahl?`<small>${rest(k)>0?`noch ${rest(k)}`:rest(k)<0?`${-rest(k)} zu viel`:'komplett'}</small>`:''}</button>`).join('')}</div>`)+
+ plan(d.pf,{zug:!d.fertig,halt:d.m?.b,pf:p=>({a:p.f||d.fertig?'':'weg',c:(p.x?'falsch ':'')+(auch(p.a,p.b,p.k)?'auch':''),w:d.fertig?0:lauf!=null&&nr(p)>=0&&nr(p)<lauf?nr(p)*.22:null})});
+ const m=d.m;$('c').innerHTML=`<div class="weiss">${d.fertig?`<h2>Die Anlage läuft</h2><p class="meld gut" role="status"><b>Alle Flüsse sind geschlossen.</b> ${a.ohne?a.ohne:'Energie treibt an, Information steuert, Stoff wird bewegt oder verändert.'}</p><div class="tun">${knopf('weiter','Störungen suchen')}</div>`:
+ `<h2>Was fließt von Block zu Block?</h2><p class="auf">Art wählen, dann zwei Blöcke nacheinander anklicken<span class="gross"> oder den Pfeil ziehen</span>. Ein Klick auf einen Pfeil löscht ihn.</p>${wahl?`<p class="meld">${nm(ART[S.art])} von <b>${bn(wahl)}</b> wohin?</p>`:''}${m?`<div class="meld halt" role="status">${m.t.map(t=>`<p>${t}</p>`).join('')}</div>`:''}<div class="tun">${knopf('start','Anlage starten')}<span>${a.stufe==3?ges>0?`noch ${ges} Pfeile`:ges<0?`${-ges} zu viel`:'':''}</span></div>`}</div>`}
+function starte(){const d=D(),l=A().pf;d.w++;wahl=null;for(const p of d.pf){const r=soll(p.a,p.b,p.k)||auch(p.a,p.b,p.k);p.x=r?0:1;p.f=r?1:0}
+ const i=l.findIndex(p=>!d.pf.some(q=>gleich(p,q.a,q.b,q.k))),f=d.pf.filter(p=>p.x),t=[];
+ if(f.length){t.push(...f.slice(0,2).map(warum));if(f.length>2)t.push(`Dazu ${f.length-2==1?'ein weiterer Pfeil':f.length-2+' weitere Pfeile'} mit Kreuz.`)}
+ if(i>=0){const p=l[i],s=A().stufe,dop=d.halt==i;t.push(`<b>Hier stockt es:</b> ${p[4]}${s==1||dop?s>2?` Es fehlt: ${ART[p[2]].n}.`:A().bl[p[1]].a?` „${bn(p[0])}“ gibt noch ${ART[p[2]].n} ab.`:` „${bn(p[1])}“ braucht noch ${ART[p[2]].n}.`:''}`);d.halt=i}
+ lauf=i<0?l.length:i;d.m=t.length?{t,b:i>=0?(l[i][2]=='E'&&l[i][1]=='luft'?l[i][0]:l[i][1]):null}:null;
+ if(!t.length){d.fertig=1;V3.lauf=!ruhig}bau();zeig()}
+/* Schritt 3 */
+function sStoer(d){const l=A().st,z=l[d.si],r=!!d.jetzt,alle=A().pf.map(p=>({a:p[0],b:p[1],k:p[2]})),id=p=>`${p.a}-${p.b}-${p.k}`,ist=p=>z&&p.a==z[1]&&p.b==z[2];
+ $('a').innerHTML=plan(alle,{pf:p=>({a:z&&!r&&!d.sw.includes(id(p))?'stoer':'',c:r&&ist(p)?'r':d.sw.includes(id(p))?'weg':'',w:!z?0:null})});
+ const f=d.sw.at(-1)?.split('-');
+ $('c').innerHTML=`<div class="weiss">${!z?`<h2>Alle Störungen gefunden</h2><p class="meld gut" role="status"><b>Folgen Sie dem Fluss.</b> Der Fehler liegt zwischen dem letzten Block, bei dem noch etwas ankommt, und dem ersten, bei dem nichts mehr ankommt.</p><div class="tun">${knopf('weiter','Übersicht ansehen')}${knopf('stneu','Noch einmal','neben')}</div>`:
+ `<p class="zahl">Störung ${d.si+1} von ${l.length}</p><h2>Wo reißt der Fluss ab?</h2><p class="fall">${z[0]}</p>${r?`<p class="meld gut" role="status"><b>Gefunden.</b> ${z[3]}</p><div class="tun">${knopf('stweiter',d.si+1<l.length?'Nächste Störung':'Fertig')}</div>`:`<p class="auf" style="margin-top:8px">Klicken Sie den unterbrochenen Pfeil an.</p>${f?`<p class="meld halt" role="status"><b>${bn(f[0])} → ${bn(f[1])}: nein.</b> Bis wohin funktioniert noch alles? Was kommt beim nächsten Block nicht an?</p>`:''}`}`}</div>`}
+/* Schritt 4 */
+function sTafel(){const a=A(),l=a.pf.map(p=>({a:p[0],b:p[1],k:p[2]})),g=z=>Object.values(a.ka).filter(k=>k.z==z).map(nm).join(', ')||'keine',u=a.stufe;
+ $('c').innerHTML=`<div class="weiss"><p class="nurdruck" style="margin-bottom:10px">Name: ______________________________ &nbsp; Klasse: ____________ &nbsp; Datum: ____________</p><h2>${S.en?'Flows':'Flüsse'}: ${nm(a)}</h2><table><thead><tr><th>${S.en?'Flow':'Fluss'}</th><th>${S.en?'Input':'Eingang'}</th><th>${S.en?'Output':'Ausgang'}</th></tr></thead><tbody>${ARTEN.map(k=>`<tr><td class="${k}">${nm(ART[k])}</td><td>${g('e'+k)}</td><td>${g('a'+k)}</td></tr>`).join('')}</tbody></table>${plan(l,{pf:()=>({})})}<div class="tun">${knopf('drucken','Übersicht drucken')}${u<REIHE.length?knopf('anlage',`Weiter mit Stufe ${u+1}`,'neben',`data-v="${REIHE[u]}"`):''}</div></div>`}
+
+/* =====================================================================
+   9  ABLAUF
+   ===================================================================== */
+const zeig=()=>{const r=$('c').getBoundingClientRect();if(r.top<0||r.top>innerHeight-140)scrollBy({top:r.top-innerHeight*.35,behavior:ruhig?'auto':'smooth'})};
+function bau(){const ak=document.activeElement,merk=ak?.dataset?.a?`[data-a="${ak.dataset.a}"]${ak.dataset.v!=null?`[data-v="${CSS.escape(ak.dataset.v)}"]`:''}`:null,sl=$$('.rolle')?.scrollLeft;
+ $('anlagen').innerHTML=REIHE.map(i=>{const f=geloest(i).every(Boolean),a=ANLAGEN[i];return `<button data-a="anlage" data-v="${i}" ${S.an==i?'aria-current="page"':''} aria-label="Stufe ${a.stufe}: ${a.n}${f?', fertig':''}"><small>Stufe ${a.stufe}${f?', fertig':''}</small><span>${nm(a)}</span></button>`}).join('');
+ $('sprache').textContent=S.en?'Deutsche Begriffe':'Englische Begriffe';
+ const d=D(),g=geloest(S.an),zu=g.indexOf(false),bis=zu<0?3:zu;if(d.s>bis)d.s=bis;
+ $('schritte').innerHTML=SCHRITTE.map((t,i)=>`<button data-a="schritt" data-v="${i}" data-n="${i+1}" aria-label="Schritt ${i+1}: ${t}${g[i]?', erledigt':''}" ${i>bis?'disabled':''} ${i==d.s?'aria-current="step"':''} ${g[i]?'class="fertig"':''}>${t}</button>`).join('');
+ $('flaeche').className=['box','bild','bild','ende'][d.s];$('zeichnung').hidden=d.s==3;for(const i of['k','a','b']){$(i).innerHTML='';$(i).hidden=d.s==3||d.s>0&&i!='a'}
+ [sBox,sPlan,sStoer,sTafel][d.s](d);if(d.s<3)zeichne();
+ sichern();const ro=$$('.rolle');if(ro&&sl)ro.scrollLeft=sl;if(merk){const z=$$(merk);if(z&&!z.disabled)z.focus({preventScroll:true});else if(!document.body.contains(ak))$$('#c .haupt:not(:disabled),#c button:not(:disabled),#a [data-a]')?.focus({preventScroll:true})}}
+const legeKarte=(i,z)=>{const d=D();if(d.ok.includes(i))return;if(z)d.o[i]=z;else delete d.o[i];karte=null;bau()};
+const wechsel=()=>{karte=wahl=zeigt=lauf=null};
+const TUN={
+ anlage:v=>{S.an=v;wechsel();scrollTo(0,0);bau()},schritt:v=>{D().s=+v;wechsel();bau()},weiter:()=>{D().s++;wechsel();scrollTo(0,0);bau()},sprache:()=>{S.en=S.en?0:1;const d=D();if(d.m&&d.s==1)d.m=null;bau()},
+ karte:v=>{const d=D();if(karte&&karte!=v&&d.o[v])return legeKarte(karte,d.o[v]);if(d.o[v]&&karte!=v){delete d.o[v];karte=v}else karte=karte==v?null:v;bau()},fach:v=>{if(karte)legeKarte(karte,v)},
+ pruefen:()=>{const d=D(),k=A().ka;d.v++;d.tipp=[];for(const i of Object.keys(k))if(!d.ok.includes(i)){if(d.o[i]==k[i].z)d.ok.push(i);else{d.tipp.push(i);delete d.o[i]}}d.falsch=d.tipp.length;karte=null;bau()},
+ art:v=>{S.art=v;bau()},block:v=>{if(D().fertig)return;if(!wahl){wahl=v;bau()}else lege(wahl,v)},weg:v=>{const d=D();d.pf=d.pf.filter(p=>p.f||`${p.a}-${p.b}-${p.k}`!=v);wahl=null;lauf=null;d.m=null;bau()},start:starte,
+ stoer:v=>{const d=D(),z=A().st[d.si],[a,b]=v.split('-');if(a==z[1]&&b==z[2]){d.sr=Math.max(d.sr,d.si+1);d.jetzt=1}else d.sw.push(v);bau();zeig()},stweiter:()=>{const d=D();d.si++;d.jetzt=0;d.sw=[];bau()},stneu:()=>{const d=D();d.si=0;d.jetzt=0;d.sw=[];bau()},
+ lauf:()=>{V3.lauf=!V3.lauf;werkzeug();wach()},sicht:()=>{frei=false;passe();wach()},drucken:()=>print()};
+let gezogen=false;
+document.addEventListener('click',e=>{if(gezogen){gezogen=false;return}const b=e.target.closest('[data-a]');if(b&&!b.disabled)TUN[b.dataset.a](b.dataset.v)});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&(karte||wahl)){karte=wahl=null;bau()}const b=e.target.closest?.('[data-a]');if(b&&b.tagName!='BUTTON'&&(e.key=='Enter'||e.key==' ')&&b==e.target){e.preventDefault();TUN[b.dataset.a](b.dataset.v)}});
+/* Ziehen: Pfeile von Block zu Block, Karten in Felder. Auf schmalen Geräten zählt nur Tippen, damit sich die Seite schieben lässt. */
+let zug=null;const unter=(e,s)=>document.elementFromPoint(e.clientX,e.clientY)?.closest(s);
+document.addEventListener('pointerdown',e=>{gezogen=false;if(e.button||!breit.matches&&e.pointerType!='mouse')return;const b=e.target.closest('.plan[data-zug] [data-b]'),k=e.target.closest('.karte:not(:disabled)');if(b)zug={b:b.dataset.b,x:e.clientX,y:e.clientY};else if(k)zug={k:k.dataset.v,x:e.clientX,y:e.clientY,t:k.textContent}});
+document.addEventListener('pointermove',e=>{if(!zug)return;if(!zug.an){if(Math.hypot(e.clientX-zug.x,e.clientY-zug.y)<7)return;zug.an=1;if(zug.k){const g=document.createElement('div');g.id='geist';g.textContent=zug.t;document.body.append(g)}else{const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.id='zug';p.setAttribute('class',S.art);$$('.plan').append(p)}}
+ if(zug.k){$('geist').style.left=e.clientX+'px';$('geist').style.top=e.clientY+'px'}else{const s=$$('.plan'),q=new DOMPoint(e.clientX,e.clientY).matrixTransform(s.getScreenCTM().inverse()),a=A().bl[zug.b].p;$('zug').setAttribute('d',`M${a}L${q.x} ${q.y}`)}});
+const los=e=>{if(!zug)return;const z=zug;zug=null;if(!z.an)return;$('geist')?.remove();$('zug')?.remove();gezogen=true;setTimeout(()=>gezogen=false,60);if(e.type!='pointerup')return;if(z.k){const f=unter(e,'[data-a=fach]');if(f)legeKarte(z.k,f.dataset.v);else if(D().o[z.k])legeKarte(z.k,null)}else{const b=unter(e,'[data-b]');if(b&&b.dataset.b!=z.b)lege(z.b,b.dataset.b)}};
+document.addEventListener('pointerup',los);document.addEventListener('pointercancel',los);
+/* Block unter dem Zeiger im Modell zeigen */
+$('a').addEventListener('pointerover',e=>{const b=e.target.closest('[data-b]')?.dataset.b||null;if(b!==zeigt&&e.pointerType=='mouse'){zeigt=b;hervor()}});$('a').addEventListener('pointerleave',()=>{if(zeigt){zeigt=null;hervor()}});
+$('neu').onclick=()=>{if(confirm('Alle Eingaben auf diesem Gerät löschen und neu beginnen?')){S=anfang();wechsel();V3.k=null;bau()}};
+bau();
+</script>
+</body>
+</html>
