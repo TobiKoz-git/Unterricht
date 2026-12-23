@@ -74,7 +74,7 @@ const M=[
  a:'Stift wählen, Bauteile färben, prüfen. Bei jedem Fehler fragt die App nach: Was tut das Teil? Zum Schluss die Gegenprobe: Welche Einheit fehlt, wenn dieses Teil ausfällt?',
  i:'Dieselben Anlagen. Die sechs Farben entsprechen denen im Lehrbuch.',
  f:'Getriebe als Antrieb, Sensor als Arbeitseinheit, Schaltschrank nur als Gehäuse gesehen.',
- o:'Im alten Lernmodul steht das Getriebe des Akkuschraubers in zwei Einheiten. Vorschlag: nur Energieübertragung. Außerdem nennt es die sechs Einheiten „nach DIN EN 61346“. Diese Norm regelt Strukturierung und Kennzeichnung und ist durch DIN EN 81346 ersetzt. Vorschlag: Normbezug weglassen.'},
+ o:'',fertig:'../MECH-LF01/Funktionseinheiten/index.html'},
 {id:'fluesse',n:'Flüsse legen',u:'mittel',m:'Standards 1.2.1 und 1.3.1, Arbeitspaket Blockschaltbild',
  z:'Energie-, Stoff- und Informationsfluss in ein Blockschaltbild eintragen.',
  b:R(20,58,520,226,'none',G,'8 6')+T(30,78,'Systemgrenze',13,'start',G)+[[40,96,'Schlüsseltaster'],[210,96,'Steuerung'],[40,176,'Lichtschranke'],[210,216,'Motor'],[330,216,'Getriebe'],[446,216,'Tor']].map((q,i)=>R(q[0],q[1],[130,120,130,90,90,74][i],46,'#eef2f5')+T(q[0]+[65,60,65,45,45,37][i],q[1]+28,q[2],15,'middle')).join('')+P(170,119,210,119,N,6)+P(170,199,238,142,N,6)+P(255,142,255,216,N,6)+P(300,239,330,239,E,6)+P(420,239,446,239,E,6,'6 5')+P(552,76,330,108,E,6)+P(196,310,238,262,E,6)+T(158,320,'Netz',14)+T(556,72,'Netz',14)+T(560,122,'Pfeile',14)+[[E,'Energie'],[S,'Stoff'],[N,'Information']].map((q,i)=>P(560,146+i*36,606,146+i*36,q[0],7)+T(616,151+i*36,q[1],15)).join('')+R(20,336,520,60,'#fdeceb',E)+T(32,360,'Das Tor bewegt sich nicht.',15,'start',I,600)+T(32,382,'Zwischen Getriebe und Tor kommt keine Energie an.',14)+B(560,350,142,'Anlage starten'),
