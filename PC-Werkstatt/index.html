@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PC-Werkstatt: Computer zerlegen und verstehen</title>
+<style>
+:root{--ink:#15232f;--ink2:#4c5d6b;--flaeche:#f8fafb;--linie:#cdd6dc;--grund:#dfe3e4;--matte:#23588a;--matte-hell:#e3edf6;--esd:#ffc800;--rot:#b3231a;--rot-hell:#fbe9e7;--gruen:#1d7a3a;
+  --schrift:Bahnschrift,"DIN Alternate","Roboto Condensed","Arial Narrow",Arial,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{font:400 17px/1.45 var(--schrift);color:var(--ink);background:var(--grund);display:grid;grid-template:auto 1fr/264px 1fr 392px;grid-template-areas:"kopf kopf kopf" "liste mitte info";overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;text-align:left;touch-action:manipulation}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--matte);outline-offset:2px}
+h1,h2,h3,p,ul,ol,dl{margin:0;padding:0}
+header{grid-area:kopf;display:flex;align-items:stretch;gap:28px;background:var(--matte);color:#fff;padding:0 20px;min-height:58px}
+header h1{font-size:23px;font-weight:600;align-self:center;white-space:nowrap}
+nav{display:flex}
+nav button{padding:0 20px;font-size:18px;color:#dbe8f3;border-bottom:5px solid transparent;border-top:5px solid transparent}
+nav button:hover{color:#fff;background:#1d4b77}
+nav button[aria-pressed=true]{color:#fff;border-bottom-color:var(--esd);font-weight:600}
+header button:focus-visible{outline-color:#fff;outline-offset:-5px}
+#stand{margin-left:auto;align-self:center;font-size:16px;color:#dbe8f3;white-space:nowrap}
+#liste{grid-area:liste;overflow:auto;background:var(--flaeche);border-right:1px solid var(--linie);padding:14px 0 20px}
+#liste h2{font-size:14px;font-weight:400;color:var(--ink2);padding:14px 18px 4px}
+#liste h2:first-child{padding-top:0}
+#liste button{display:flex;align-items:center;gap:10px;width:100%;padding:5px 18px;min-height:34px;line-height:1.2}
+#liste button:hover{background:var(--matte-hell)}
+#liste button[aria-current=true]{background:var(--esd)}
+#liste i{flex:none;width:13px;height:13px;border:2px solid var(--matte);border-radius:3px;background:var(--matte)}
+#liste .raus i{background:transparent;border-style:dashed}
+#liste .raus{color:var(--ink2)}#liste [aria-current=true].raus{color:var(--ink)}
+.legende{display:flex;gap:16px;padding:12px 18px 0;margin-top:12px;border-top:1px solid var(--linie);font-size:14px;color:var(--ink2)}
+.legende span{display:flex;gap:6px;align-items:center}
+#mitte{grid-area:mitte;position:relative;min-width:0;min-height:0;overflow:hidden}
+#buehne{width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline-offset:-4px}
+#buehne.zeigt{cursor:pointer}#buehne.dreht{cursor:grabbing}
+#linien{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#linien line{stroke:var(--ink);stroke-width:1.2;opacity:.6}
+#marken{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#marken>*{position:absolute;left:0;top:0;white-space:nowrap;pointer-events:auto}
+.name{background:#fffffff0;padding:1px 8px;font-size:15px;border-radius:3px;border-left:4px solid var(--matte)}
+.name:hover,.name.an{background:var(--esd);border-left-color:var(--ink)}
+.punkt{width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;background:#fff;border:2px solid var(--ink);font-size:15px;font-weight:600;text-align:center;line-height:23px;padding:0}
+.punkt.an{background:var(--esd);z-index:3}.punkt.hinten{opacity:.35}
+.punkt span{display:none;position:absolute;left:32px;top:-2px;background:var(--ink);color:#fff;font-weight:400;padding:2px 9px;border-radius:3px;pointer-events:none}
+.punkt.an span,.punkt:hover span{display:block}.punkt.links span{left:auto;right:32px}
+#tipp{position:absolute;left:0;top:0;pointer-events:none;background:var(--ink);color:#fff;padding:3px 10px;border-radius:3px;font-size:16px;white-space:nowrap}
+#leiste{position:absolute;left:16px;right:16px;bottom:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:none}
+#leiste>*{pointer-events:auto}
+.kl{background:#fffffff2;border:1px solid var(--linie);border-radius:5px;padding:8px 14px;min-height:42px}
+.kl:hover{border-color:var(--matte);background:#fff}
+.kl:disabled{opacity:.5;cursor:default}
+label.kl{display:flex;align-items:center;gap:10px;cursor:pointer}
+input[type=range]{width:min(280px,13vw);min-width:110px;accent-color:var(--matte);height:24px}input[type=checkbox]{width:19px;height:19px;accent-color:var(--matte)}
+#info{grid-area:info;overflow:auto;background:var(--flaeche);border-left:1px solid var(--linie);padding:22px 24px 40px}
+#info h2{font-size:29px;line-height:1.12;font-weight:600;text-wrap:balance}
+#info h3{font-size:18px;font-weight:600;margin:22px 0 6px}
+#info p+p{margin-top:10px}
+.engl{color:var(--ink2);margin-top:2px}
+.kurz{font-size:19px;line-height:1.38;margin:12px 0 16px}
+.tun{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.haupt{background:var(--esd);border-radius:5px;padding:11px 20px;font-weight:600;font-size:18px;min-height:48px}
+.haupt:hover{background:#ffd640}.haupt:disabled{background:#e4e9ec;color:var(--ink2);cursor:default}
+.neben{border:2px solid var(--matte);color:#1b4a76;border-radius:5px;padding:9px 16px;min-height:48px}
+.neben:hover{background:var(--matte-hell)}
+dl{display:grid;grid-template-columns:auto 1fr;font-size:16px}
+dt,dd{margin:0;padding:6px 0;border-bottom:1px solid var(--linie)}dt{color:var(--ink2);padding-right:18px}dd{font-weight:600}
+.warn,.sperre,.gut,.falsch{border-radius:5px;padding:12px 15px;margin:14px 0}
+.warn{background:var(--esd)}.sperre,.falsch{background:var(--rot-hell);color:#7d1610}.gut{background:#e2f3e6;color:#0f5526}
+.sperre button,.link{text-decoration:underline;text-underline-offset:3px;font-weight:600;padding:3px 0}
+.sperre ul{list-style:none;margin-top:4px}
+.schritte{list-style:none;margin:14px 0;counter-reset:s}
+.schritte li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:4px 10px;padding:11px 0;border-top:1px solid var(--linie)}
+.schritte li::before{content:counter(s);width:30px;height:30px;border-radius:50%;border:2px solid var(--ink);text-align:center;line-height:26px;font-weight:600}
+.schritte li.fertig::before{content:"✓";background:var(--gruen);border-color:var(--gruen);color:#fff}
+.schritte li.fertig p{display:none}.schritte li.spaeter{color:var(--ink2)}.schritte li.spaeter button{display:none}
+.schritte b{display:block;font-weight:600;padding-top:3px}.schritte p{font-size:16px;color:var(--ink2);margin-bottom:8px}
+.schritte .haupt{font-size:16px;min-height:42px;padding:8px 14px}
+.einzel{list-style:none;margin-top:10px}
+.einzel button{display:grid;grid-template-columns:30px 1fr;gap:2px 10px;width:100%;padding:9px 8px;border-top:1px solid var(--linie)}
+.einzel button:hover{background:var(--matte-hell)}.einzel button[aria-current=true]{background:var(--esd)}
+.einzel em{font-style:normal;font-weight:600;grid-row:span 2;width:27px;height:27px;border:2px solid var(--ink);border-radius:50%;text-align:center;line-height:22px;background:#fff}
+.einzel b{font-weight:600}.einzel small{font-size:15.5px;line-height:1.38;color:var(--ink2)}.einzel [aria-current=true] small{color:var(--ink)}
+.wahl{display:grid;gap:8px;margin:16px 0}
+.wahl button{border:2px solid var(--linie);border-radius:5px;background:#fff;padding:12px 16px;min-height:50px}
+.wahl button:hover:enabled{border-color:var(--matte)}.wahl button:disabled{cursor:default;color:var(--ink)}
+.wahl .r{border-color:var(--gruen);background:#e2f3e6}.wahl .f{border-color:var(--rot);background:var(--rot-hell)}
+.frage{font-size:23px;line-height:1.28;margin:10px 0 14px;font-weight:600}
+.balken{display:flex;gap:4px;margin-bottom:14px}.balken i{flex:1;height:9px;background:#d9e0e4;border-radius:2px}.balken .r{background:var(--gruen)}.balken .f{background:var(--rot)}.balken .j{background:var(--matte)}
+body.fragt #liste{display:none}body.fragt{grid-template-columns:0 1fr 392px}
+#kein3d{position:fixed;inset:0;background:var(--flaeche);display:grid;place-content:center;padding:30px;max-width:none;z-index:9}
+#kein3d div{max-width:560px}
+@media(max-width:1180px){body{grid-template-columns:216px 1fr 330px}header{gap:14px}nav button{padding:0 13px}#stand{display:none}}
+@media(max-width:860px){body.fragt{grid-template-columns:1fr}body{grid-template:auto minmax(0,52vh) 1fr/1fr;grid-template-areas:"kopf" "mitte" "info"}#liste{display:none}header{padding:0 10px;overflow-x:auto}header h1{display:none}nav{flex:1}nav button{flex:1;text-align:center;padding:0 8px;font-size:16px}#info{border-left:0;border-top:1px solid var(--linie);padding:16px}#leiste{left:8px;right:8px;bottom:8px}.kl{padding:6px 10px;font-size:15px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>PC-Werkstatt</h1>
+  <nav aria-label="Arbeitsweise">
+    <button data-modus="zerlegen" aria-pressed="true">Zerlegen</button>
+    <button data-modus="explosion" aria-pressed="false">Explosionsansicht</button>
+    <button data-modus="quiz" aria-pressed="false">Quiz</button>
+  </nav>
+  <div id="stand"></div>
+</header>
+<div id="liste" role="navigation" aria-label="Bauteilliste"></div>
+<main id="mitte">
+  <canvas id="buehne" tabindex="0" aria-label="3D-Modell des PCs. Pfeiltasten drehen, Plus und Minus zoomen. Alle Bauteile sind auch über die Bauteilliste erreichbar."></canvas>
+  <svg id="linien" aria-hidden="true"></svg>
+  <div id="marken"></div>
+  <div id="tipp" hidden></div>
+  <div id="leiste"></div>
+</main>
+<aside id="info" aria-live="polite"></aside>
+<div id="kein3d" hidden><div><h2>3D-Darstellung nicht verfügbar</h2><p>Dieser Browser unterstützt WebGL 2 nicht oder die Hardwarebeschleunigung ist abgeschaltet. Bitte einen aktuellen Browser (Edge, Chrome, Firefox, Safari) verwenden und in dessen Einstellungen die Hardwarebeschleunigung einschalten.</p></div></div>
+<script>
+'use strict';
+/* ============================================================
+   1  RECHNEN UND ZEICHNEN  (kleine eigene 3D-Technik, WebGL 2)
+   Längen in Zentimetern. x: hinten -> vorne, y: oben, z: zur offenen Seite
+   ============================================================ */
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]], sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const mul=(a,s)=>[a[0]*s,a[1]*s,a[2]*s], dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const len=a=>Math.hypot(...a), norm=a=>mul(a,1/(len(a)||1)), mix=(a,b,t)=>a+(b-a)*t, mix3=(a,b,t)=>a.map((v,i)=>mix(v,b[i],t));
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), ease=t=>t*t*(3-2*t);
+const qAxis=(ax,deg)=>{const h=deg*Math.PI/360,s=Math.sin(h);return[ax[0]*s,ax[1]*s,ax[2]*s,Math.cos(h)]};
+const qMul=(a,b)=>[a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0],a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3],a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]];
+const AX={x:[1,0,0],y:[0,1,0],z:[0,0,1]};
+const qRot=list=>(list||[]).reduce((q,[a,d])=>qMul(qAxis(AX[a],d),q),[0,0,0,1]);
+function slerp(a,b,t){let d=a[0]*b[0]+a[1]*b[1]+a[2]*b[2]+a[3]*b[3];if(d<0){b=b.map(v=>-v);d=-d}
+  if(d>.9995){const r=a.map((v,i)=>mix(v,b[i],t)),l=Math.hypot(...r);return r.map(v=>v/l)}
+  const o=Math.acos(d),s=Math.sin(o),x=Math.sin((1-t)*o)/s,y=Math.sin(t*o)/s;return a.map((v,i)=>v*x+b[i]*y)}
+/* 4x4-Matrizen, spaltenweise */
+const I4=()=>[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
+function mm(a,b){const o=new Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o}
+const mT=(x,y,z)=>[1,0,0,0,0,1,0,0,0,0,1,0,x,y,z,1];
+function mQ(q,p=[0,0,0],s=1){const[x,y,z,w]=q;return[(1-2*(y*y+z*z))*s,2*(x*y+z*w)*s,2*(x*z-y*w)*s,0,2*(x*y-z*w)*s,(1-2*(x*x+z*z))*s,2*(y*z+x*w)*s,0,2*(x*z+y*w)*s,2*(y*z-x*w)*s,(1-2*(x*x+y*y))*s,0,p[0],p[1],p[2],1]}
+const about=(c,q,p,s=1)=>mm(mQ(q,p,s),mT(-c[0],-c[1],-c[2]));   // dreht um c und setzt c nach p
+const tp=(m,p)=>[m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12],m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13],m[2]*p[0]+m[6]*p[1]+m[10]*p[2]+m[14]];
+const td=(m,p)=>[m[0]*p[0]+m[4]*p[1]+m[8]*p[2],m[1]*p[0]+m[5]*p[1]+m[9]*p[2],m[2]*p[0]+m[6]*p[1]+m[10]*p[2]];
+const basis=(x,y,z,o)=>[...x,0,...y,0,...z,0,...o,1];
+function look(e,t){const z=norm(sub(e,t)),x=norm(cross([0,1,0],z)),y=cross(z,x);return[x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,e),-dot(y,e),-dot(z,e),1]}
+function persp(fov,asp,n,f){const t=1/Math.tan(fov/2);return[t/asp,0,0,0,0,t,0,0,0,0,(f+n)/(n-f),-1,0,0,2*f*n/(n-f),0]}
+function ortho(l,r,b,t,n,f){return[2/(r-l),0,0,0,0,2/(t-b),0,0,0,0,-2/(f-n),0,-(r+l)/(r-l),-(t+b)/(t-b),-(f+n)/(f-n),1]}
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647, rr=(a,b)=>a+(b-a)*rnd();
+
+/* ---------- Bildatlas: alle Aufdrucke, Leiterbahnen, Gitter ---------- */
+const ATLAS=4096, atlas=document.createElement('canvas');atlas.width=atlas.height=ATLAS;
+const actx=atlas.getContext('2d');actx.fillStyle='#fff';actx.fillRect(0,0,16,16);
+const WHITE=[4/ATLAS,4/ATLAS,8/ATLAS,8/ATLAS], FONT='Bahnschrift,"DIN Alternate","Roboto Condensed",Arial,sans-serif';
+const TS=.9,SP=16,hoehe=new Array(ATLAS/SP).fill(0);hoehe[0]=hoehe[1]=24;   // Füllhöhe je Spalte des Atlas
+function tex(w,h,draw){const W=Math.ceil(w*TS),H=Math.ceil(h*TS),n=Math.ceil((W+8)/SP);let best=1e9,bi=0;
+  for(let i=0;i+n<=hoehe.length;i++){let m=0;for(let k=i;k<i+n;k++)if(hoehe[k]>m)m=hoehe[k];if(m<best){best=m;bi=i}}
+  if(best+H>ATLAS)throw Error('Bildatlas voll');const x=bi*SP,y=best;for(let k=bi;k<bi+n;k++)hoehe[k]=y+H+8;
+  actx.save();actx.translate(x,y);actx.beginPath();actx.rect(0,0,W,H);actx.clip();actx.scale(W/w,H/h);draw(actx,w,h);actx.restore();
+  return[(x+.5)/ATLAS,(y+.5)/ATLAS,(x+W-.5)/ATLAS,(y+H-.5)/ATLAS]}
+function txt(c,s,x,y,size,col='#fff',o={}){c.save();c.translate(x,y);if(o.rot)c.rotate(o.rot*Math.PI/180);c.fillStyle=col;c.font=(o.w||400)+' '+size+'px '+FONT;c.textAlign=o.a||'left';c.textBaseline='middle';c.fillText(s,0,0);c.restore()}
+
+/* ---------- Körper aus Grundformen ---------- */
+const hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255);
+const mat=(h,rough=.6,metal=0,emi=0)=>({c:hex(h),r:rough,m:metal,e:emi});
+class Geo{
+  constructor(){this.v=[];this.m=null;this.min=[1e9,1e9,1e9];this.max=[-1e9,-1e9,-1e9]}
+  with(m,f){const o=this.m;this.m=o?mm(o,m):m;f(this);this.m=o;return this}
+  vert(p,n,mt,u,w){if(this.m){p=tp(this.m,p);n=norm(td(this.m,n))}
+    for(let i=0;i<3;i++){this.min[i]=Math.min(this.min[i],p[i]);this.max[i]=Math.max(this.max[i],p[i])}
+    this.v.push(p[0],p[1],p[2],n[0],n[1],n[2],mt.c[0],mt.c[1],mt.c[2],mt.r,mt.m,mt.e,u,w)}
+  tri(a,b,c,mt,na,nb,nc){if(!na)na=nb=nc=norm(cross(sub(b,a),sub(c,a)));const u=WHITE[0],w=WHITE[1];this.vert(a,na,mt,u,w);this.vert(b,nb,mt,u,w);this.vert(c,nc,mt,u,w)}
+  q4(a,b,c,d,mt,na,nb,nc,nd){if(na){this.tri(a,b,c,mt,na,nb,nc);this.tri(a,c,d,mt,na,nc,nd)}else{this.tri(a,b,c,mt);this.tri(a,c,d,mt)}}
+  /* bedruckte Fläche: o = Ecke links oben, u = nach rechts, w = nach unten */
+  pic(o,u,w,t,mt=mat('#ffffff',.55)){if(this.m&&dot(cross(this.m.slice(0,3),this.m.slice(4,7)),this.m.slice(8,11))<0)t=[t[2],t[1],t[0],t[3]];const n=norm(cross(w,u)),a=o,b=add(o,u),c=add(b,w),d=add(o,w);
+    this.vert(a,n,mt,t[0],t[1]);this.vert(b,n,mt,t[2],t[1]);this.vert(c,n,mt,t[2],t[3]);this.vert(a,n,mt,t[0],t[1]);this.vert(c,n,mt,t[2],t[3]);this.vert(d,n,mt,t[0],t[3])}
+  bx(x0,y0,z0,x1,y1,z1,mt,b=0){
+    const lo=[Math.min(x0,x1),Math.min(y0,y1),Math.min(z0,z1)],hi=[Math.max(x0,x1),Math.max(y0,y1),Math.max(z0,z1)];
+    b=Math.min(b,(hi[0]-lo[0])/2.01,(hi[1]-lo[1])/2.01,(hi[2]-lo[2])/2.01);
+    const P=(s,i)=>[0,1,2].map(k=>s[k]?(k===i?hi[k]:hi[k]-b):(k===i?lo[k]:lo[k]+b));
+    for(let i=0;i<3;i++)for(let s=0;s<2;s++){const j=(i+1)%3,k=(i+2)%3,n=[0,0,0];n[i]=s?1:-1;
+      const c=[[0,0],[1,0],[1,1],[0,1]].map(([a,d])=>{const t=[0,0,0];t[i]=s;t[j]=a;t[k]=d;return P(t,i)});this.q4(...c,mt,n,n,n,n)}
+    if(b>0){for(let i=0;i<3;i++){const j=(i+1)%3,k=(i+2)%3;for(let a=0;a<2;a++)for(let d=0;d<2;d++){
+        const t0=[0,0,0],t1=[0,0,0];t0[j]=t1[j]=a;t0[k]=t1[k]=d;t1[i]=1;const n=[0,0,0];n[j]=a?1:-1;n[k]=d?1:-1;const nn=norm(n);
+        this.q4(P(t0,j),P(t1,j),P(t1,k),P(t0,k),mt,nn,nn,nn,nn)}}
+      for(let c=0;c<8;c++){const t=[c&1,c>>1&1,c>>2&1],n=norm(t.map(v=>v?1:-1));this.tri(P(t,0),P(t,1),P(t,2),mt,n,n,n)}}
+    return this}
+  box(cx,cy,cz,sx,sy,sz,mt,b=0){return this.bx(cx-sx/2,cy-sy/2,cz-sz/2,cx+sx/2,cy+sy/2,cz+sz/2,mt,b)}
+  cyl(a,b,r0,mt,o={}){const r1=o.r1??r0,sg=o.seg||20,d=norm(sub(b,a)),x=norm(cross(Math.abs(d[1])<.9?[0,1,0]:[1,0,0],d)),y=cross(d,x);
+    const R=i=>{const t=i/sg*Math.PI*2;return add(mul(x,Math.cos(t)),mul(y,Math.sin(t)))};
+    for(let i=0;i<sg;i++){const n0=R(i),n1=R(i+1),a0=add(a,mul(n0,r0)),a1=add(a,mul(n1,r0)),b0=add(b,mul(n0,r1)),b1=add(b,mul(n1,r1));
+      this.q4(a0,a1,b1,b0,mt,n0,n1,n1,n0);if(!o.open){const c=o.cap||mt,e=mul(d,-1);this.tri(a,a1,a0,c,e,e,e);this.tri(b,b0,b1,c,d,d,d)}}return this}
+  ring(c,d,ri,ro,h,mt,sg=40){d=norm(d);const e=add(c,mul(d,h)),x=norm(cross(Math.abs(d[1])<.9?[0,1,0]:[1,0,0],d)),y=cross(d,x),nd=mul(d,-1);
+    for(let i=0;i<sg;i++){const f=k=>{const t=k/sg*Math.PI*2;return add(mul(x,Math.cos(t)),mul(y,Math.sin(t)))},n0=f(i),n1=f(i+1),p=(b,n,r)=>add(b,mul(n,r));
+      this.q4(p(e,n0,ri),p(e,n1,ri),p(e,n1,ro),p(e,n0,ro),mt,d,d,d,d);this.q4(p(c,n0,ri),p(c,n1,ri),p(c,n1,ro),p(c,n0,ro),mt,nd,nd,nd,nd);
+      this.q4(p(c,n0,ro),p(c,n1,ro),p(e,n1,ro),p(e,n0,ro),mt,n0,n1,n1,n0);const i0=mul(n0,-1),i1=mul(n1,-1);this.q4(p(c,n0,ri),p(c,n1,ri),p(e,n1,ri),p(e,n0,ri),mt,i0,i1,i1,i0)}return this}
+  tube(pts,r,mt,sg=7){let up=[0,0,1],prev=null,pn=null;
+    for(let i=0;i<pts.length;i++){const d=norm(sub(pts[Math.min(i+1,pts.length-1)],pts[Math.max(i-1,0)]));
+      let x=sub(up,mul(d,dot(up,d)));if(len(x)<.05)x=cross(d,[1,.3,.2]);x=norm(x);up=x;const y=cross(d,x),ring=[],ns=[];
+      for(let k=0;k<=sg;k++){const t=k/sg*Math.PI*2,n=add(mul(x,Math.cos(t)),mul(y,Math.sin(t)));ns.push(n);ring.push(add(pts[i],mul(n,r)))}
+      if(prev)for(let k=0;k<sg;k++)this.q4(prev[k],prev[k+1],ring[k+1],ring[k],mt,pn[k],pn[k+1],ns[k+1],ns[k]);prev=ring;pn=ns}return this}
+  /* Platte in der x/y-Ebene mit rechteckigen Löchern [x0,y0,x1,y1] */
+  plate(x0,y0,x1,y1,z0,z1,holes,mt){const cut=(a,b,k)=>[...new Set([a,b,...holes.flatMap(h=>[h[k],h[k+2]])])].filter(v=>v>=a&&v<=b).sort((p,q)=>p-q),X=cut(x0,x1,0),Y=cut(y0,y1,1);
+    for(let i=0;i<X.length-1;i++)for(let j=0;j<Y.length-1;j++){const cx=(X[i]+X[i+1])/2,cy=(Y[j]+Y[j+1])/2;if(!holes.some(h=>cx>h[0]&&cx<h[2]&&cy>h[1]&&cy<h[3]))this.bx(X[i],Y[j],z0,X[i+1],Y[j+1],z1,mt)}return this}
+  /* quadratischer Rahmen mit rundem Loch (Lüfterrahmen) */
+  sqHole(h,r,z0,z1,mt,sg=64){for(let i=0;i<sg;i++){const f=k=>{const t=(k+.5)/sg*Math.PI*2,c=Math.cos(t),s=Math.sin(t),m=Math.min(h/Math.max(Math.abs(c),Math.abs(s)),h*1.3);return[c,s,m]},[c,s,m]=f(i),[C,S,M]=f(i+1),Z=[0,0,1],z=[0,0,-1];
+      this.q4([c*r,s*r,z1],[C*r,S*r,z1],[C*M,S*M,z1],[c*m,s*m,z1],mt,Z,Z,Z,Z);this.q4([c*r,s*r,z0],[C*r,S*r,z0],[C*M,S*M,z0],[c*m,s*m,z0],mt,z,z,z,z);
+      this.q4([c*r,s*r,z0],[C*r,S*r,z0],[C*r,S*r,z1],[c*r,s*r,z1],mt,[-c,-s,0],[-C,-S,0],[-C,-S,0],[-c,-s,0]);this.q4([c*m,s*m,z0],[C*M,S*M,z0],[C*M,S*M,z1],[c*m,s*m,z1],mt)}return this}
+}
+function spline(p,n=10){const o=[];for(let i=0;i<p.length-1;i++){const a=p[Math.max(i-1,0)],b=p[i],c=p[i+1],d=p[Math.min(i+2,p.length-1)];
+  for(let k=0;k<n;k++){const t=k/n,t2=t*t,t3=t2*t;o.push([0,1,2].map(j=>.5*(2*b[j]+(c[j]-a[j])*t+(2*a[j]-5*b[j]+4*c[j]-d[j])*t2+(3*b[j]-a[j]-3*c[j]+d[j])*t3)))}}o.push(p[p.length-1]);return o}
+
+/* ---------- WebGL ---------- */
+const cv=document.getElementById('buehne');
+const gl=cv.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'});
+if(!gl){document.getElementById('kein3d').hidden=false;throw Error('WebGL 2 fehlt')}
+const VS=`#version 300 es
+layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec3 c;layout(location=3)in vec3 m;layout(location=4)in vec2 t;
+uniform mat4 uVP,uM,uL;out vec3 vW,vN,vC,vM;out vec2 vT;out vec4 vS;
+void main(){vec4 w=uM*vec4(p,1.);vW=w.xyz;vN=mat3(uM)*n;vC=c;vM=m;vT=t;vS=uL*w;gl_Position=uVP*w;}`;
+const FS=`#version 300 es
+precision highp float;precision highp sampler2DShadow;in vec3 vW,vN,vC,vM;in vec2 vT;in vec4 vS;out vec4 o;
+uniform sampler2D uTex,uAO;uniform sampler2DShadow uSh;uniform vec3 uEye,uLD,uBg;uniform vec2 uRes;uniform float uA,uHasAO,uFog,uGlow,uDim,uTexel;
+vec3 lin(vec3 c){return pow(c,vec3(2.2));}
+float soft(float x,float w,float r){return smoothstep(-w-r,-w+r+.02,x)*(1.-smoothstep(w-r,w+r+.02,x));}
+vec3 env(vec3 d,float r){float h=d.y;vec3 c=mix(vec3(.20,.24,.29),vec3(.52,.56,.60),smoothstep(-.7-r*.3,.35+r*.4,h));
+ float s=max(h,.0001);vec2 q=d.xz/s;float k=step(.0,h);
+ c+=k*vec3(2.1,2.05,1.95)*soft(q.x+.25,.75,.08+r*.9)*soft(q.y-.35,.5,.08+r*.9)*(1.-r*.45);
+ float a=atan(d.x,d.z);c+=vec3(1.0,1.05,1.1)*soft(a-1.35,.28,.05+r*.6)*soft(h-.15,.5,.05+r*.5)*(1.-r*.5);
+ c+=vec3(.8,.78,.74)*soft(a+1.1,.2,.05+r*.6)*soft(h-.1,.45,.05+r*.5)*(1.-r*.5);return c;}
+vec3 spec(vec3 N,vec3 V,vec3 L,vec3 F0,float r){vec3 H=normalize(V+L);float a=r*r,nh=max(dot(N,H),0.),nl=max(dot(N,L),0.),nv=max(dot(N,V),.02),d=nh*nh*(a*a-1.)+1.;
+ float D=a*a/(3.1416*d*d),k=(r+1.)*(r+1.)/8.,G=1./((nl*(1.-k)+k)*(nv*(1.-k)+k)*4.);vec3 F=F0+(1.-F0)*pow(1.-max(dot(H,V),0.),5.);return min(D*G,14.)*F*nl;}
+void main(){vec4 tx=texture(uTex,vT);if(tx.a<.45)discard;
+ vec3 N=normalize(vN),V=normalize(uEye-vW);if(dot(N,V)<0.)N=-N;
+ vec3 b=lin(vC*tx.rgb);float r=clamp(vM.x,.08,1.),m=vM.y;
+ vec3 s=vS.xyz/vS.w*.5+.5;float nl=max(dot(N,uLD),0.),sh=0.;
+ if(s.x>0.&&s.x<1.&&s.y>0.&&s.y<1.&&s.z<1.){float bias=.0007+.0016*(1.-nl);for(int i=0;i<4;i++)sh+=texture(uSh,vec3(s.xy+vec2(i<2?-1.:1.,i%2==0?-.6:.6)*(i==1||i==2?1.:1.35)*uTexel*1.3,s.z-bias));sh*=.25;}else sh=1.;
+ float ao=uHasAO>.5?texture(uAO,gl_FragCoord.xy/uRes).r:1.;
+ vec3 F0=mix(vec3(.04),b,m),kd=b*(1.-m);
+ vec3 amb=mix(vec3(.30,.33,.37),vec3(.62,.65,.68),N.y*.5+.5);
+ vec3 L2=normalize(vec3(-.5,.35,.8));
+ vec3 c=kd*(amb*ao+vec3(2.1,2.0,1.88)*nl*sh+vec3(.42,.46,.52)*max(dot(N,L2),0.)*ao);
+ c+=spec(N,V,uLD,F0,max(r,.18))*vec3(2.0,1.95,1.85)*sh;
+ float fr=pow(1.-max(dot(N,V),0.),5.);vec3 Fe=F0+(max(vec3(1.-r),F0)-F0)*fr;
+ c+=env(reflect(-V,N),r)*Fe*mix(1.,ao*ao,.8)*mix(.55,1.,sh)*.95;
+ c+=b*vM.z*uGlow*2.5;
+ c*=.7;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);c=pow(clamp(c,0.,1.),vec3(1./2.2));
+ c=mix(c,uBg,uDim);
+ float f=uFog*smoothstep(70.,190.,length(vW.xz-vec2(0.,20.)));o=vec4(mix(c,uBg,f),uA<1.?clamp(uA+fr*.5,0.,1.):1.);}`;
+const FS_D=`#version 300 es
+precision highp float;in vec2 vT;uniform sampler2D uTex;uniform vec4 uId;out vec4 o;void main(){if(texture(uTex,vT).a<.45)discard;o=uId;}`;
+const VQ=`#version 300 es
+out vec2 u;void main(){u=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(u*2.-1.,0.,1.);}`;
+const FS_AO=`#version 300 es
+precision highp float;in vec2 u;uniform sampler2D uD;uniform vec4 uP;uniform vec2 uRes;out vec4 o;
+vec3 pos(vec2 t){float z=texture(uD,t).r*2.-1.;float vz=2.*uP.z*uP.w/(uP.w+uP.z-z*(uP.w-uP.z));return vec3((t*2.-1.)/uP.xy*vz,-vz);}
+void main(){vec3 p=pos(u);if(-p.z>uP.w*.95){o=vec4(1.);return;}vec2 e=1./uRes;
+ vec3 l=p-pos(u-vec2(e.x,0.)),r=pos(u+vec2(e.x,0.))-p,d=p-pos(u-vec2(0.,e.y)),t=pos(u+vec2(0.,e.y))-p;
+ vec3 n=normalize(cross(abs(l.z)<abs(r.z)?l:r,abs(d.z)<abs(t.z)?d:t));
+ float a=fract(52.98*fract(dot(floor(gl_FragCoord.xy),vec2(.06711,.00584))))*6.283,occ=0.;float R=3.2;
+ for(int i=0;i<14;i++){float k=(float(i)+.5)/14.;float g=a+float(i)*2.4;vec2 q=vec2(cos(g),sin(g))*sqrt(k)*R*uP.xy/-p.z*.5;vec3 v=pos(u+q)-p;float L=length(v)+.0001;
+  occ+=max(dot(n,v)/L-.12,0.)*smoothstep(R*1.6,R*.3,L);}
+ o=vec4(clamp(1.-occ/14.*2.3,0.,1.));}`;
+const FS_BL=`#version 300 es
+precision highp float;in vec2 u;uniform sampler2D uD;uniform vec2 uRes;out vec4 o;void main(){float s=0.;for(int i=-2;i<2;i++)for(int j=-2;j<2;j++)s+=texture(uD,u+(vec2(i,j)+.5)/uRes).r;o=vec4(s/16.);}`;
+const FS_OL=`#version 300 es
+precision highp float;in vec2 u;uniform sampler2D uD;uniform vec2 uRes;uniform float uW;out vec4 o;
+void main(){vec3 c=texture(uD,u).rgb,m=vec3(0.);for(int i=0;i<16;i++){float a=float(i)*.3927;m=max(m,texture(uD,u+vec2(cos(a),sin(a))*uW/uRes).rgb);if(i%2==0)m=max(m,texture(uD,u+vec2(cos(a),sin(a))*uW*.5/uRes).rgb);}
+ vec3 e=m*(1.-c);if(e.g>.4)o=vec4(.86,.16,.12,1.);else if(e.r>.4)o=vec4(1.,.79,.0,1.);else if(e.b>.4)o=vec4(1.,1.,1.,.85);else if(c.g>.5)o=vec4(.86,.16,.12,.28);else discard;}`;
+function prog(v,f){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}
+  gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));const u={};for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const a=gl.getActiveUniform(p,i).name;u[a]=gl.getUniformLocation(p,a)}return{p,u}}
+const pMain=prog(VS,FS),pFlat=prog(VS,FS_D),pAO=prog(VQ,FS_AO),pBl=prog(VQ,FS_BL),pOl=prog(VQ,FS_OL),emptyVAO=gl.createVertexArray();
+function upload(g){const a=new Float32Array(g.v),vao=gl.createVertexArray();gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,a,gl.STATIC_DRAW);
+  [[0,3,0],[1,3,12],[2,3,24],[3,3,36],[4,2,48]].forEach(([l,s,o])=>{gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,s,gl.FLOAT,false,56,o)});gl.bindVertexArray(null);const n=a.length/14;g.v=null;return{vao,n}}
+let atlasTex;function uploadAtlas(){atlasTex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,atlasTex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas);gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAX_LOD,4);const e=gl.getExtension('EXT_texture_filter_anisotropic');if(e)gl.texParameterf(gl.TEXTURE_2D,e.TEXTURE_MAX_ANISOTROPY_EXT,8);atlas.width=atlas.height=1}
+function target(w,h,kind){const t=gl.createTexture(),f=gl.createFramebuffer();gl.bindTexture(gl.TEXTURE_2D,t);const depth=kind!=='color';
+  if(depth)gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,w,h);else gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA8,w,h);
+  const fl=kind==='depth'?gl.NEAREST:gl.LINEAR;gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,fl);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,fl);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  if(kind==='shadow')gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,depth?gl.DEPTH_ATTACHMENT:gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);
+  if(depth){gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE)}return{t,f,w,h,free(){gl.deleteTexture(t);gl.deleteFramebuffer(f);if(this.rb)gl.deleteRenderbuffer(this.rb)}}}
+function withDepth(T){T.rb=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,T.rb);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,T.w,T.h);gl.bindFramebuffer(gl.FRAMEBUFFER,T.f);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,T.rb);return T}
+const SHN=Math.min(2560,gl.getParameter(gl.MAX_TEXTURE_SIZE)),shadow=target(SHN,SHN,'shadow');
+/* fein: scharfes Standbild. In Bewegung wird mit der Auflösung "stufe" gezeichnet, die sich an den Rechner anpasst. */
+let rt=null,quality=1,fein=true,stufe=1.1;
+function resize(){const p=devicePixelRatio||1,d=Math.min(p,fein?1.75:stufe),w=Math.max(2,Math.round(cv.clientWidth*d)),h=Math.max(2,Math.round(cv.clientHeight*d));if(rt&&cv.width===w&&cv.height===h)return;
+  cv.width=w;cv.height=h;if(rt)Object.values(rt).forEach(x=>x.free());const a=Math.ceil(w/2),b=Math.ceil(h/2);rt={z:target(a,b,'depth'),ao:target(a,b,'color'),bl:target(a,b,'color'),mask:withDepth(target(w,h,'color'))}}
+const bindT=(u,t,loc)=>{gl.activeTexture(gl.TEXTURE0+u);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(loc,u)};
+const LD=norm([-.38,.86,.52]);
+/* list: [{vao,n,M,alpha,id,glow,dim}] */
+function drawList(P,list,flt){for(const d of list){if(!flt(d))continue;gl.uniformMatrix4fv(P.u.uM,false,d.M);if(P===pMain){gl.uniform1f(P.u.uA,d.alpha);gl.uniform1f(P.u.uGlow,d.glow);gl.uniform1f(P.u.uDim,d.dim||0)}gl.bindVertexArray(d.vao);gl.drawArrays(gl.TRIANGLES,0,d.n)}}
+const ID=I4();
+function render(list,cam,bg,o){
+  gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.depthMask(true);gl.disable(gl.SCISSOR_TEST);
+  const P=cam.P,VP=mm(P,cam.V);
+  const c=o.center,R=o.radius,L=mm(ortho(-R,R,-R,R,10,10+R*3.2),look(add(c,mul(LD,10+R*1.6)),c));
+  const flat=(vp,t,w,h,f)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,t);gl.viewport(0,0,w,h);gl.clear(gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(pFlat.u.uVP,false,vp);drawList(pFlat,list,f)};
+  gl.useProgram(pFlat.p);bindT(0,atlasTex,pFlat.u.uTex);
+  if(o.shadowDirty){gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,2);flat(L,shadow.f,SHN,SHN,d=>d.alpha===1&&!d.ground);gl.disable(gl.POLYGON_OFFSET_FILL)}
+  if(quality){flat(VP,rt.z.f,rt.z.w,rt.z.h,d=>d.alpha===1);
+    gl.disable(gl.DEPTH_TEST);gl.bindVertexArray(emptyVAO);gl.bindFramebuffer(gl.FRAMEBUFFER,rt.ao.f);gl.useProgram(pAO.p);bindT(0,rt.z.t,pAO.u.uD);gl.uniform4f(pAO.u.uP,P[0],P[5],cam.n,cam.f);gl.uniform2f(pAO.u.uRes,rt.z.w,rt.z.h);gl.drawArrays(gl.TRIANGLES,0,3);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,rt.bl.f);gl.useProgram(pBl.p);bindT(0,rt.ao.t,pBl.u.uD);gl.uniform2f(pBl.u.uRes,rt.z.w,rt.z.h);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST)}
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.clearColor(...bg,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  const u=pMain.u;gl.useProgram(pMain.p);gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniformMatrix4fv(u.uL,false,L);gl.uniform3fv(u.uEye,cam.eye);gl.uniform3fv(u.uLD,LD);gl.uniform3fv(u.uBg,bg);gl.uniform2f(u.uRes,cv.width,cv.height);gl.uniform1f(u.uHasAO,quality);gl.uniform1f(u.uFog,1);gl.uniform1f(u.uTexel,1/SHN);
+  bindT(0,atlasTex,u.uTex);bindT(1,rt.bl.t,u.uAO);bindT(2,shadow.t,u.uSh);
+  drawList(pMain,list,d=>d.alpha===1);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);drawList(pMain,list,d=>d.alpha<1);gl.depthMask(true);
+  const mark=o.mark;if(list.some(d=>mark(d))){gl.disable(gl.BLEND);gl.bindFramebuffer(gl.FRAMEBUFFER,rt.mask.f);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
+    gl.useProgram(pFlat.p);bindT(0,atlasTex,pFlat.u.uTex);gl.uniformMatrix4fv(pFlat.u.uVP,false,VP);for(const d of list){const k=mark(d);if(k){gl.uniform4f(pFlat.u.uId,k==='sel'?1:0,k==='block'?1:0,k==='hover'?1:0,1);drawList(pFlat,[d],()=>1)}}
+    gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.useProgram(pOl.p);bindT(0,rt.mask.t,pOl.u.uD);gl.uniform2f(pOl.u.uRes,cv.width,cv.height);gl.uniform1f(pOl.u.uW,3*cv.width/cv.clientWidth);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.bindVertexArray(emptyVAO);gl.drawArrays(gl.TRIANGLES,0,3);gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST)}
+}
+function pick(list,cam,x,y){const s=cv.width/cv.clientWidth,px=Math.floor(x*s),py=cv.height-1-Math.floor(y*s),b=new Uint8Array(4);gl.bindFramebuffer(gl.FRAMEBUFFER,rt.mask.f);gl.viewport(0,0,cv.width,cv.height);gl.enable(gl.SCISSOR_TEST);gl.scissor(px,py,1,1);gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.useProgram(pFlat.p);bindT(0,atlasTex,pFlat.u.uTex);gl.uniformMatrix4fv(pFlat.u.uVP,false,mm(cam.P,cam.V));for(const d of list){if(!d.id)continue;gl.uniform4f(pFlat.u.uId,d.id/255,0,0,1);drawList(pFlat,[d],()=>1)}
+  gl.readPixels(px,py,1,1,gl.RGBA,gl.UNSIGNED_BYTE,b);gl.disable(gl.SCISSOR_TEST);return b[0]}
+/* ============================================================
+   2  BAUTEILE  (Form und Aufdruck)
+   ============================================================ */
+const C={case:mat('#dfe2e2',.5,0),caseIn:mat('#c9cdce',.55,0),dark:mat('#23272b',.55),black:mat('#17191c',.5),rubber:mat('#101113',.85),steel:mat('#c3c8cc',.32,1),brushed:mat('#a9aeb3',.45,1),alu:mat('#d5d9dc',.38,1),
+  copper:mat('#c9743f',.28,1),gold:mat('#e2b34a',.28,1),solder:mat('#b9bdc0',.4,1),white:mat('#f1f1ee',.5),grey:mat('#7e858b',.55),lgrey:mat('#b4babd',.55),pcb:mat('#0f4a38',.42),pcbD:mat('#14342c',.45),pcbB:mat('#17212b',.45),chip:mat('#1c1e21',.38),ferrit:mat('#3a3d42',.6),
+  red:mat('#c3281f',.45),blue:mat('#1d5fa8',.45),yellow:mat('#e9b200',.45),orange:mat('#e2721b',.45),green:mat('#2c9447',.45),violet:mat('#70449c',.45),beige:mat('#d8cfae',.55),paste:mat('#a7abae',.75),cloth:mat('#eceff1',.95),glass:mat('#8fa3ab',.06),paper:mat('#ffffff',.6),
+  ledG:mat('#5cff9a',.4,0,1),ledW:mat('#d6ecff',.4,0,1),mirror:mat('#dfe3e6',.07,1),smd:mat('#8d6a48',.5),smdB:mat('#202225',.5),capB:mat('#26303d',.4),mat:mat('#ffffff',.85)};
+const parts=[],byId={};
+function part(id,build){const g=new Geo(),p={id,subs:[],n:parts.length+1};const sub_=(o,f)=>{const s=new Geo();f(s);p.subs.push({...o,g:s})};
+  build(g,sub_,p);p.subs.unshift({g});p.min=[1e9,1e9,1e9];p.max=[-1e9,-1e9,-1e9];
+  for(const s of p.subs){if(s.screw||s.extra)continue;for(let i=0;i<3;i++){p.min[i]=Math.min(p.min[i],s.g.min[i]);p.max[i]=Math.max(p.max[i],s.g.max[i])}}
+  p.c=mul(add(p.min,p.max),.5);p.size=sub(p.max,p.min);parts.push(p);byId[id]=p;return p}
+const U=u=>-20.9+u, W=v=>43-v, ZT=.8;     // Mainboard: u nach vorne, v nach unten, ZT = Oberseite
+const FLOOR=-1.3;
+const HOLES=[[.65,1],[16.3,1],[23.8,1],[.65,16.6],[16.3,16.6],[23.8,16.6],[.65,29.8],[16.3,29.8],[23.8,29.8]];
+/* Schraube: Kopfmitte c, Kopf zeigt nach d */
+function screw(S,c,d,r=.32){S({screw:{c,d}},g=>{g.cyl(c,add(c,mul(d,.18)),r,C.steel,{seg:14});g.cyl(add(c,mul(d,-.55)),c,r*.5,C.brushed,{seg:8});
+  const x=norm(cross(d,[.3,.9,.4])),y=cross(d,x),t=add(c,mul(d,.185));for(const a of[x,y]){const b=cross(d,a),e=mul(a,r*.62),f=mul(b,r*.13);g.q4(sub(sub(t,e),f),add(sub(t,e),mul(f,1)),add(add(t,e),f),sub(add(t,e),f),C.black)}})}
+/* Gitter mit runden Löchern (durchsichtig über Alphakanal) */
+const meshTex=(w,h,p,r,col='#c9cdce',round=0)=>tex(w,h,(c,W_,H_)=>{c.fillStyle=col;if(round){c.beginPath();c.arc(W_/2,H_/2,W_/2,0,7);c.fill()}else c.fillRect(0,0,W_,H_);c.globalCompositeOperation='destination-out';
+  for(let j=0,y=p*.7;y<H_-p*.3;y+=p*.866,j++)for(let x=p*.7+(j%2)*p/2;x<W_-p*.3;x+=p){if(round&&Math.hypot(x-W_/2,y-H_/2)>W_/2-p)continue;c.beginPath();c.arc(x,y,r,0,7);c.fill()}});
+/* Lüfter: Mitte c, Achse d, Kantenlänge s */
+function fan(g,S,c,d,s,o={}){d=norm(d);const x=norm(cross(Math.abs(d[1])<.9?[0,1,0]:[1,0,0],d)),y=cross(d,x),B=basis(x,y,d,c),h=s/2,r=h*.94,t=o.t||2.5,fm=o.frame||C.black;
+  if(!o.open)g.with(B,k=>{k.sqHole(h,r,-t/2,-t/2+.35,fm);k.sqHole(h,r,t/2-.35,t/2,fm);k.ring([0,0,-t/2],[0,0,1],r,r+.12,t,fm,56);
+    for(const i of[-1,1])for(const j of[-1,1]){const q=h-.75;k.cyl([i*q,j*q,-t/2-.01],[i*q,j*q,t/2+.01],.24,C.rubber,{seg:12});k.cyl([i*q,j*q,-t/2+.3],[i*q,j*q,t/2-.3],.5,fm,{seg:14})}
+    for(let i=0;i<4;i++){const a=i*Math.PI/2+.5,A=[Math.cos(a),Math.sin(a)],n=[-A[1]*.16,A[0]*.16];k.q4([A[0]*1.8-n[0],A[1]*1.8-n[1],-t/2+.1],[A[0]*r-n[0],A[1]*r-n[1],-t/2+.1],[A[0]*r+n[0],A[1]*r+n[1],-t/2+.1],[A[0]*1.8+n[0],A[1]*1.8+n[1],-t/2+.1],fm)}
+    k.cyl([0,0,-t/2],[0,0,-t/2+.5],2,fm,{seg:28})});
+  S({spin:{c,d},open:o.move,on:o.on},k=>k.with(B,k=>{const n=o.blades||9,hr=o.hub||s*.165,bm=o.blade||C.grey;k.cyl([0,0,-t/2+.55],[0,0,t/2-.35],hr,bm,{seg:30});k.ring([0,0,t/2-.38],[0,0,1],hr*.75,hr,.08,bm,30);
+    const lab=o.lab||fanLab;k.pic([-hr*.7,hr*.7,t/2-.33],[hr*1.4,0,0],[0,-hr*1.4,0],lab);
+    for(let b=0;b<n;b++){const a0=b/n*Math.PI*2,N=6,pt=(i,e)=>{const f=i/N,R=mix(hr*.96,r-.12,f),a=a0+.55*f*f+e*mix(.30,.36,f)*(9/n)**.6;return[Math.cos(a)*R,Math.sin(a)*R,e*mix(.75,.5,f)*t/2.5]};
+      for(let i=0;i<N;i++)for(let e=0;e<3;e++){const e0=-1+e*2/3,e1=e0+2/3;k.q4(pt(i,e0),pt(i+1,e0),pt(i+1,e1),pt(i,e1),bm)}}}))}
+const fanLab=tex(120,120,(c,w)=>{c.beginPath();c.arc(60,60,59,0,7);c.fillStyle='#e8eaeb';c.fill();txt(c,'DC 12 V',60,44,22,'#222',{a:'center',w:700});txt(c,'0,18 A',60,70,18,'#222',{a:'center'});txt(c,'PWM 4-Pin',60,92,13,'#444',{a:'center'})});
+/* bedrahteter Stecker + Kabel aus Einzeladern: pts=[[Punkt, Spreizvektor],...] */
+function wires(g,pts,cols,r=.075,rows=1,rowv=[0,0,.2],n=8){const per=cols.length/rows;cols.forEach((m,i)=>{const k=per>1?(i%per)/(per-1)-.5:0,rw=Math.floor(i/per)-(rows-1)/2;
+  g.tube(spline(pts.map(([p,s,rv])=>add(add(p,mul(s,k)),mul(rv||rowv,rw))),n),r,m,6)})}
+const cc=s=>s.split('').map(k=>({o:C.orange,k:C.black,r:C.red,y:C.yellow,b:C.blue,g:C.green,v:C.violet,s:C.grey,w:C.white}[k]));
+/* Buchse/Stecker mit Kontaktkammern: Fläche o,u,w; nx x ny Kammern */
+function pinFace(g,o,u,w,nx,ny,bg='#17191c',pin='#c9a24a'){g.pic(o,u,w,tex(nx*22,ny*22,(c,W_,H_)=>{c.fillStyle=bg;c.fillRect(0,0,W_,H_);for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){c.fillStyle='#050506';c.fillRect(i*22+3,j*22+3,16,16);c.fillStyle=pin;c.fillRect(i*22+8,j*22+8,6,6)}}))}
+const chipT=(a,b,w=120,h=120)=>tex(w,h,c=>{c.fillStyle='#1c1e21';c.fillRect(0,0,w,h);c.fillStyle='#3a3d40';c.beginPath();c.arc(14,14,5,0,7);c.fill();txt(c,a,w/2,h*.42,Math.min(24,w/a.length*1.5),'#b9bdc0',{a:'center',w:600});if(b)txt(c,b,w/2,h*.64,Math.min(17,w/b.length*1.5),'#8e9396',{a:'center'})});
+/* Chip auf einer x/y-Platine (Oberseite nach +z) */
+function chip(g,x,y,z,sx,sy,h,a,b,legs=0){g.box(x,y,z+h/2,sx,sy,h,C.chip,.03);if(a)g.pic([x-sx/2+.04,y+sy/2-.04,z+h+.004],[sx-.08,0,0],[0,-sy+.08,0],chipT(a,b,Math.round(sx*80),Math.round(sy*80)));
+  if(legs){const n=Math.floor(sy/.16);for(let i=0;i<n;i++){const v=y-sy/2+(i+.5)*sy/n;for(const s of[-1,1])g.box(x+s*(sx/2+.06),v,z+.04,.16,.06,.05,C.solder)}}}
+const capT=tex(64,64,c=>{c.beginPath();c.arc(32,32,31,0,7);c.fillStyle='#c9ced2';c.fill();c.fillStyle='#22252a';c.beginPath();c.arc(32,32,31,2.2,4.1);c.fill();txt(c,'560',38,26,14,'#222',{a:'center'});txt(c,'6,3V',38,41,12,'#222',{a:'center'})});
+function cap(g,x,y,z,r,h){g.cyl([x,y,z],[x,y,z+h],r,C.alu,{seg:18});g.box(x,y,z+.05,r*2.1,r*2.1,.1,C.black);g.pic([x-r*.96,y+r*.96,z+h+.004],[r*1.92,0,0],[0,-r*1.92,0],capT,mat('#ffffff',.35,.6))}
+const chokeT=tex(64,64,c=>{c.fillStyle='#4a4e54';c.fillRect(0,0,64,64);txt(c,'R15',32,33,24,'#c9ccd0',{a:'center',w:600})});
+function choke(g,x,y,z,s,h){g.box(x,y,z+h/2,s,s,h,C.ferrit,.06);g.pic([x-s*.42,y+s*.42,z+h+.004],[s*.84,0,0],[0,-s*.84,0],chokeT)}
+function smd(g,x,y,z,h,m){const[a,b]=h?[.2,.1]:[.1,.2];g.box(x,y,z+.04,a*.6,b*(h?1:.6),.08,m);if(h){g.box(x-.08,y,z+.04,.05,b,.085,C.solder);g.box(x+.08,y,z+.04,.05,b,.085,C.solder)}else{g.box(x,y-.08,z+.04,a,.05,.085,C.solder);g.box(x,y+.08,z+.04,a,.05,.085,C.solder)}}
+/* Leiterbahnbündel mit 45-Grad-Knick */
+function traces(c,x0,y0,x1,y1,n,p,col,lw=1.4,vert=0){c.strokeStyle=col;c.lineWidth=lw;for(let i=0;i<n;i++){const o=(i-n/2)*p;c.beginPath();if(vert){const m=Math.min(Math.abs(x1-x0),Math.abs(y1-y0)*.6),ys=(y0+y1)/2;c.moveTo(x0+o,y0);c.lineTo(x0+o,ys-Math.sign(y1-y0)*m/2);c.lineTo(x1+o,ys+Math.sign(y1-y0)*m/2);c.lineTo(x1+o,y1)}
+  else{const m=Math.min(Math.abs(y1-y0),Math.abs(x1-x0)*.6),xs=(x0+x1)/2;c.moveTo(x0,y0+o);c.lineTo(xs-Math.sign(x1-x0)*m/2,y0+o);c.lineTo(xs+Math.sign(x1-x0)*m/2,y1+o);c.lineTo(x1,y1+o)}c.stroke()}}
+
+/* ---------- Gehäuse (Grundgestell, bleibt stehen) ---------- */
+part('gehaeuse',(g,S)=>{
+  const c=C.case,i=C.caseIn;
+  g.bx(-21.4,-.0,-2.6,21.4,.5,18.4,c,.12);g.bx(-21.4,45.5,-2.6,21.4,46,18.4,c,.12);           // Boden, Deckel
+  g.bx(-21.4,.4,-2.6,21.4,45.6,-2.35,c);                                                      // rechte Seitenwand
+  for(const[x,z]of[[-18,0],[18,0],[-18,16],[18,16]]){g.cyl([x,FLOOR,z],[x,0,z],1.5,C.rubber,{r1:1.8,seg:24})}
+  g.plate(-21.2,.5,5.4,44.2,-.1,.1,[[-13.5,30.5,-6,38.5]],i);                                   // Trägerblech mit CPU-Ausschnitt
+  g.bx(5.3,.5,-.9,5.5,44.2,.1,i);
+  // Rückwand: lokale x-Achse = z, lokale y = y
+  const R=basis([0,0,1],[0,1,0],[-1,0,0],[-21.2,0,0]);
+  g.with(R,k=>k.plate(-2.4,.4,18.4,45.6,0,.2,[[.6,26.1,4.95,42.3],[5.2,30.4,16.4,41.6],[1.0,11.9,13.2,26.3],[1.4,1.5,15.6,9.5]],c));
+  const gr=meshTex(560,560,24,9.5,'#dfe2e2');g.pic([-21.3,41.6,5.2],[0,0,11.2],[0,-11.2,0],gr,mat('#ffffff',.5));
+  const sl=tex(560,60,(q,w,h)=>{q.fillStyle='#d2d6d7';q.fillRect(0,0,w,h);q.globalCompositeOperation='destination-out';for(let k=0;k<16;k++){q.beginPath();q.roundRect(40+k*31,18,20,24,8);q.fill()}});
+  for(let k=2;k<7;k++){const y=25.4-k*2.03;g.pic([-21.32,y+.92,1.0],[0,0,12.2],[0,-1.84,0],sl,mat('#ffffff',.4,.5));g.bx(-21.3,y+.9,13.1,-20.2,y-.9,13.25,C.steel);g.cyl([-20.7,y,13.25],[-20.7,y,13.45],.32,C.steel,{seg:12})}
+  // Front: Stahlrahmen mit Lüfter- und Laufwerksöffnung
+  const F=basis([0,0,1],[0,1,0],[-1,0,0],[21.2,0,0]);
+  g.with(F,k=>k.plate(-2.4,.4,18.4,45.6,0,.2,[[1.3,39.2,16.3,43.8],[2.9,11.9,14.1,23.1],[2.9,24.9,14.1,36.1]],c));
+  g.bx(-21.4,.4,17.6,-20.8,45.6,18.4,c);g.bx(20.9,.4,17.6,21.4,45.6,18.4,c);g.bx(-21.2,.4,17.6,21.2,1.1,18.4,c);g.bx(-21.2,44.9,17.6,21.2,45.6,18.4,c);
+  // Laufwerkskäfig unten
+  for(const x of[6.7,17.5])g.with(basis([0,0,1],[0,1,0],[-1,0,0],[x+.05,0,0]),k=>k.plate(.1,.5,15.4,10.6,0,.1,[[2.5,2.9,6.5,4.9],[9,2.9,13,4.9],[2.5,7.6,13,8.8]],i));
+  g.bx(6.7,10.5,.1,17.5,10.6,15.4,i);g.bx(6.7,2.35,.1,7.5,2.45,15.4,i);g.bx(16.7,2.35,.1,17.5,2.45,15.4,i);g.bx(6.7,7.25,3,9.4,7.35,15.4,i);g.bx(15,7.25,3,17.5,7.35,15.4,i);
+  // Schacht für optisches Laufwerk
+  g.bx(5,39.1,.1,21,39.25,1.4,i);g.bx(5,39.1,14.6,21,39.25,16.6,i);g.bx(5,39.1,16.4,21,43.9,16.5,i);g.bx(5,39.1,1.2,21,43.9,1.3,i);
+  // PSU-Auflage
+  g.bx(-20.8,.5,1.5,-7.2,.95,2.5,C.rubber);g.bx(-20.8,.5,14.5,-7.2,.95,15.5,C.rubber);
+  // Abstandsbolzen
+  for(const[u,v]of HOLES)g.cyl([U(u),W(v),.1],[U(u),W(v),.62],.3,C.gold,{seg:6});
+  // Deckel: Lüftungsgitter, Bedienfeld
+  g.pic([-17,46.02,1],[24,0,0],[0,0,14],tex(720,420,(q,w,h)=>{q.fillStyle='#c4c8c9';q.fillRect(0,0,w,h);q.fillStyle='#2b2f33';for(let y=12;y<h;y+=18)for(let x=12+(y/18%2|0)*9;x<w-8;x+=18){q.beginPath();q.arc(x,y,5.5,0,7);q.fill()}}));
+  g.bx(11,45.9,5,19.5,46.12,13,C.dark,.08);g.cyl([17,46.1,9],[17,46.35,9],1.1,C.alu,{seg:30});g.cyl([17,46.35,9],[17,46.37,9],.35,C.ledW,{seg:20});
+  g.pic([11.4,46.13,6],[3.6,0,0],[0,0,6],tex(180,300,q=>{q.fillStyle='#23272b';q.fillRect(0,0,180,300);for(const[y,cl,s]of[[14,'#2d7fd0','USB'],[96,'#2d7fd0','USB'],[178,'#111','USB-C']]){q.fillStyle='#b9bec3';if(s==='USB-C'){q.beginPath();q.roundRect(28,y+14,70,26,13);q.fill();q.fillStyle='#111';q.beginPath();q.roundRect(33,y+19,60,16,8);q.fill()}else{q.fillRect(20,y,92,50);q.fillStyle='#08090a';q.fillRect(26,y+6,80,38);q.fillStyle=cl;q.fillRect(30,y+24,72,14)}txt(q,s,122,y+26,17,'#cfd3d6')}for(const[x,k]of[[46,'#0a0a0b'],[110,'#0a0a0b']]){q.fillStyle='#8c9196';q.beginPath();q.arc(x,265,22,0,7);q.fill();q.fillStyle=k;q.beginPath();q.arc(x,265,13,0,7);q.fill()}}));
+});
+/* ---------- Seitenwand aus Glas ---------- */
+part('seitenwand',(g,S)=>{
+  S({alpha:.17},k=>k.bx(-20.6,1,18.45,20.6,45,18.85,C.glass,.05));
+  const f=C.dark;g.bx(-21.4,0,18.42,21.4,1.2,18.9,f,.08);g.bx(-21.4,44.8,18.42,21.4,46,18.9,f,.08);g.bx(-21.4,1.1,18.42,-20.3,44.9,18.9,f,.08);g.bx(20.3,1.1,18.42,21.4,44.9,18.9,f,.08);
+  for(const y of[6,40])S({screw:{c:[-21.75,y,18.0],d:[-1,0,0]}},k=>{k.cyl([-21.9,y,18],[-21.45,y,18],.55,C.black,{seg:20});k.cyl([-21.45,y,18],[-20.9,y,18],.18,C.steel,{seg:10});k.cyl([-21.95,y,18],[-21.9,y,18],.4,C.steel,{seg:16})});
+  for(const y of[6,40])g.bx(-21.45,y-.8,17.9,-21.38,y+.8,18.8,f);
+});
+/* ---------- Frontblende ---------- */
+part('front',(g,S)=>{
+  const c=C.case,B=basis([0,0,1],[0,1,0],[-1,0,0],[21.5,0,0]);
+  g.with(B,k=>{k.plate(-2.6,0,18.5,46,-2.2,-1.9,[[1.1,39.0,16.5,44.0],[1.6,4,14.9,37.4]],c)});
+  g.bx(21.5,0,-2.6,23.5,46,-2.3,c,.05);g.bx(21.5,0,18.2,23.5,46,18.5,c,.05);g.bx(21.5,45.7,-2.6,23.5,46,18.5,c,.05);g.bx(21.5,0,-2.6,23.5,.3,18.5,c,.05);
+  g.pic([23.45,37.4,14.9],[0,0,-13.3],[0,-33.4,0],meshTex(532,1336,14,5,'#3b4045'),mat('#ffffff',.5,.4));
+  g.pic([22.6,37.4,14.9],[0,0,-13.3],[0,-33.4,0],tex(266,668,(q,w,h)=>{q.fillStyle='#4a4f54';q.fillRect(0,0,w,h);q.strokeStyle='#33373b';for(let x=0;x<w;x+=5){q.beginPath();q.moveTo(x,0);q.lineTo(x,h);q.stroke()}for(let y=0;y<h;y+=5){q.beginPath();q.moveTo(0,y);q.lineTo(w,y);q.stroke()}}),mat('#ffffff',.95));
+  g.bx(22.5,3.6,1.2,22.8,4,15.3,C.dark);g.bx(22.5,37.4,1.2,22.8,37.8,15.3,C.dark);
+  for(const y of[3,23,44.6])for(const z of[-.8,17])g.cyl([21.55,y,z],[20.7,y,z],.35,C.black,{r1:.22,seg:10});
+});
+/* ---------- Netzkabel ---------- */
+part('netzkabel',(g,S)=>{
+  const y=6.9,z=4;g.bx(-22.6,y-1.0,z-1.35,-21.0,y+1.0,z+1.35,C.black,.18);g.bx(-25.4,y-1.15,z-1.5,-22.5,y+1.15,z+1.5,C.black,.35);g.cyl([-25.3,y,z],[-27.4,y,z],.8,C.black,{r1:.45,seg:16});
+  g.pic([-25.2,y+.6,z+1.51],[2.6,0,0],[0,-1.2,0],tex(156,72,c=>{c.fillStyle='#17191c';c.fillRect(0,0,156,72);txt(c,'10 A  250 V~',78,24,20,'#aeb3b7',{a:'center',w:600});txt(c,'IEC C13',78,50,18,'#aeb3b7',{a:'center'})}));
+  const p=[[-27.2,y,z],[-30,y-.5,z],[-33,1.5,z+2],[-35,FLOOR+.42,z+8],[-39,FLOOR+.42,z+12],[-44,FLOOR+.42,z+9],[-46,FLOOR+.42,z+2],[-43,FLOOR+.42,z-4],[-39,FLOOR+.42,z-5],[-35.5,FLOOR+.42,z-7]];g.tube(spline(p,12),.4,C.black,12);
+  // Schutzkontaktstecker
+  const e=[-35.5,FLOOR+.42,z-7],d=norm([3.5,0,-2]),x=[0,1,0],yy=cross(d,x);g.with(basis(x,yy,d,add(e,[0,1.5,0])),k=>{k.cyl([-1.0,0,-.4],[-.6,0,2.4],.7,C.black,{r1:1.5,seg:18});k.cyl([0,0,2],[0,0,5],1.85,C.black,{seg:30});k.box(1.85,0,3.5,.12,.7,2.8,C.brushed);k.box(-1.85,0,3.5,.12,.7,2.8,C.brushed);
+    for(const s of[-.95,.95]){k.cyl([0,s,5],[0,s,6.9],.24,C.steel,{seg:12})}});
+});
+/* ---------- Mainboard ---------- */
+const SATA=[[18.9],[20.6],[22.3]];
+part('mainboard',(g,S)=>{
+  const px=54,bt=tex(24.4*px,30.5*px,(c,w,h)=>{c.scale(px,px);c.fillStyle='#0f4a38';c.fillRect(0,0,24.4,30.5);
+    const l='#1c6a52',l2='#17604a';const tr=(...a)=>{c.save();c.scale(1/px,1/px);traces(c,...a.slice(0,4).map(v=>v*px),...a.slice(4));c.restore()};
+    tr(14,6.5,17.2,3.5,26,3.4,l);tr(14,8.6,17.2,9.5,34,3.4,l);tr(14,10.4,17.4,14,22,3.4,l);tr(9.5,10.8,8.2,17,46,4.2,l,1.4,1);tr(11.5,10.8,9.5,15.2,18,3.6,l2,1.4,1);tr(13,11,18.8,20,16,4,l,1.4,1);tr(9,23.4,18,22.2,30,3.6,l);tr(3.6,3,9,7,16,5,l2);tr(3.6,9,9,8.8,18,5,l2);tr(3.6,14,17.5,22,12,5,l2);tr(4,26,17.4,24,12,4,l2);tr(21.6,21,23.6,20,16,4,l);tr(21,25,21.5,29,18,4,l,1.4,1);tr(16.8,24.6,8,28.8,14,4.4,l2);tr(6,18,16.8,21,10,4,l2);
+    for(let i=0;i<1500;i++){c.fillStyle=i%5?'#24785e':'#c7ab5a';c.beginPath();c.arc(rr(.4,24),rr(.4,30.1),.032,0,7);c.fill()}
+    c.strokeStyle='#dfe8e3';c.lineWidth=.035;c.strokeRect(8.1,4.9,6.8,6.8);const t=(s,x,y,z=.42,o)=>txt(c,s,x,y,z,'#e6eeea',o);
+    for(const[u,v]of HOLES){c.fillStyle='#d9b355';c.beginPath();c.arc(u,v,.46,0,7);c.fill();c.fillStyle='#0a0b0c';c.beginPath();c.arc(u,v,.2,0,7);c.fill()}
+    ['A1','A2','B1','B2'].forEach((s,i)=>t(s,17.72+i*.95,16.25,.42,{a:'center'}));t('DDR5',19.1,.7,.5,{a:'center',w:700});t('CPU_PWR 12 V',5.6,2.55,.4);t('ATX_PWR',22.35,13.9,.42,{a:'center'});t('PCIEX16_1',10,18.05,.42);t('PCIEX1_1',9.2,20.25,.38);t('PCIEX16_2',10,24.15,.42);t('PCIEX1_2',9.2,26.2,.38);t('M2_1  PCIe 4.0 x4',6.6,14.15,.42);t('SATA6G',20.9,18.55,.4);t('BAT 3 V',14.4,19.0,.38,{a:'center'});t('F_PANEL',20.2,29.95,.38);t('F_USB3',21.5,17.8,.38);t('CPU_FAN',14.7,2.35,.36);t('SYS_FAN',4.8,16.25,.36);t('F_AUDIO',2.4,29.95,.36);t('BIOS',14.1,28.55,.36);
+    t('LERNFELD 4',6,27.75,.95,{w:700});t('B-ATX  Rev. 1.0  Lehrmodell',6,28.75,.42);t('Sockel LGA 1700',11.5,12.05,.36,{a:'center'});
+    for(let i=0;i<70;i++)t('RCLQDU'[i%6]+Math.floor(rr(1,480)),rr(1,23),rr(1,29.5),.17)});
+  g.bx(U(0),W(0),.63,U(24.4),W(30.5),.79,C.pcb);g.pic([U(0),W(0),ZT],[24.4,0,0],[0,-30.5,0],bt,mat('#ffffff',.38));
+  g.pic([U(24.4),W(0),.62],[-24.4,0,0],[0,-30.5,0],tex(488,610,(c,w,h)=>{c.fillStyle='#0f4a38';c.fillRect(0,0,w,h);for(let i=0;i<2600;i++){c.fillStyle='#b9bdc0';c.beginPath();c.arc(rr(8,w-8),rr(8,h-8),1.2,0,7);c.fill()}}),mat('#ffffff',.4));
+  const z=ZT;
+  // Kleinteile
+  const keep=[[0,0,4.4,16.9],[7.7,4.3,15.4,12.3],[16.9,.8,21.5,16],[22,6.6,24.4,14.4],[4,16.6,14.6,17.9],[4,22.7,14.6,23.9],[13.6,18.8,17.3,21.9],[17.1,19.8,21.6,25],[5,14.5,14.4,15.9],[5,27,14,29.2],[22,18.5,24.4,25.2],[4.4,18.8,7.6,19.9],[4.4,24.7,7.6,25.8],[19.2,28.8,23.6,29.7],[4.6,.2,15.3,4.2]];
+  for(let i=0,k=0;i<900&&k<330;i++){const u=rr(.5,23.9),v=rr(.5,30);if(keep.some(b=>u>b[0]-.2&&u<b[2]+.2&&v>b[1]-.2&&v<b[3]+.2)||HOLES.some(h=>Math.hypot(u-h[0],v-h[1])<.8))continue;k++;smd(g,U(u),W(v),z,rnd()>.5,rnd()>.45?C.smd:C.smdB)}
+  // CPU-Sockel
+  const sx=U(11.5),sy=W(8.3);g.plate(sx-2.75,sy-2.75,sx+2.75,sy+2.75,z,z+.42,[[sx-1.95,sy-2.3,sx+1.95,sy+2.3]],C.black);
+  g.pic([sx-1.95,sy+2.3,z+.12],[3.9,0,0],[0,-4.6,0],tex(390,460,(c,w,h)=>{c.fillStyle='#22262a';c.fillRect(0,0,w,h);for(let y=8;y<h-4;y+=9)for(let x=8;x<w-4;x+=9){if(x>150&&x<240&&y>180&&y<280)continue;c.fillStyle='#d9ae4a';c.fillRect(x,y,4.4,4.4);c.fillStyle='#fff0bd';c.fillRect(x,y,2,2)}for(const[a,b]of[[165,200],[200,200],[165,240],[200,240]]){c.fillStyle='#7b5b3d';c.fillRect(a,b,22,14)}}),mat('#ffffff',.35,.5));
+  // Haltebügel (klappt auf, sobald die CPU herauskommt)
+  S({hinge:{o:[sx,sy+3.1,z+.45],a:[1,0,0],deg:-115,by:'cpu'}},k=>{k.plate(sx-2.6,sy-3,sx+2.6,sy+2.9,z+.62,z+.74,[[sx-1.62,sy-1.95,sx+1.62,sy+1.95]],C.steel);k.bx(sx-.7,sy-3.5,z+.62,sx+.7,sy-2.9,z+.74,C.steel);k.cyl([sx-2.4,sy+3.05,z+.5],[sx+2.4,sy+3.05,z+.5],.17,C.steel,{seg:10})});
+  S({hinge:{o:[sx+2.95,sy+3,z+.4],a:[1,0,0],deg:-100,by:'cpu'}},k=>{k.tube(spline([[sx+2.95,sy+3,z+.4],[sx+2.95,sy+1,z+.45],[sx+2.95,sy-2.9,z+.45],[sx+3.4,sy-3.5,z+.6]],4),.1,C.steel,8)});
+  for(const[a,b]of[[-3.75,-3.75],[3.75,-3.75],[-3.75,3.75],[3.75,3.75]])g.ring([sx+a,sy+b,z],[0,0,1],.22,.42,.05,C.gold,18);
+  // Spannungswandler: Spulen, MOSFET-Kühler, Kondensatoren
+  for(let i=0;i<6;i++){choke(g,U(6.9),W(4.9+i*1.25),z,1.0,.75)}for(let i=0;i<4;i++)choke(g,U(9.1+i*1.35),W(3.75),z,1.0,.75);
+  const hs=(x0,y0,x1,y1,hh,dir)=>{g.bx(x0,y0,z+.12,x1,y1,z+.7,C.brushed,.06);const n=Math.round((dir?Math.abs(y1-y0):Math.abs(x1-x0))/.38);for(let i=0;i<n;i++){const f=(i+.5)/n;if(dir)g.box((x0+x1)/2,mix(y0,y1,f),z+hh/2+.35,Math.abs(x1-x0),.2,hh-.6,C.brushed,.03);else g.box(mix(x0,x1,f),(y0+y1)/2,z+hh/2+.35,.2,Math.abs(y1-y0),hh-.6,C.brushed,.03)}};
+  hs(U(4.55),W(4.2),U(6.2),W(12.6),2.5,1);hs(U(8.3),W(1.5),U(14),W(2.9),2.1,0);
+  for(let i=0;i<7;i++)cap(g,U(7.85),W(4.6+i*.85),z,.33,.75);for(let i=0;i<5;i++)cap(g,U(15.6),W(5.2+i*1.1),z,.33,.75);for(const[u,v]of[[5,21.4],[6,21.4],[16.2,17.8],[15.2,25.8],[16.1,25.8],[22.7,15],[1.4,27.6],[2.3,27.6],[3.2,27.6],[1.4,28.6],[2.3,28.6]])cap(g,U(u),W(v),z,.32,.7);
+  // RAM-Steckplätze
+  for(let i=0;i<4;i++){const x=U(17.72+i*.95),m=i%2?C.dark:C.lgrey;g.bx(x-.36,W(15.7),z,x-.13,W(1.4),z+.75,m);g.bx(x+.13,W(15.7),z,x+.36,W(1.4),z+.75,m);g.bx(x-.13,W(15.7),z,x+.13,W(1.4),z+.25,C.black);g.bx(x-.1,W(8.95),z,x+.1,W(8.65),z+.72,m);
+    for(const s of[0,1]){const y=s?W(15.75):W(1.35);g.bx(x-.33,y-.42,z,x+.33,y+.42,z+1.25,i%2?C.dark:C.lgrey,.08);g.bx(x-.2,y+(s?-.5:.3),z+1.1,x+.2,y+(s?-.3:.5),z+1.5,m,.05)}}
+  // PCIe-Steckplätze
+  const pcie=(u,v,l,m,kerb)=>{const y=W(v);g.bx(U(u),y-.38,z,U(u+l),y-.1,z+1.1,m,.04);g.bx(U(u),y+.1,z,U(u+l),y+.38,z+1.1,m,.04);g.bx(U(u),y-.38,z,U(u+l),y+.38,z+.3,m);g.bx(U(u),y-.38,z,U(u)+.15,y+.38,z+1.1,m);g.bx(U(u+l)-.15,y-.38,z,U(u+l),y+.38,z+1.1,m);g.bx(U(u+1.25),y-.38,z,U(u+1.45),y+.38,z+1.08,m);if(kerb)g.bx(U(u+l),y-.3,z,U(u+l+.9),y+.3,z+1.5,C.dark,.08)};
+  pcie(4.6,17.3,8.9,C.steel,1);pcie(4.6,19.33,2.5,C.black);pcie(4.6,23.4,8.9,C.black,1);pcie(4.6,25.3,2.5,C.black);
+  // M.2
+  g.bx(U(5.1),W(16.3),z,U(5.8),W(14.1),z+.42,C.black,.04);g.cyl([U(13.95),W(15.2),z],[U(13.95),W(15.2),z+.26],.26,C.gold,{seg:12});
+  // Chipsatz mit Kühler
+  g.bx(U(17.3),W(24.9),z+.1,U(21.4),W(20),z+.6,C.dark,.06);for(let i=0;i<9;i++)g.bx(U(17.4+i*.45),W(24.8),z+.6,U(17.62+i*.45),W(20.1),z+1.15,C.dark,.03);g.bx(U(18.2),W(23.3),z+1.14,U(20.5),W(21.6),z+1.2,C.dark);g.pic([U(18.2),W(21.6),z+1.21],[2.3,0,0],[0,-1.7,0],tex(138,102,c=>{c.fillStyle='#30353a';c.fillRect(0,0,138,102);txt(c,'Chipsatz',69,38,25,'#e4e7e9',{a:'center',w:700});txt(c,'PCH',69,70,22,'#aeb4b8',{a:'center'})}));
+  // ATX 24-polig, EPS 8-polig
+  g.bx(U(22.75),W(13.4),z,U(23.85),W(7.9),z+1.05,C.white,.05);pinFace(g,[U(23.8),W(7.95),z+1.06],[0,-5.4,0],[-1.0,0,0],12,2,'#eceae2');g.bx(U(23.85),W(11.2),z,U(24.05),W(10.1),z+1.1,C.white);
+  g.bx(U(4.7),W(1.55),z,U(6.7),W(.45),z+1.05,C.black,.05);pinFace(g,[U(4.75),W(.5),z+1.06],[1.9,0,0],[0,-1.0,0],4,2);
+  // SATA-Anschlüsse
+  for(const[v]of SATA){g.bx(U(22.7),W(v+.65),z,U(24.5),W(v-.65),z+1.0,C.blue,.05);g.pic([U(24.51),W(v-.55),z+.9],[0,-1.1,0],[0,0,-.75],tex(66,45,c=>{c.fillStyle='#154a85';c.fillRect(0,0,66,45);c.fillStyle='#05080c';c.fillRect(6,8,54,29);c.fillStyle='#d9b355';c.fillRect(12,20,42,6);c.fillStyle='#17191c';c.fillRect(12,14,42,6)}))}
+  // Stiftleisten
+  const hdr=(u,v,nx,ny,m,shroud)=>{const p=.254;if(shroud){g.plate(U(u)-.25,W(v)-ny*p-.15,U(u)+nx*p+.25,W(v)+.25,z,z+.9,[[U(u)-.1,W(v)-ny*p,U(u)+nx*p+.1,W(v)+.1]],m)}else g.bx(U(u)-.02,W(v)-ny*p-.02,z,U(u)+nx*p+.02,W(v)+.02,z+.25,m);for(let i=0;i<nx;i++)for(let j=0;j<ny;j++)g.box(U(u)+(i+.5)*p,W(v)-(j+.5)*p,z+.42,.065,.065,.84,C.gold)};
+  hdr(20.2,29,8,2,C.black);hdr(2.3,29,5,2,C.black);hdr(9.4,29.4,5,2,C.blue);hdr(11.4,29.4,5,2,C.blue);hdr(14.6,1.55,4,1,C.white);hdr(4.7,15.45,4,1,C.white);hdr(21.6,16.8,8,2,C.blue,1);
+  // Chips
+  chip(g,U(2.6),W(25.4),z,1,1,.14,'AUDIO','7.1');chip(g,U(3.4),W(19.4),z,.9,.9,.12,'LAN','2,5G');chip(g,U(14.4),W(27.5),z,.75,.6,.16,'BIOS','',1);chip(g,U(18.6),W(27.4),z,1.3,1.3,.14,'SUPER I/O','');chip(g,U(7.6),W(12.9),z,.7,.7,.12,'PWM','');chip(g,U(12),W(21),z,.6,.6,.12,'CLK','');
+  g.cyl([U(17.7),W(18.7),z+.18],[U(18.7),W(18.7),z+.18],.17,C.steel,{seg:14});
+  // Batteriehalter
+  g.ring([U(15.5),W(20.4),z],[0,0,1],1.02,1.2,.32,C.black,36);g.cyl([U(15.5),W(20.4),z],[U(15.5),W(20.4),z+.03],1.02,C.gold,{seg:30});g.bx(U(16.5),W(20.65),z,U(16.75),W(20.15),z+.42,C.steel);
+  // Rückseitige Anschlüsse
+  const port=(v0,v1,h,f,m=C.steel)=>{g.bx(U(-.25),W(v1),z,U(2.6),W(v0),z+h,m,.05);const wv=(v1-v0),o=[U(-.26),W(v0)-.04,z+.05];g.pic(o,[0,-(wv-.08),0],[0,0,h-.1],tex((wv-.08)*70,(h-.1)*70,f))};
+  // (Bildlage: u nach unten am Gehäuse, w vom Board weg)
+  const usb=(c,x,y,w,h,col)=>{c.fillStyle='#07080a';c.fillRect(x,y,w,h);c.fillStyle=col;c.fillRect(x+4,y+h*.5,w-8,h*.34)};
+  const uu=col=>(c,w,h)=>{c.fillStyle='#b9bec3';c.fillRect(0,0,w,h);usb(c,8,10,w-16,h*.36,col);usb(c,8,h*.54,w-16,h*.36,col)};
+  port(1.0,2.6,1.6,uu('#d7dadb'));
+  port(3.1,4.8,1.3,(c,w,h)=>{c.fillStyle='#b9bec3';c.fillRect(0,0,w,h);c.fillStyle='#07080a';c.beginPath();c.moveTo(10,14);c.lineTo(w-10,14);c.lineTo(w-10,h*.55);c.lineTo(w-28,h-14);c.lineTo(28,h-14);c.lineTo(10,h*.55);c.fill();c.fillStyle='#caa54b';c.fillRect(22,h*.42,w-44,8)});
+  port(5.2,7.0,1.3,(c,w,h)=>{c.fillStyle='#b9bec3';c.fillRect(0,0,w,h);c.fillStyle='#07080a';c.beginPath();c.moveTo(10,14);c.lineTo(w-10,14);c.lineTo(w-10,h-14);c.lineTo(28,h-14);c.lineTo(10,h-32);c.fill();c.fillStyle='#caa54b';c.fillRect(24,h*.42,w-48,8)});
+  port(7.5,9.1,1.6,uu('#2d7fd0'));port(9.6,11.2,1.6,uu('#d2342b'));
+  port(11.7,13.3,2.7,(c,w,h)=>{c.fillStyle='#b9bec3';c.fillRect(0,0,w,h);c.fillStyle='#07080a';c.fillRect(10,h*.42,w-20,h*.5);c.fillRect(30,h*.36,w-60,h*.1);for(let i=0;i<8;i++){c.fillStyle='#d9b355';c.fillRect(20+i*9.4,h*.72,5,h*.18)}c.fillStyle='#4be07b';c.fillRect(10,h*.32,14,9);c.fillStyle='#f3a634';c.fillRect(w-24,h*.32,14,9);usb(c,8,10,w-16,h*.2,'#2d7fd0')});
+  g.bx(U(-.1),W(16.4),z,U(2.4),W(13.9),z+2.5,C.black,.05);[['#5db4e6',0],['#6cc04a',1],['#e77fa8',2]].forEach(([k,i])=>{for(const j of[0,1]){const y=W(14.55+i*.0+j*1.2),zz=z+.55+i*.72;if(j&&i===2)continue;g.ring([U(-.1),y,zz],[-1,0,0],.17,.32,.12,mat(j?['#f29a38','#3a3d40'][i]:k,.4),18);g.cyl([U(-.09),y,zz],[U(-.12),y,zz],.17,C.rubber,{seg:14})}});
+  for(const[u,v]of HOLES)screw(S,[U(u),W(v),z],[0,0,1],.3);
+});
+/* ---------- Anschlussblende ---------- */
+part('ioblende',(g)=>{g.pic([-21.24,42.25,.65],[0,0,4.25],[0,-16.1,0],tex(4.25*50,16.1*50,(c,w,h)=>{c.fillStyle='#cdd2d5';c.fillRect(0,0,w,h);c.strokeStyle='#8e959a';c.lineWidth=3;c.strokeRect(5,5,w-10,h-10);const t=(s,y)=>txt(c,s,w-14,y,17,'#33383c',{a:'right',w:600});const V=v=>(v-.75)*50;
+    [['USB 2.0',1.8],['DP',3.95],['HDMI',6.1],['USB 3.2',8.3],['USB 3.2 G2',10.4],['LAN',11.45],['Audio',15.9]].forEach(([s,v])=>t(s,V(v)));c.globalCompositeOperation='destination-out';for(const[a,b,z1]of[[.95,2.65,1.75],[3.05,4.85,1.45],[5.15,7.05,1.45],[7.45,9.15,1.75],[9.55,11.25,1.75],[11.65,13.35,2.85],[14,15.4,2.6]])c.fillRect(8,V(a),z1*50,(b-a)*50)}),mat('#ffffff',.35,.8));
+  g.bx(-21.2,42.25,.62,-20.95,42.4,4.95,C.steel);g.bx(-21.2,26,.62,-20.95,26.12,4.95,C.steel);g.bx(-21.2,26,4.9,-20.95,42.4,5.0,C.steel);g.bx(-21.2,26,.55,-20.95,42.4,.64,C.steel)});
+/* ---------- CPU ---------- */
+part('cpu',(g)=>{const x=U(11.5),y=W(8.3),z=ZT+.2;g.bx(x-1.87,y-2.25,z,x+1.87,y+2.25,z+.12,C.pcb,.02);
+  g.pic([x+1.87,y+2.25,z-.005],[-3.74,0,0],[0,-4.5,0],tex(374,450,(c,w,h)=>{c.fillStyle='#176048';c.fillRect(0,0,w,h);for(let yy=8;yy<h-6;yy+=9)for(let xx=8;xx<w-6;xx+=9){if(xx>130&&xx<240&&yy>170&&yy<280)continue;c.fillStyle='#e0b850';c.fillRect(xx,yy,6.6,6.6)}for(let i=0;i<9;i++){c.fillStyle='#7b5b3d';c.fillRect(142+(i%3)*32,184+Math.floor(i/3)*32,20,12)}}),mat('#ffffff',.3,.5));
+  g.bx(x-1.6,y-1.95,z+.12,x+1.6,y+1.95,z+.3,C.alu,.05);g.bx(x-1.35,y-1.7,z+.28,x+1.35,y+1.7,z+.44,C.alu,.06);
+  g.pic([x-1.2,y+1.5,z+.445],[2.4,0,0],[0,-3,0],tex(240,300,c=>{c.fillStyle='#d5d9dc';c.fillRect(0,0,240,300);const k='#5a6065';txt(c,'LERNFELD 4',120,60,34,k,{a:'center',w:700});txt(c,'CPU 6 Kerne',120,110,30,k,{a:'center',w:600});txt(c,'12 Threads',120,146,26,k,{a:'center'});txt(c,'2,50 GHz',120,186,28,k,{a:'center'});txt(c,'LGA 1700',120,222,22,k,{a:'center'});c.fillStyle=k;for(let i=0;i<8;i++)for(let j=0;j<4;j++)if((i*7+j*5)%3)c.fillRect(20+i*5,255+j*5,5,5)}),mat('#ffffff',.38,.9));
+  g.tri([x-1.8,y-2.18,z+.125],[x-1.45,y-2.18,z+.125],[x-1.8,y-1.83,z+.125],C.gold);
+  for(const s of[-1,1])for(let i=0;i<6;i++)smd(g,x+s*1.73,y-1.2+i*.48,z+.12,0,C.smd)});
+/* ---------- Wärmeleitpaste ---------- */
+part('wlp',(g,S)=>{const x=U(11.5),y=W(8.3),z=ZT+.645,N=30,R=i=>{const a=i/N*6.283;return[Math.cos(a)*(1.12+.1*Math.sin(a*3)+.05*Math.sin(a*7)),Math.sin(a)*(1.42+.1*Math.cos(a*4)),0]};
+  for(let i=0;i<N;i++){const a=add([x,y,z],R(i)),b=add([x,y,z],R(i+1)),t=[x,y,z+.05],m=.85,a1=add([x,y,z+.045],mul(R(i),m)),b1=add([x,y,z+.045],mul(R(i+1),m));g.tri(t,a1,b1,C.paste);g.q4(a1,a,b,b1,C.paste)}
+  S({extra:1},k=>{const n=10;const P=(i,j)=>[x-4+i*8/n,y-4+j*8/n,z-.12+.05*Math.sin(i*1.3)*Math.cos(j*1.7)];for(let i=0;i<n;i++)for(let j=0;j<n;j++)k.q4(P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1),C.cloth)})});
+/* ---------- CPU-Kühler ---------- */
+part('kuehler',(g,S)=>{const x=U(11.5),y=W(8.3),z=ZT+.66,cx=x+.1;g.bx(x-2,y-2,z,x+2,y+2,z+.35,C.copper,.05);g.bx(x-2.1,y-2,z+.3,x+2.1,y+2,z+1.3,C.brushed,.06);
+  for(let i=0;i<44;i++){const zz=z+3.6+i*.265;g.box(cx,y,zz,5,12,.05,C.alu)}g.box(cx,y,z+3.6+44*.265,5,12,.16,C.dark,.05);
+  g.pic([cx+1.2,y+4.6,z+3.6+44*.265+.085],[0,-9.2,0],[-2.4,0,0],tex(460,120,c=>{c.fillStyle='#23272b';c.fillRect(0,0,460,120);txt(c,'LUFTKÜHLER 120',230,60,46,'#e4e7e9',{a:'center',w:600})}));
+  for(const s of[-1,1])for(const[i,q]of[[0,-1.35],[1,0],[2,1.35]]){const yy=s*(2.6+(i===1?2.2:.9*i*.5+.6));g.tube(spline([[x+q,y,z+.55],[x+q,y+s*1.6,z+.55],[x+q,y+s*2.5+(yy-s*2.5)*.4,z+1.2],[x+q,y+yy,z+2.6],[x+q,y+yy,z+6],[x+q,y+yy,z+15.35]],8),.3,C.copper,10);g.cyl([x+q,y+yy,z+15.3],[x+q,y+yy,z+15.65],.3,C.copper,{r1:.08,seg:12})}
+  for(const s of[-1,1]){g.bx(x-3.95,y+s*2.15-.45,z+.5,x+3.95,y+s*2.15+.45,z+.68,C.steel,.04);for(const e of[-1,1]){const p=[x+e*3.55,y+s*2.15,z+.7];g.bx(p[0]-.4,Math.min(p[1],y+s*4.1),z+.5,p[0]+.4,Math.max(p[1],y+s*4.1),z+.68,C.steel);const c=[x+e*3.55,y+s*3.75,z+.68];screw(S,c,[0,0,1],.38);g.cyl([c[0],c[1],ZT],[c[0],c[1],z+.5],.22,C.steel,{seg:10})}}
+});
+part('cpuluefter',(g,S)=>{const x=U(11.5)+.1+2.5+1.32,y=W(8.3),z=ZT+.66+9.4;fan(g,S,[x,y,z],[1,0,0],12,{on:1});
+  for(const s of[-1,1])g.tube(spline([[x+1.3,y+s*5.2,z-5.2],[x+1.5,y+s*6.1,z-4],[x-.5,y+s*6.15,z-2],[x-3.4,y+s*6.12,z],[x-.5,y+s*6.15,z+2],[x+1.5,y+s*6.1,z+4],[x+1.3,y+s*5.2,z+5.2]],8),.07,C.steel,6);
+  wires(g,[[[x,y+5.6,z-6],[.3,0,0]],[[x+.3,y+6,z-7.3],[.3,0,0]],[[U(15.2),W(1.68),4],[.4,0,0]],[[U(15.1),W(1.68),2.2],[.76,0,0]]],cc('kykb'),.06);g.box(U(15.1),W(1.68),ZT+.95,1.1,.4,1.3,C.black,.04)});
+/* ---------- Arbeitsspeicher ---------- */
+const ramC=chipT('DDR5','16 Gbit',74,85);
+const ramT=tex(13.3*50,3.1*50,(c,w,h)=>{c.fillStyle='#0f4a38';c.fillRect(0,0,w,h);c.save();traces(c,60,h*.86,w-60,h*.8,8,3,'#1c6a52');for(let i=0;i<120;i++){c.fillStyle='#c7ab5a';c.fillRect(rr(10,w-10),rr(6,h-34),2,2)}c.restore();for(let i=0;i<74;i++){const x=12+i*8.7;if(i>37&&i<40)continue;c.fillStyle='#e2b850';c.fillRect(x,h-20,5.6,20)}});
+const ramL=tex(5*60,1.25*60,(c,w,h)=>{c.fillStyle='#f3f4f2';c.fillRect(0,0,w,h);txt(c,'16 GB DDR5-5600',10,20,27,'#16232e',{w:700});txt(c,'PC5-44800  CL46  1,1 V  DIMM 288-polig',10,45,14,'#333');for(let i=0;i<58;i++){c.fillStyle='#222';if((i*13)%5<3)c.fillRect(10+i*3,56,2,14)}txt(c,'LF4-RAM-01',w-10,62,14,'#333',{a:'right'})});
+['ram1','ram2'].forEach((id,i)=>part(id,(g)=>{const x=U(18.67+i*1.9),y0=W(15.22),y1=W(1.92),z=ZT+.28,B=basis([0,1,0],[0,0,1],[1,0,0],[x,y0,z]);
+  g.with(B,k=>{k.plate(0,0,13.3,3.1,-.06,.06,[[7.0,-.1,7.2,.4]],C.pcb);k.pic([0,3.1,.066],[13.3,0,0],[0,-3.1,0],ramT);k.pic([13.3,3.1,-.066],[-13.3,0,0],[0,-3.1,0],ramT);
+    for(let n=0;n<8;n++){const cx=1.1+n*1.47+(n>3?.8:0);k.box(cx,1.55,.12,1.0,1.15,.11,C.chip,.02);k.pic([cx-.46,2.08,.178],[.92,0,0],[0,-1.06,0],ramC)}
+    chip(k,6.65,2.0,.066,.8,.8,.09,'PMIC','');k.pic([1,2.95,.185],[5,0,0],[0,-1.25,0],ramL);for(let n=0;n<34;n++)smd(k,.6+n*.37,.62,.066,0,n%3?C.smd:C.smdB)})}));
+/* ---------- Grafikkarte ---------- */
+part('gpu',(g,S)=>{const y=W(17.3),z0=ZT+.35,z1=12.9,x0=-20.9,x1=5.4,mv=[0,-12,0];
+  // Platine in der x/z-Ebene, Unterseite (-y) trägt die Chips
+  const B=basis([1,0,0],[0,0,-1],[0,-1,0],[x0,y,z1]);      // lokal: x vorwärts, y Richtung Mainboard, z nach unten
+  g.with(B,k=>{const L=x1-x0,H=z1-z0-.55;k.bx(.3,0,-.08,L,H,.08,C.pcbB);k.bx(4.75,H,-.08,13.3,H+.62,.08,C.pcbB);
+    k.pic([.3,H,.085],[L-.3,0,0],[0,-H,0],tex((L-.3)*40,H*40,(c,w,h)=>{c.fillStyle='#17212b';c.fillRect(0,0,w,h);const l='#2a3d4f';traces(c,380,60,440,200,40,4,l,1.4,1);traces(c,520,230,760,160,30,4,l);traces(c,500,320,900,390,18,5,l);traces(c,120,120,380,240,20,4,l);traces(c,120,330,380,300,16,4,l);for(let i=0;i<700;i++){c.fillStyle=i%4?'#34506a':'#c7ab5a';c.fillRect(rr(5,w-5),rr(5,h-5),2,2)}txt(c,'GPU-Platine  PCIe 4.0 x16',560,h-22,20,'#cfd8df')}));
+    for(const f of[.085,-.085])k.pic([4.8,H+.62,f],[8.45,0,0],[0,-.62,0],tex(420,31,(c,w,h)=>{for(let i=0;i<84;i++){if(i>10&&i<13)continue;c.fillStyle='#e2b850';c.fillRect(i*5,0,3.6,h)}c.globalCompositeOperation='destination-over';c.fillStyle='#17212b';c.fillRect(0,0,w,h)}),mat('#ffffff',.3,.6));
+    // GPU-Chip, VRAM, Spannungswandler
+    const gx=11.6,gy=6.0;k.box(gx,gy,.18,3.7,3.7,.2,C.pcb,.02);k.box(gx,gy,.33,2.1,2.0,.12,C.mirror,.02);for(let a=0;a<20;a++)smd(k,gx-1.6+a%10*.35,gy+(a<10?1.5:-1.5),.28,1,C.smd);
+    for(const[a,b]of[[-3.1,-1.7],[-3.1,0],[-3.1,1.7],[3.1,-1.7],[3.1,0],[3.1,1.7],[-.9,-3.3],[.9,-3.3]])chip(k,gx+a,gy+b,.08,1.2,1.4,.12,'GDDR6','1 GB');
+    for(let i=0;i<6;i++){choke(k,18.4,2.2+i*1.35,.08,1,.6);k.box(19.5,2.2+i*1.35,.14,.7,.7,.12,C.chip,.02);cap(k,20.8,2.2+i*1.35,.08,.34,.7)}for(let i=0;i<4;i++)cap(k,4.9,2.4+i*1.5,.08,.34,.7);
+    for(let i=0;i<90;i++){const a=rr(6,24),b=rr(.6,H-.6);if(Math.hypot(a-gx,b-gy)<4.4||(a>17.6&&a<21.4))continue;smd(k,a,b,.08,i%2,C.smd)}
+    k.box(23.2,.35,.6,2.2,1.2,1.2,C.black,.06);
+    // Rückseite: Backplate
+    k.bx(.6,.2,-.34,L,H-.3,-.16,C.dark,.05);k.pic([L-1,H-1,-.345],[-(L-2.2),0,0],[0,-(H-1.8),0],tex((L-2.2)*28,(H-1.8)*28,(c,w,h)=>{c.fillStyle='#23272b';c.fillRect(0,0,w,h);c.strokeStyle='#6d757c';c.lineWidth=4;for(let i=0;i<6;i++){c.beginPath();c.moveTo(40+i*26,h);c.lineTo(170+i*26,0);c.stroke()}txt(c,'GRAFIKKARTE',w-30,h*.4,56,'#e9ecee',{a:'right',w:700});txt(c,'8 GB GDDR6',w-30,h*.65,34,'#9aa2a8',{a:'right'})}));
+    // Slotblech mit Bildschirmanschlüssen
+    k.bx(-.3,-.2,-.6,-.18,H+.9,3.5,C.steel);k.bx(-.3,-.35,-.6,.9,-.2,3.5,C.steel);
+    k.pic([-.305,.4,3.3],[0,0,-3.7],[0,H-.2,0],tex(3.7*50,(H-.2)*50,(c,w,h)=>{c.fillStyle='#c3c8cc';c.fillRect(0,0,w,h);const p=(y,s,hd)=>{c.save();c.translate(87,0);c.fillStyle='#8d9398';c.fillRect(28,y-4,42,98);c.fillStyle='#07080a';c.beginPath();if(hd){c.moveTo(33,y+6);c.lineTo(65,y);c.lineTo(65,y+90);c.lineTo(33,y+84)}else{c.moveTo(33,y);c.lineTo(65,y);c.lineTo(65,y+90);c.lineTo(48,y+90);c.lineTo(33,y+76)}c.fill();c.fillStyle='#caa54b';c.fillRect(46,y+14,6,60);c.restore();txt(c,s,98,y+45,19,'#33383c',{w:600,rot:90,a:'center'})};p(40,'HDMI',1);p(170,'DP 1',0);p(300,'DP 2',0);p(430,'DP 3',0);c.fillStyle='#1a1d20';for(let i=0;i<18;i++){c.beginPath();c.roundRect(18,40+i*28,50,16,8);c.fill()}}),mat('#ffffff',.35,.6));
+    // Kühler
+    S({open:mv},s=>s.with(B,q=>{q.box(gx,gy,.52,4,4,.25,C.copper,.03);q.bx(4.2,.6,.65,L-1,H-.7,.95,C.brushed,.05);for(let i=0;i<58;i++)q.bx(4.4+i*.355,.6,.95,4.45+i*.355,H-.7,2.3,C.alu);
+      for(const b of[2.4,4.8,7.2,9.2])q.tube(spline([[5,b,1.25],[10,b*.5+3,1.1],[14,b*.5+3,1.1],[20,b,1.25],[24.5,b,1.25]],8),.3,C.copper,9);
+      const hs=[[8.6,H/2],[19,H/2]],m=C.dark;for(const[a,e]of hs)q.with(mT(a,e,0),t=>t.sqHole(5.2,4.62,2.35,3.65,m,64));q.bx(.4,.05,2.35,3.4,H-.3,3.65,m,.15);q.bx(24.1,.05,2.35,L+.1,H-.3,3.65,m,.15);q.bx(.4,.05,.9,L+.1,.3,3.6,m,.1);q.bx(.4,H-.55,1.2,L+.1,H-.3,3.6,m,.1);
+      q.bx(13.7,.4,3.6,13.9,H-.7,3.75,C.alu,.05);for(const[a,e]of hs)q.cyl([a,e,2.3],[a,e,2.7],1.7,m,{seg:26})}));
+    S({open:mv},s=>s.with(B,q=>q.pic([24.6,.04,1.5],[-12.4,0,0],[0,0,1.6],tex(620,80,c=>{c.fillStyle='#23272b';c.fillRect(0,0,620,80);txt(c,'GRAFIK  8 GB',310,42,54,'#ffffff',{a:'center',w:700})}),mat('#ffffff',.5,0,.35))));
+    for(const cx of[8.6,19]){const c=tp(B,[cx,H/2,3.0]);fan(g,S,c,[0,-1,0],9.1,{t:1.4,open:1,blades:11,hub:1.7,move:mv,on:1,blade:C.grey})}});
+  screw(S,[-20.6,y+.35-1,13.3],[0,0,1]);screw(S,[-20.6,y-2.2,13.3],[0,0,1])});
+/* ---------- M.2-SSD ---------- */
+part('m2',(g,S)=>{const y=W(15.2),z=ZT+.3,x0=U(5.5),x1=U(13.9);g.bx(x0,y-1.1,z,x1,y+1.1,z+.08,C.pcbB);chip(g,U(7.7),y,z+.08,1.5,1.4,.12,'NVMe','Controller');chip(g,U(9.2),y,z+.08,.8,1.2,.1,'DRAM','');chip(g,U(10.7),y,z+.08,1.4,1.8,.13,'NAND','Flash');chip(g,U(12.4),y,z+.08,1.4,1.8,.13,'NAND','Flash');
+  g.pic([x0,y+1.05,z+.085],[.42,0,0],[0,-2.1,0],tex(24,120,c=>{c.fillStyle='#17212b';c.fillRect(0,0,24,120);for(let i=0;i<20;i++){if(i>2&&i<5)continue;c.fillStyle='#e2b850';c.fillRect(0,2+i*5.9,24,4)}}),mat('#ffffff',.3,.5));for(let i=0;i<14;i++)smd(g,U(6.4),y-.9+i*.14,z+.08,1,C.smd);screw(S,[U(13.95),y,z+.1],[0,0,1],.27)});
+/* ---------- Knopfzelle ---------- */
+part('batterie',(g)=>{const c=[U(15.5),W(20.4)],z=ZT+.05;g.cyl([...c,z],[...c,z+.1],.85,C.steel,{seg:36});g.cyl([...c,z+.08],[...c,z+.32],1,C.steel,{seg:40});g.pic([c[0]-.95,c[1]+.95,z+.325],[1.9,0,0],[0,-1.9,0],tex(190,190,q=>{q.beginPath();q.arc(95,95,94,0,7);q.fillStyle='#d8dcdf';q.fill();const k='#4a5055';txt(q,'+',95,38,46,k,{a:'center'});txt(q,'CR2032',95,88,36,k,{a:'center',w:700});txt(q,'LITHIUM',95,122,20,k,{a:'center'});txt(q,'3 V',95,152,28,k,{a:'center',w:700})}),mat('#ffffff',.3,.85))});
+/* ---------- Netzteil ---------- */
+part('netzteil',(g,S)=>{const x0=-20.95,x1=-6.9,y0=1.05,y1=9.75,z0=1.05,z1=16,mv=[0,-13,0],m=C.dark;
+  g.bx(x0,y1-.15,z0,x1,y1,z1,m);                                                                                // Deckblech
+  const R=basis([0,0,1],[0,1,0],[-1,0,0],[x0,0,0]);
+  g.with(R,k=>{k.pic([z1,y1,.0],[z0-z1,0,0],[0,y0-y1,0],tex(15*60,8.7*60,(c,w,h)=>{c.fillStyle='#23272b';c.fillRect(0,0,w,h);c.globalCompositeOperation='destination-out';for(let j=0,y=36;y<h-24;y+=26,j++)for(let x=36+(j%2)*15;x<w-30;x+=30){if(x>590&&y<440&&y>60)continue;c.beginPath();for(let a=0;a<6;a++)c.lineTo(x+12*Math.cos(a*1.047+.52),y+12*Math.sin(a*1.047+.52));c.fill()}}),mat('#ffffff',.5));
+    k.box(4,6.9,.05,3.1,2.4,.12,C.black,.05);k.pic([5.35,7.9,.12],[-2.7,0,0],[0,-2,0],tex(162,120,c=>{c.fillStyle='#101113';c.fillRect(0,0,162,120);c.fillStyle='#000';c.fillRect(8,8,146,104);for(const[x,y]of[[40,68],[81,38],[122,68]]){c.fillStyle='#c3c8cc';c.fillRect(x-5,y-16,10,32)}}));k.box(4,3.8,.05,2.2,1.5,.14,C.black,.05);k.box(4,3.8,.14,1.7,1.1,.1,C.red,.06);k.pic([4.75,4.2,.2],[-1.5,0,0],[0,-.8,0],tex(90,48,c=>{c.fillStyle='#c3281f';c.fillRect(0,0,90,48);txt(c,'I',68,25,30,'#fff',{a:'center',w:700});txt(c,'O',24,25,30,'#fff',{a:'center',w:700})}))});
+  // Anschlussfeld (modulare Kabel)
+  g.bx(x1-.15,y0,z0,x1,y1,z1,m);g.pic([x1+.005,y1-.3,z1-.4],[0,0,-14.2],[0,-8,0],tex(852,480,c=>{c.fillStyle='#23272b';c.fillRect(0,0,852,480);txt(c,'MAINBOARD 24-polig',640,150,22,'#e4e7e9',{a:'center'});txt(c,'CPU',90,150,22,'#e4e7e9',{a:'center'});txt(c,'PCIe',260,150,22,'#e4e7e9',{a:'center'});txt(c,'SATA',150,420,22,'#e4e7e9',{a:'center'});txt(c,'SATA',420,420,22,'#e4e7e9',{a:'center'})}));
+  for(const[zz,yy,nz,ny]of[[4.9,7.9,12,2],[14.1,7.9,4,2],[11.3,7.9,4,2],[13.1,3.4,6,1],[8.6,3.4,6,1]]){const w=nz*.45+.2,h=ny*.45+.2;g.bx(x1-.1,yy-h/2,zz-w/2,x1+.45,yy+h/2,zz+w/2,C.black,.05);pinFace(g,[x1+.46,yy+h/2-.08,zz+w/2-.08],[0,0,-w+.16],[0,-h+.16,0],nz,ny)}
+  // Innenleben: Platine hängt unter dem Deckblech
+  g.bx(x0+.4,y1-.75,z0+.3,x1-.4,y1-.6,z1-.3,mat('#8a6a3a',.6));
+  const D=basis([1,0,0],[0,0,1],[0,-1,0],[x0,y1-.75,z0]);      // lokal x vorwärts, y=z-Richtung, z nach unten
+  g.with(D,k=>{k.bx(4.2,1,.0,4.5,13.5,3.9,C.alu,.03);k.bx(8.9,1.5,0,9.2,13.5,3.9,C.alu,.03);for(let i=0;i<9;i++){k.bx(4.0,1.4+i*1.35,2.6,4.2,1.6+i*1.35,3.9,C.alu);k.bx(9.2,1.9+i*1.3,2.6,9.4,2.1+i*1.3,3.9,C.alu)}
+    for(let i=0;i<3;i++)k.box(4.62,3+i*3.6,1.4,.25,1,1.5,C.chip,.03);for(let i=0;i<3;i++)k.box(8.78,3.5+i*3.6,1.4,.25,1,1.5,C.chip,.03);
+    k.cyl([2.3,9.6,0],[2.3,9.6,4.2],1.55,C.capB,{seg:30});k.pic([1.2,10.7,4.21],[2.2,0,0],[0,-2.2,0],tex(130,130,c=>{c.beginPath();c.arc(65,65,64,0,7);c.fillStyle='#c9ced2';c.fill();txt(c,'390 µF',65,52,26,'#222',{a:'center',w:700});txt(c,'420 V',65,82,26,'#222',{a:'center',w:700})}),mat('#ffffff',.4,.5));
+    // Netzfilter
+    k.ring([2.2,3,1.4],[0,0,1],.45,1.05,.9,C.green,26);for(let i=0;i<14;i++){const a=i*.449,c=Math.cos(a),s=Math.sin(a);k.tube([[2.2+c*.42,3+s*.42,1.3],[2.2+c*.42,3+s*.42,2.4],[2.2+c*1.1,3+s*1.1,2.4],[2.2+c*1.1,3+s*1.1,1.3]],.07,C.copper,5)}k.box(1.2,5.6,.8,.9,1.7,1.5,C.yellow,.08);k.box(2.9,5.6,.6,.7,1.4,1.1,C.yellow,.08);k.cyl([1,1.2,.5],[3,1.2,.5],.28,mat('#e7e1cf',.3),{seg:12});
+    // Transformatoren
+    k.box(6.7,7.4,1.7,2.6,3.6,3.2,C.ferrit,.06);k.box(6.7,7.4,1.7,3.1,2.3,2.7,mat('#e3b22e',.45),.1);k.pic([5.5,8.4,3.06],[2.4,0,0],[0,-2,0],tex(144,120,c=>{c.fillStyle='#e3b22e';c.fillRect(0,0,144,120);txt(c,'TRAFO',72,48,30,'#33270a',{a:'center',w:700});txt(c,'100 kHz',72,82,24,'#33270a',{a:'center'})}));k.box(6.7,3.4,1.1,1.7,2,2,C.ferrit,.05);k.box(6.7,3.4,1.1,2,1.3,1.6,mat('#e3b22e',.45),.08);
+    // Ausgangsseite
+    k.ring([11.2,4,.2],[0,0,1],.55,1.35,1.2,C.yellow,28);for(let i=0;i<20;i++){const a=i*.314,c=Math.cos(a),s=Math.sin(a);k.tube([[11.2+c*.5,4+s*.5,.1],[11.2+c*.5,4+s*.5,1.5],[11.2+c*1.4,4+s*1.4,1.5],[11.2+c*1.4,4+s*1.4,.1]],.08,C.copper,5)}
+    for(const[a,b,r]of[[10.6,6.8,.5],[11.9,6.8,.5],[10.6,8.2,.5],[11.9,8.2,.5],[10.6,9.7,.6],[12.1,9.7,.6],[10.6,11.3,.6],[12.1,11.3,.6]]){k.cyl([a,b,0],[a,b,2.5],r,mat('#5a3722',.4),{seg:20});k.pic([a-r*.95,b+r*.95,2.51],[r*1.9,0,0],[0,-r*1.9,0],capT,mat('#ffffff',.35,.5))}
+    wires(k,[[[12.6,2,.2],[0,1.6,0]],[[12.8,2,2],[0,1.6,0]],[[13.4,3.5,3],[0,3,0]]],cc('ykryko'),.08)});
+  // Gehäuseschale mit Lüfter und Typenschild
+  S({open:mv},k=>{k.bx(x0,y0,z1-.12,x1,y1,z1,m);k.bx(x0,y0,z0,x1,y1,z0+.12,m);k.pic([x0,y0-.01,z1],[14.05,0,0],[0,0,-14.95],tex(700,745,(c,w,h)=>{c.fillStyle='#23272b';c.fillRect(0,0,w,h);c.globalCompositeOperation='destination-out';c.beginPath();c.arc(w/2,h/2,300,0,7);c.fill();c.globalCompositeOperation='source-over';c.strokeStyle='#4a5056';c.lineWidth=7;for(let r=60;r<300;r+=40){c.beginPath();c.arc(w/2,h/2,r,0,7);c.stroke()}for(let a=0;a<4;a++){c.beginPath();c.moveTo(w/2+50*Math.cos(a*1.571+.78),h/2+50*Math.sin(a*1.571+.78));c.lineTo(w/2+305*Math.cos(a*1.571+.78),h/2+305*Math.sin(a*1.571+.78));c.stroke()}c.fillStyle='#4a5056';c.beginPath();c.arc(w/2,h/2,52,0,7);c.fill()}),mat('#ffffff',.45,.4));
+    k.pic([x0+.6,y1-.5,z1+.006],[12.8,0,0],[0,-7.6,0],tex(12.8*62,7.6*62,(c,w,h)=>{c.fillStyle='#f3f4f2';c.fillRect(0,0,w,h);c.fillStyle='#ffc800';c.fillRect(0,0,w,82);txt(c,'NETZTEIL 650 W',22,43,48,'#16232e',{w:700});txt(c,'ATX 80 PLUS GOLD',w-20,43,28,'#16232e',{a:'right',w:600});txt(c,'Eingang: 230 V~  50 Hz  5 A',22,112,26,'#222',{w:600});
+      const X=[22,180,300,420,540,660],r=[['Ausgang','+3,3 V','+5 V','+12 V','−12 V','+5 VSB'],['max. Strom','20 A','20 A','54 A','0,3 A','3 A'],['Leistung','110 W','','648 W','3,6 W','15 W']];r.forEach((l,j)=>{c.fillStyle=['#d9dee0','#ffffff','#eceff0'][j];c.fillRect(16,138+j*54,w-32,54);l.forEach((s,i)=>txt(c,s,X[i],166+j*54,i?27:22,'#16232e',{w:j?500:700}))});c.strokeStyle='#8a9196';c.lineWidth=2;c.strokeRect(16,138,w-32,162);
+      c.fillStyle='#ffc800';c.beginPath();c.moveTo(62,326);c.lineTo(108,406);c.lineTo(16,406);c.fill();c.strokeStyle='#16232e';c.lineWidth=5;c.stroke();c.fillStyle='#16232e';c.beginPath();c.moveTo(66,344);c.lineTo(50,374);c.lineTo(62,374);c.lineTo(56,398);c.lineTo(76,366);c.lineTo(64,366);c.lineTo(72,344);c.fill();txt(c,'WARNUNG: Gehäuse niemals öffnen!',126,350,31,'#a3150d',{w:700});txt(c,'Kondensatoren halten auch nach dem Ausstecken',126,384,23,'#222');txt(c,'gefährliche Spannung (bis ca. 400 V DC).',126,412,23,'#222');txt(c,'Lehrmodell LF4',22,448,20,'#555');txt(c,'CE',w-60,440,40,'#222',{w:700})}))});
+  fan(g,S,[(x0+x1)/2,y0+1.35,(z0+z1)/2],[0,-1,0],12,{move:mv,on:1,open:1,t:2.4});S({open:mv},k=>k.with(basis([1,0,0],[0,0,1],[0,-1,0],[(x0+x1)/2,y0+1.35,(z0+z1)/2]),q=>{q.sqHole(6,5.65,-1.2,1.2,C.black);q.cyl([0,0,-1.2],[0,0,-.7],2,C.black,{seg:24})}));
+  for(const[y,z]of[[2.2,1.9],[9,1.9],[2.2,15.2],[8.2,15.2]])screw(S,[-21.42,y,z],[-1,0,0])});
+/* ---------- Festplatte ---------- */
+part('hdd',(g,S)=>{const x0=7,x1=17.16,y0=2.5,y1=5.1,z0=1,z1=15.7,cx=12.08,cz=6.4,a=C.brushed,mv=[0,9,0];
+  g.bx(x0,y0,z0,x1,y0+.7,z1,a,.08);g.bx(x0,y0,z0,x0+.45,y1-.25,z1,a,.08);g.bx(x1-.45,y0,z0,x1,y1-.25,z1,a,.08);g.bx(x0,y0,z0,x1,y1-.25,z0+.45,a,.08);g.bx(x0,y0,z1-2.1,x1,y1-.25,z1-.1,a,.08);
+  g.pic([x0+.5,y0-.01,z1-.3],[9.1,0,0],[0,0,-6],tex(455,300,(c,w,h)=>{c.fillStyle='#0f4a38';c.fillRect(0,0,w,h);traces(c,40,60,300,200,18,5,'#1c6a52');traces(c,260,40,430,160,14,5,'#1c6a52');for(const[x,y,p,q,s]of[[120,90,110,110,'CTRL'],[280,80,80,60,'CACHE'],[320,190,70,70,'MOTOR']]){c.fillStyle='#1c1e21';c.fillRect(x,y,p,q);txt(c,s,x+p/2,y+q/2,16,'#c9ccd0',{a:'center'})}}));
+  S({spin:{c:[cx,4,cz],d:[0,1,0]},onPart:1},k=>{for(const y of[3.45,3.95]){k.cyl([cx,y,cz],[cx,y+.13,cz],4.62,C.mirror,{seg:72})}k.cyl([cx,3.3,cz],[cx,4.35,cz],1.25,C.alu,{seg:32});for(let i=0;i<6;i++){const q=i*1.047;k.cyl([cx+Math.cos(q)*.85,4.35,cz+Math.sin(q)*.85],[cx+Math.cos(q)*.85,4.42,cz+Math.sin(q)*.85],.14,C.steel,{seg:10})}});
+  // Kopfträger
+  const px=15.2,pz=12.3,t=[13.6,4.2,7.5];for(const y of[4.16,3.76]){const d=norm(sub([t[0],0,t[2]],[px,0,pz])),n=[-d[2],0,d[0]],P=(s,o)=>[px+d[0]*s+n[0]*o,y,pz+d[2]*s+n[2]*o],L=5;g.q4(P(0,-.75),P(L,-.12),P(L,.12),P(0,.75),C.alu);g.q4(add(P(0,-.75),[0,-.1,0]),add(P(L,-.12),[0,-.05,0]),add(P(L,.12),[0,-.05,0]),add(P(0,.75),[0,-.1,0]),C.alu);g.box(...P(L,0),.28,.09,.3,C.black)}
+  g.cyl([px,3.2,pz],[px,4.5,pz],.65,C.steel,{seg:24});g.bx(px-2.9,3.3,pz-.9,px-.7,3.9,pz+1.2,C.copper,.1);g.bx(px-3.9,3.95,pz-1.4,px-.9,4.35,pz+1.3,C.steel,.1);g.tube(spline([[px-.3,3.9,pz+.6],[px-2.4,4,pz-2.6],[px-5.5,3.9,pz-1.4],[px-6.8,3.6,pz+.3]],8),.06,C.orange,5);
+  S({open:mv},k=>{k.bx(x0+.05,y1-.25,z0+.05,x1-.05,y1,z1-.12,C.alu,.08);k.pic([x0+.5,y1+.006,z0+.7],[9.16,0,0],[0,0,12.6],tex(9.16*56,12.6*56,(c,w,h)=>{c.fillStyle='#f3f4f2';c.fillRect(0,0,w,h);c.fillStyle='#1d5fa8';c.fillRect(0,0,w,150);txt(c,'FESTPLATTE',24,54,54,'#fff',{w:700});txt(c,'HDD 3,5 Zoll',24,110,36,'#dbe8f6');txt(c,'4 TB',24,220,92,'#16232e',{w:700});[['Drehzahl','7200 U/min'],['Cache','256 MB'],['Schnittstelle','SATA 6 Gbit/s'],['Versorgung','5 V 0,6 A / 12 V 0,5 A']].forEach(([a,b],i)=>{txt(c,a,24,310+i*44,25,'#555');txt(c,b,190,310+i*44,26,'#16232e',{w:600})});for(let i=0;i<120;i++){c.fillStyle='#222';if((i*17)%7<4)c.fillRect(24+i*3.7,510,2.6,60)}txt(c,'S/N LF4-0815-HDD',24,596,24,'#222');txt(c,'Vor Stoß und Magnetfeldern schützen',24,650,24,'#a3150d',{w:600})}));
+    for(const x of[x0+.4,x1-.4,cx])for(const z of[z0+.35,z1-.45])k.cyl([x,y1-.01,z],[x,y1+.05,z],.2,C.steel,{seg:10})});
+  sataPort(g,11.9,3.2,z1-.1);for(const x of[6.68,17.52])for(const z of[4.5,11])screw(S,[x,3.9,z],[x<10?-1:1,0,0],.3)});
+function sataPort(g,x,y,z){g.bx(x-1.1,y-.32,z-.6,x+.05,y+.32,z+.25,C.black,.04);g.bx(x+.25,y-.32,z-.6,x+2.6,y+.32,z+.25,C.black,.04);g.pic([x-1.0,y+.2,z+.256],[.95,0,0],[0,-.4,0],tex(57,24,c=>{c.fillStyle='#050506';c.fillRect(0,0,57,24);for(let i=0;i<7;i++){c.fillStyle='#d9b355';c.fillRect(5+i*7,9,4,8)}}));g.pic([x+.35,y+.2,z+.256],[2.15,0,0],[0,-.4,0],tex(129,24,c=>{c.fillStyle='#050506';c.fillRect(0,0,129,24);for(let i=0;i<15;i++){c.fillStyle='#d9b355';c.fillRect(6+i*8,9,4,8)}}))}
+/* ---------- 2,5-Zoll-SSD ---------- */
+part('ssd',(g,S)=>{const x0=8.6,x1=15.6,y0=7.4,y1=8.1,z0=5.5,z1=15.5;g.bx(x0,y0,z0,x1,y0+.12,z1,C.dark,.04);g.bx(x0,y0,z0,x0+.15,y0+.45,z1,C.dark);g.bx(x1-.15,y0,z0,x1,y0+.45,z1,C.dark);g.bx(x0,y0,z0,x1,y0+.45,z0+.15,C.dark);
+  const B=basis([1,0,0],[0,0,-1],[0,1,0],[x0,y0+.2,z1]);g.with(B,k=>{k.bx(.35,.1,0,6.65,6.6,.1,C.pcb);chip(k,2.1,2.4,.1,1.5,1.5,.12,'SSD','Controller');chip(k,4.6,2.4,.1,1,1.3,.11,'DRAM','Cache');for(const a of[1.9,4.9])chip(k,a,4.9,.1,1.7,2,.13,'NAND','512 GB');for(let i=0;i<40;i++)smd(k,.8+i%20*.29,i<20?1.2:3.6,.1,i%2,C.smd)});
+  S({open:[0,6,0]},k=>{k.bx(x0,y1-.22,z0,x1,y1,z1-.05,C.dark,.06);k.pic([x0+.4,y1+.006,z0+.5],[6.2,0,0],[0,0,8.6],tex(6.2*56,8.6*56,(c,w,h)=>{c.fillStyle='#e9ecee';c.fillRect(0,0,w,h);c.fillStyle='#2c9447';c.fillRect(0,0,w,120);txt(c,'SSD 2,5 Zoll',20,60,50,'#fff',{w:700});txt(c,'1 TB',20,180,84,'#16232e',{w:700});txt(c,'SATA 6 Gbit/s',20,262,32,'#16232e',{w:600});txt(c,'lesen 560 MB/s',20,310,28,'#333');txt(c,'schreiben 530 MB/s',20,348,28,'#333');txt(c,'5 V  1,2 A',20,398,28,'#333');txt(c,'LF4-SSD-02',20,448,24,'#555')}))});
+  sataPort(g,11.3,y0+.35,z1-.15);for(const x of[9.2,15])screw(S,[x,7.22,12.4],[0,-1,0],.25)});
+/* ---------- DVD-Laufwerk ---------- */
+part('dvd',(g,S)=>{const x0=4.2,x1=21.2,y0=39.45,y1=43.55,z0=1.5,z1=16.1,mv=[0,9,0];g.bx(x0,y0,z0,x1,y0+.12,z1,C.steel);g.bx(x0,y0,z0,x1,y1-.15,z0+.1,C.steel);g.bx(x0,y0,z1-.1,x1,y1-.15,z1,C.steel);g.bx(x0,y0,z0,x0+.1,y1-.15,z1,C.steel);
+  g.bx(x1,y0-.15,z0-.1,x1+2.4,y1+.15,z1+.1,C.black,.1);const fx=x1+2.41;g.pic([fx,y1,z1],[0,0,-14.6],[0,-4.1,0],tex(730,205,(c,w,h)=>{c.fillStyle='#17191c';c.fillRect(0,0,w,h);c.strokeStyle='#3a3f44';c.lineWidth=3;c.strokeRect(14,22,w-28,92);txt(c,'DVD-RW',40,68,30,'#cfd3d6',{w:700});c.fillStyle='#2b2f33';c.fillRect(w-120,140,84,34);txt(c,'Auswurf',w-78,157,18,'#cfd3d6',{a:'center'});c.fillStyle='#4be07b';c.fillRect(w-170,152,22,10)}));
+  // Innen: Schublade, Scheibe, Laser
+  g.bx(x0+1,y0+1.2,z0+.7,x1,y0+1.5,z1-.7,C.dark,.05);const cx=13.6,cz=8.8;
+  S({spin:{c:[cx,41.2,cz],d:[0,1,0]},onPart:1},k=>{k.ring([cx,y0+1.7,cz],[0,1,0],.75,5.95,.12,C.mirror,72);k.pic([cx-5.6,y0+1.83,cz-5.6],[11.2,0,0],[0,0,11.2],tex(360,360,c=>{const g_=c.createConicGradient(0,180,180);['#e9eef2','#b8c7e6','#c9e6d3','#efe6bd','#e9c3cf','#e9eef2','#b8c7e6','#c9e6d3','#efe6bd','#e9eef2'].forEach((k,i)=>g_.addColorStop(i/9,k));c.fillStyle=g_;c.beginPath();c.arc(180,180,178,0,7);c.arc(180,180,62,0,7,true);c.fill()}),mat('#ffffff',.12,.8));k.cyl([cx,y0+1.5,cz],[cx,y0+2.1,cz],.72,C.black,{seg:24})});
+  g.cyl([5.8,y0+.6,2.8],[5.8,y0+.6,14.8],.15,C.steel,{seg:10});g.bx(5,y0+.3,7.4,7,y0+1.15,10,C.steel,.05);g.cyl([6,y0+1.15,8.7],[6,y0+1.32,8.7],.35,mat('#5a2fd0',.05,.4),{seg:18});g.bx(5,y0+.15,10.6,9,y0+.25,15,C.pcb);
+  S({open:mv},k=>{k.bx(x0,y1-.15,z0,x1,y1,z1,C.steel);k.pic([x0+2,y1+.006,z0+2.5],[9,0,0],[0,0,8],tex(360,320,c=>{c.fillStyle='#f3f4f2';c.fillRect(0,0,360,320);txt(c,'DVD-Laufwerk',18,44,42,'#16232e',{w:700});txt(c,'DVD 16x   CD 48x',18,98,26,'#333');txt(c,'5 V 1,5 A   12 V 2 A',18,136,26,'#333');txt(c,'CLASS 1 LASER PRODUCT',18,186,25,'#222',{w:600});txt(c,'Nicht in den Laserstrahl blicken!',18,232,22,'#a3150d',{w:600})}))});
+  g.with(basis([0,0,1],[0,1,0],[-1,0,0],[x0,0,0]),k=>sataPort(k,6.6,y0+1,.0));
+  for(const x of[9,16])screw(S,[x,41.4,16.55],[0,0,1],.3)});
+/* ---------- Gehäuselüfter ---------- */
+part('luefterhinten',(g,S)=>{fan(g,S,[-19.7,36,10.8],[1,0,0],12,{on:1});wires(g,[[[-19.4,30.4,5.4],[.3,0,0]],[[-18.6,29.4,3.6],[.3,0,0]],[[-17.2,27.8,3.6],[.4,0,0]],[[U(5.2),W(15.6),2.2],[.76,0,0]]],cc('kykb'),.06);g.box(U(5.2),W(15.6),ZT+.95,1.1,.4,1.3,C.black,.04);for(const[y,z]of[[-1,-1],[-1,1],[1,-1],[1,1]])screw(S,[-21.42,36+y*5.25,10.8+z*5.25],[-1,0,0],.35)});
+part('luefterfront',(g,S)=>{for(const y of[17.5,30.5])fan(g,S,[19.7,y,8.5],[-1,0,0],12,{on:1});wires(g,[[[19.4,24.6,3.6],[.3,0,0]],[[17.5,24.4,1.6],[.3,0,0]],[[10,25,.7],[.3,0,0]],[[6.4,26,.4],[.3,0,0]],[[5.8,26,-.9],[.3,0,0]]],cc('kykb'),.06);wires(g,[[[19.4,22.9,3.6],[.3,0,0]],[[18.6,23.8,2.6],[.3,0,0]],[[17.4,24.4,1.5],[.3,0,0]]],cc('kykb'),.06);for(const y of[17.5,30.5])for(const[a,z]of[[-1,-1],[-1,1],[1,-1],[1,1]])screw(S,[21.42,y+a*5.25,8.5+z*5.25],[1,0,0],.35)});
+/* ---------- Kabel ---------- */
+part('kabel24',(g)=>{const y=W(10.65),x=U(23.3),e=[0,5.0,0],f=[0,0,5.0],r2=[.45,0,0];
+  wires(g,[[[-6.1,7.9,4.9],f,[0,.45,0]],[[-4,7.9,4.9],f,[0,.45,0]],[[2,8.5,4.6],[.5,.5,3.6],[.1,.3,.1]],[[5,12,4.2],[1.6,.3,2.2],[.2,.1,.25]],[[5.6,18,4],[2.0,0,1.0],[.1,0,.3]],[[5.4,25,4.6],[1.6,.6,.8],[.1,0,.3]],[[4.4,29.6,5.6],[.6,3,.3],[.3,.1,.2]],[[x+.1,y,4.6],e,r2],[[x,y,2.9],e,r2]],cc('ookrkrksvyyoobkgkkkwrrrk'),.085,2,r2,7);
+  g.bx(x-.55,y-2.75,ZT+1.0,x+.55,y+2.75,ZT+2.2,C.white,.06);g.bx(x+.55,y-.45,ZT+.7,x+.75,y+.45,ZT+2.1,C.white,.04);g.bx(-6.45,7.35,2.1,-5.6,8.45,7.7,C.black,.06);for(const p of[[5.6,17.8,4],[4.9,9.6,4.4]])g.box(...p,2.3,.35,1.5,C.black,.12)});
+part('kabeleps',(g)=>{const x=U(5.7),y=W(1);wires(g,[[[-6.1,7.9,14.1],[0,0,1.4],[0,.45,0]],[[-3,7.6,13.4],[0,0,1.2],[0,.35,0]],[[3.5,7,9],[.7,0,.7],[0,.3,0]],[[6,9,2],[.7,.3,0],[.2,0,.2]],[[6.2,12,-.8],[.8,0,0],[0,0,.2]],[[2,24,-1.2],[.8,.3,0],[0,0,.2]],[[-10,40,-1.2],[.5,.8,0],[0,0,.2]],[[-15,44.3,-1],[1,0,0],[0,0,.2]],[[x,44.75,1],[1.3,0,0],[0,.15,.1]],[[x,43.9,2.9],[1.4,0,0],[0,.3,.2]],[[x,y+.2,3.4],[1.4,0,0],[0,.45,0]],[[x,y,2.6],[1.4,0,0],[0,.45,0]]],cc('yyyykkkk'),.085,2,[0,.4,0],7);g.box(x,y,ZT+1.5,2,1.1,1.0,C.black,.06);g.bx(-6.45,7.35,13.1,-5.6,8.45,15.1,C.black,.06)});
+part('kabelpcie',(g)=>{const x=2.3,y=W(17.3)-.6;wires(g,[[[-6.1,7.9,11.3],[0,0,1.4],[0,.45,0]],[[-3.5,7.9,11.4],[0,0,1.4],[0,.4,0]],[[3,9.5,13],[.4,0,1.2],[0,.3,.1]],[[5.6,15,14.8],[1,0,.7],[0,0,.3]],[[4.6,21,16.4],[1.3,0,.2],[0,.1,.3]],[[2.8,24.6,16.4],[1.4,0,0],[0,.3,.2]],[[x,y,15.4],[1.4,0,0],[0,.45,0]],[[x,y,14.1],[1.4,0,0],[0,.45,0]]],cc('yyykkkkk'),.085,2,[0,.4,0]);g.box(x,y,13.6,2,1.1,1.2,C.black,.06);g.bx(-6.45,7.35,10.3,-5.6,8.45,12.3,C.black,.06)});
+part('kabelsata',(g)=>{const run=(v,end,mid,ed)=>{const s=[U(25),W(v),ZT+.5];wires(g,[[s,[0,.75,0]],[add(s,[1.2,0,.1]),[0,.75,0]],...mid,[end,ed]],[C.red,C.red,C.red,C.red],.1);g.box(U(24.9),W(v),ZT+.5,1.1,1.0,.7,C.red,.06)};
+  run(18.9,[2.2,40.45,6.05],[[[6,26,2],[.3,.6,0]],[[6.4,33,3],[.75,0,0]],[[4.2,38.6,5],[.3,.1,.6]],[[2.2,40.2,5.9],[0,0,.75]]].slice(0,3),[0,0,.75]);g.bx(2.3,40.1,5.45,4.15,40.8,6.65,C.red,.06);
+  run(20.6,[10.8,7.75,17.2],[[[5.8,20.5,3],[.4,.5,0]],[[5.8,15,9],[.75,0,0]],[[6.4,10.4,15.4],[.75,0,0]],[[9.4,8,17.6],[.6,.3,0]]],[.75,0,0]);g.box(10.78,7.75,16.2,1.15,.65,1.3,C.red,.06);
+  run(22.3,[11.38,3.2,17.5],[[[5.4,18.8,3],[.4,.5,0]],[[4.9,12,9],[.75,0,0]],[[5.6,6,15.6],[.75,0,0]],[[9,3.6,17.8],[.6,.3,0]]],[.75,0,0]);g.box(11.38,3.2,16.5,1.15,.65,1.3,C.red,.06)});
+part('kabelsatastrom',(g)=>{const c=cc('okrky'),w=[1.5,0,0],pl=(x,y,z)=>g.box(x,y,z,2.45,.7,1.2,C.black,.06);
+  wires(g,[[[-6.1,3.4,13.1],[0,0,2]],[[-3,3.2,13.6],[0,0,1.8]],[[4,1.9,15.8],[.3,.5,1.2]],[[10,1.6,17.6],[1,.6,0]],[[13.3,3.1,17.5],w]],c,.09);pl(13.32,3.2,16.5);wires(g,[[[13.4,3.3,17.1],w],[[14.4,4.8,17.7],w],[[14,6.6,17.7],w],[[12.8,7.7,17.0],w]],c,.09);pl(12.73,7.75,16.2);g.bx(-6.45,2.9,11.6,-5.6,3.9,14.6,C.black,.06);
+  wires(g,[[[-6.1,3.4,8.6],[0,0,2]],[[-3,3.4,8.6],[0,0,1.8]],[[4.5,5.5,7.4],[.6,0,1]],[[6.1,14,3.4],[1.3,0,.3]],[[6.4,26,4.2],[1.3,0,0]],[[5.4,34,7],[1.2,.3,.6]],[[2.4,38.6,8],[.4,.4,1.2]],[[2.3,40.45,8],[0,0,1.5]]],c,.09);g.bx(2.4,40.1,6.8,4.15,40.8,9.25,C.black,.06);g.bx(-6.45,2.9,7.1,-5.6,3.9,10.1,C.black,.06)});
+part('kabelfront',(g)=>{const x=U(21.2),y=W(29.25);wires(g,[[[17,45.4,8],[1,0,0]],[[14,45,3],[1,0,0]],[[7.4,44.4,1.2],[.6,.4,0]],[[6.6,38,.6],[.7,0,0]],[[6.6,20,.6],[.7,0,0]],[[5.2,13,1.4],[.6,.5,0]],[[x+.6,y-.6,3.4],[1.4,0,0]],[[x,y,2.4],[1.8,0,0]]],cc('rwgwbwyk'),.055);['PWR','RST','LED','HDD'].forEach((s,i)=>{g.box(x-.72+i*.5,y,ZT+.75,.46,.52,1.1,C.black,.03);g.pic([x-.93+i*.5,y+.24,ZT+1.305],[.42,0,0],[0,-.48,0],tex(42,48,c=>{c.fillStyle='#17191c';c.fillRect(0,0,42,48);txt(c,s,21,24,17,'#fff',{a:'center'})}))});
+  const u=U(22.6),v=W(17.05);g.tube(spline([[13,45.4,8],[11,44.9,3],[7.2,43.6,.9],[5.9,38,.8],[5.8,31,1.4],[4.6,27.6,3.2],[u,v,4],[u,v,2.6]],9),.3,C.blue,10);g.box(u,v,ZT+1.05,2.2,.75,1.5,C.blue,.06);g.bx(11.2,44.7,5.2,19,45.45,12.6,C.pcb)});
+/* ---------- Arbeitsplatz mit ESD-Matte ---------- */
+const world=new Geo();{const y=FLOOR;world.pic([-400,y-.35,-400],[800,0,0],[0,0,800],WHITE,mat('#d9dcda',.75));world.bx(-74,y-.33,-27,74,y-.01,74,mat('#2b5f8f',.85),.12);
+  world.pic([-74,y,-27],[148,0,0],[0,0,101],tex(1480,1010,(c,w,h)=>{c.fillStyle='#2f6698';c.fillRect(0,0,w,h);for(let i=0;i<9000;i++){c.fillStyle=rnd()>.5?'#346da1':'#2b5f8f';c.fillRect(rnd()*w,rnd()*h,2,2)}c.strokeStyle='#5b8dba';c.lineWidth=1;for(let x=40;x<w;x+=100){c.beginPath();c.moveTo(x,20);c.lineTo(x,h-20);c.stroke()}for(let q=20;q<h;q+=100){c.beginPath();c.moveTo(20,q);c.lineTo(w-20,q);c.stroke()}c.strokeStyle='#ffc800';c.lineWidth=5;c.strokeRect(12,12,w-24,h-24);
+    c.fillStyle='#ffc800';c.beginPath();c.moveTo(1215,h-105);c.lineTo(1263,h-28);c.lineTo(1167,h-28);c.fill();txt(c,'ESD-geschützter',1272,h-78,27,'#ffc800',{w:600});txt(c,'Arbeitsplatz',1272,h-46,27,'#ffc800',{w:600})}),mat('#ffffff',.85));
+  world.cyl([-70,y,-23],[-70,y+.5,-23],1.1,C.steel,{seg:24});}
+/* ============================================================
+   3  FACHTEXTE  -  hier lassen sich Inhalte leicht anpassen
+   name     Bezeichnung            engl   englischer Fachbegriff
+   kurz     Aufgabe in einem Satz (wird auch im Quiz gefragt)
+   daten    typische Kenndaten     aus    so wird ausgebaut
+   req      muss vorher ausgebaut sein
+   pull     Ausbaurichtung         ex     Verschiebung in der Explosionsansicht
+   slot     Platz auf der Matte [x,z]     rot  Drehung beim Ablegen
+   details  beschriftete Einzelheiten: [Ort, Name, Erklärung, Kennzeichen]
+            Kennzeichen i = liegt innen (Bauteil wird geöffnet), d = sitzt am Deckel
+   ============================================================ */
+const BP=(u,v,z=1)=>[U(u),W(v),z], GP=(x,y,z)=>[-20.9+x,W(17.3)-z,12.9-y];
+const NP=(x,y,z)=>[-20.95+x,9-z,1.05+y];
+const KAT=['Verarbeitung','Speicher','Ein- und Ausgabe','Kühlung','Gehäuse und Strom','Kabel'];
+const INFO={
+netzkabel:{name:'Netzkabel',engl:'Power cord',kat:4,kurz:'Verbindet den PC mit der Steckdose und führt ihm 230 V Wechselspannung zu.',
+  text:'Eine Kaltgeräteleitung mit Schutzkontaktstecker auf der einen und C13-Kupplung auf der anderen Seite. Der Schutzleiter verbindet das Metallgehäuse mit Erde: Der PC ist ein Gerät der Schutzklasse I.',
+  daten:[['Bemessung','250 V~, 10 A'],['Adern','L, N, PE'],['Querschnitt','0,75 mm² oder 1 mm²']],
+  aus:'PC herunterfahren, Schalter am Netzteil auf 0, dann das Kabel gerade abziehen. Nie an der Leitung ziehen.',
+  req:[],pull:[-9,0,0],ex:[-46,0,0],slot:[-60,37],view:[-40,25],
+  details:[[[-21.4,7.6,5],'C13-Kupplung','Steckt im C14-Einbaustecker des Netzteils. Für warme Geräte gibt es die ähnliche Bauform C15.'],[[-35.5,3,-3],'Schutzkontaktstecker','Zwei Stifte für L und N, seitliche Federkontakte für den Schutzleiter PE.'],[[-41,-.5,11],'Schlauchleitung','Meist H05VV-F 3G0,75: flexible PVC-Schlauchleitung mit drei Adern.']]},
+seitenwand:{name:'Seitenwand',engl:'Side panel',kat:4,kurz:'Verschließt das Gehäuse, schützt vor Berührung und lenkt den Luftstrom.',
+  text:'Diese Seitenwand besteht aus Sicherheitsglas in einem Stahlrahmen, andere sind ganz aus Blech. Nur bei geschlossenem Gehäuse strömt die Luft so, wie es der Hersteller vorgesehen hat.',
+  daten:[['Material','Stahlblech oder Glas'],['Befestigung','2 Rändelschrauben']],
+  aus:'Die zwei Rändelschrauben an der Rückseite lösen, dann die Wand zur Seite abnehmen. Glas auf eine weiche Unterlage legen.',
+  req:['netzkabel'],pull:[0,0,16],ex:[-2,0,80],slot:[-49.5,-3],rot:[['x',-90]],view:[25,12],
+  details:[[[0,23,18.9],'Sicherheitsglas','Zerfällt bei Bruch in stumpfe Krümel. Empfindlich an den Kanten.'],[[-21.8,40,18],'Rändelschraube','Lässt sich ohne Werkzeug von Hand lösen.']]},
+front:{name:'Frontblende',engl:'Front panel',kat:4,kurz:'Deckt die Vorderseite ab, lässt Kühlluft hinein und hält Staub zurück.',
+  text:'Hinter dem Lochblech sitzt ein Staubfilter. Ist er verstopft, bekommt der PC zu wenig Kühlluft, wird lauter und drosselt seine Leistung.',
+  daten:[['Befestigung','6 Kunststoffclips'],['Filter reinigen','etwa alle 3 bis 6 Monate']],
+  aus:'Unten in die Griffkante fassen und kräftig nach vorne ziehen, bis die Clips ausrasten. Keine Schrauben nötig.',
+  req:['seitenwand'],pull:[14,0,0],ex:[36,0,0],slot:[50,-14],rot:[['z',90]],view:[60,12],
+  details:[[[23.5,20,8],'Lochblech','Großer freier Querschnitt für einen starken Luftstrom.'],[[23,41.5,8],'Laufwerksöffnung','5,25-Zoll-Schacht für ein optisches Laufwerk.'],[[21.6,23,17],'Halteclip','Rastet im Stahlrahmen ein.']]},
+kabelpcie:{name:'PCIe-Stromkabel',engl:'PCIe power cable',kat:5,kurz:'Versorgt die Grafikkarte zusätzlich mit 12 V, weil der Steckplatz allein nur 75 W liefert.',
+  text:'Ein 8-poliger Stecker darf 150 W übertragen. Zusammen mit den 75 W aus dem Steckplatz stehen der Karte also 225 W zur Verfügung.',
+  daten:[['Pole','8 (6+2)'],['Spannung','12 V'],['Leistung','150 W je Stecker'],['Strom','12,5 A, verteilt auf 3 Adern']],
+  aus:'Rastnase am Stecker drücken und den Stecker abziehen, danach die Seite am Netzteil lösen.',
+  req:['seitenwand'],pull:[0,0,12],ex:[0,0,0],slot:[-30,65],view:[20,15],
+  details:[[[2.3,25.1,14.4],'8-poliger Stecker','Die Kammern sind unterschiedlich geformt. So lässt er sich nicht verdreht einstecken.'],[[5.6,15,15],'Adern','3 gelbe Adern (+12 V) und 5 schwarze Adern (Masse und Sense).'],[[-6,8.3,11.3],'Stecker am Netzteil','Nur Kabel des Netzteilherstellers verwenden: Die Belegung dieser Seite ist nicht genormt!']]},
+gpu:{name:'Grafikkarte',engl:'Graphics card, GPU',kat:0,kurz:'Berechnet das Bild und gibt es über HDMI oder DisplayPort an den Monitor aus.',
+  text:'Die GPU besitzt Tausende einfache Rechenwerke, die gleichzeitig arbeiten. Das hilft bei 3D-Grafik, CAD, Videoschnitt und KI. Für reine Büroarbeit genügt meist die Grafikeinheit im Prozessor.',
+  daten:[['EVA','Verarbeitung und Ausgabe'],['Schnittstelle','PCIe 4.0 x16, rund 32 GB/s'],['Grafikspeicher','8 GB GDDR6'],['Leistungsaufnahme','etwa 75 bis 450 W']],
+  aus:'Zwei Schrauben am Slotblech lösen, Verriegelung am Steckplatz drücken und die Karte gerade herausziehen.',
+  req:['kabelpcie'],pull:[0,0,16],ex:[3,-7,48],slot:[-30,31],rot:[['x',180]],irot:[['x',180]],view:[24,42],offen:'Kühler abnehmen',
+  details:[[GP(11.6,6,.4),'Grafikprozessor (GPU)','Der blanke Siliziumchip, das Herz der Karte.','i'],[GP(8.5,6,.2),'Grafikspeicher (VRAM)','8 Chips mit je 1 GB. Sie halten Bilder, Texturen und 3D-Daten bereit.','i'],[GP(18.4,5,.7),'Spannungswandler','Machen aus 12 V rund 1 V für den Chip. Dabei fließen weit über 100 A.','i'],[GP(9,12.4,0),'PCIe-Kontaktleiste','Vergoldete Kontakte für 16 Datenleitungspaare je Richtung und bis zu 75 W.'],[GP(-.3,5,1.6),'Bildschirmanschlüsse','HDMI und DisplayPort. Der Monitor gehört hierhin, nicht an das Mainboard.'],[GP(23.2,.4,1),'Stromanschluss','8-polig, 12 V.'],[GP(19,5.8,3.4),'Axiallüfter','Drücken Luft durch die Kühllamellen.','d']]},
+kabel24:{name:'ATX-Kabel, 24-polig',engl:'24-pin ATX cable',kat:5,kurz:'Versorgt das Mainboard mit allen Gleichspannungen und überträgt das Einschaltsignal.',
+  text:'Jede Farbe steht für eine Spannung. Die grüne Ader (PS_ON) schaltet das Netzteil ein, sobald sie mit Masse verbunden wird. Das erledigt das Mainboard, wenn der Taster gedrückt wird.',
+  daten:[['Orange','+3,3 V'],['Rot','+5 V'],['Gelb','+12 V'],['Violett','+5 V Standby'],['Blau','−12 V'],['Grün / Grau','PS_ON / Power Good'],['Schwarz','Masse']],
+  aus:'Rastnase drücken, Stecker mit leichtem Wackeln gerade abziehen. Dabei das Mainboard mit der anderen Hand abstützen.',
+  req:['seitenwand'],pull:[0,0,13],ex:[0,0,0],slot:[-60,65],view:[25,15],
+  details:[[[2.4,32.3,3],'24-poliger Stecker','Größter Stecker im PC. Er passt nur in einer Richtung.'],[[5,25,5],'Farbige Adern','Farbcode nach ATX-Norm. Moderne Netzteile haben oft nur noch schwarze Adern.'],[[-6,8.2,4.9],'Stecker am Netzteil','Bei modularen Netzteilen abnehmbar.']]},
+kabeleps:{name:'CPU-Stromkabel',engl:'EPS 12 V cable',kat:5,kurz:'Bringt 12 V direkt zu den Spannungswandlern des Prozessors.',
+  text:'Der Prozessor braucht viel Leistung bei etwa 1 V. Deshalb liefert das Netzteil 12 V, und erst direkt neben der CPU wird heruntergewandelt. So bleiben Strom und Leitungsverluste klein.',
+  daten:[['Pole','8 (4+4)'],['Spannung','12 V'],['Adern','4 gelb, 4 schwarz']],
+  aus:'Rastnase drücken und abziehen. Das Kabel hinter dem Trägerblech herausfädeln.',
+  req:['seitenwand'],pull:[0,0,14],ex:[0,0,0],slot:[-45,65],view:[15,12],
+  details:[[[-15.2,42,3],'8-poliger EPS-Stecker','Sieht dem PCIe-Stecker ähnlich, ist aber anders belegt. Nicht vertauschen!'],[[2,24,-1],'Verlegung hinter dem Blech','Ordentlich verlegte Kabel behindern den Luftstrom nicht.']]},
+kabelsata:{name:'SATA-Datenkabel',engl:'SATA data cable',kat:5,kurz:'Übertragen Daten zwischen Mainboard und Laufwerken.',
+  text:'Drei Kabel für Festplatte, SSD und DVD-Laufwerk. Jedes Laufwerk hat eine eigene Leitung. Die Daten laufen seriell, also Bit für Bit nacheinander.',
+  daten:[['Pole','7 (2 Datenpaare, 3 × Masse)'],['Datenrate','6 Gbit/s, nutzbar rund 550 MB/s'],['Länge','höchstens 1 m']],
+  aus:'Metallklammer drücken und am Stecker abziehen, nicht am Kabel. Vorher notieren, welches Laufwerk wo steckt.',
+  req:['seitenwand'],pull:[0,0,12],ex:[0,0,0],slot:[-15,65],view:[28,14],
+  details:[[[4.2,24,1.4],'Stecker am Mainboard','L-förmiger Kontakt als Verpolschutz.'],[[11,7.9,16.6],'Stecker an der SSD','Baugleich mit dem Stecker auf der Mainboardseite.']]},
+kabelsatastrom:{name:'SATA-Stromkabel',engl:'SATA power cable',kat:5,kurz:'Versorgen Laufwerke mit 5 V für die Elektronik und 12 V für die Motoren.',
+  text:'An einem Strang hängen mehrere Stecker. Eine 2,5-Zoll-SSD nutzt nur 5 V, eine 3,5-Zoll-Festplatte zusätzlich 12 V für den Motor.',
+  daten:[['Pole','15'],['Spannungen','3,3 V, 5 V, 12 V'],['Adern','5']],
+  aus:'Stecker gerade abziehen. Beim Verkanten bricht die Kunststoffzunge am Laufwerk leicht ab.',
+  req:['seitenwand'],pull:[0,0,12],ex:[0,0,0],slot:[0,65],view:[28,14],
+  details:[[[13.3,3.4,17],'15-poliger Stecker','Breiter als der Datenstecker, ebenfalls L-förmig.'],[[14.2,5.7,17.9],'Weiterführung','Ein Strang versorgt mehrere Laufwerke parallel.']]},
+kabelfront:{name:'Frontanschlusskabel',engl:'Front panel cables',kat:5,kurz:'Verbinden Einschalttaster, LEDs und die vorderen USB-Buchsen mit dem Mainboard.',
+  text:'Taster und LEDs hängen an winzigen Einzelsteckern. Bei den LEDs kommt es auf die Polung an, bei den Tastern nicht. Die Belegung steht im Handbuch des Mainboards.',
+  daten:[['PWR','Einschalttaster (Schließer)'],['RST','Neustart-Taster'],['LED / HDD','Betriebs- und Laufwerksanzeige'],['Blau','USB 3.2, 19-polig']],
+  aus:'Zuerst ein Foto von der Steckerbelegung machen! Dann die Stecker einzeln abziehen.',
+  req:['seitenwand'],pull:[0,0,12],ex:[0,0,0],slot:[15,65],view:[25,15],
+  details:[[[.3,13.8,2.6],'Einzelstecker','PWR, RST, LED, HDD. Falsch gesteckt startet der PC nicht oder die LED bleibt dunkel.'],[[1.7,26,3.6],'USB-3-Stecker','19-polig und schwergängig. Verbogene Stifte sind ein häufiger Montagefehler.']]},
+cpuluefter:{name:'CPU-Lüfter',engl:'CPU fan',kat:3,kurz:'Bläst Luft durch die Lamellen des Kühlkörpers auf dem Prozessor.',
+  text:'Das Mainboard regelt die Drehzahl nach der Temperatur. Dafür schickt es ein PWM-Signal und liest gleichzeitig die Drehzahl zurück.',
+  daten:[['Größe','120 × 120 × 25 mm'],['Spannung','12 V, 4-polig'],['Drehzahl','etwa 500 bis 1800 U/min']],
+  aus:'Stecker CPU_FAN abziehen, dann die Drahtklammern aushängen und den Lüfter abnehmen.',
+  req:['seitenwand'],pull:[1,0,12],ex:[10,9,70],slot:[34,27],rot:[['z',90]],view:[60,12],
+  details:[[[-5.2,34.7,10.9],'Nabe mit Motor','Bürstenloser Gleichstrommotor. Die Spulen stehen still, die Magnete drehen sich.'],[[-5,40,12],'Lüfterblätter','Form und Anzahl bestimmen Luftmenge und Geräusch.'],[[-5.8,41.3,2.4],'4-poliger Stecker','Masse, +12 V, Drehzahlsignal, PWM-Steuersignal.']]},
+kuehler:{name:'CPU-Kühlkörper',engl:'Heat sink',kat:3,kurz:'Nimmt die Wärme des Prozessors auf und gibt sie über viele Lamellen an die Luft ab.',
+  text:'In den Kupferrohren (Heatpipes) verdampft unten etwas Flüssigkeit, kondensiert oben und läuft zurück. So wandert Wärme viel schneller nach oben als durch massives Kupfer.',
+  daten:[['Material','Kupfer und Aluminium'],['Abwärme','etwa 65 bis 200 W'],['Wärmeweg','CPU → Paste → Heatpipe → Lamellen → Luft']],
+  aus:'Die vier Schrauben über Kreuz lösen. Kühler leicht drehen, damit sich die Paste löst, dann abheben. Nicht reißen!',
+  req:['cpuluefter'],pull:[0,0,14],ex:[-6,9,58],slot:[20,32],rot:[['x',-90]],irot:[['x',-90]],view:[35,8],
+  details:[[[-9.3,34.7,1.5],'Kupferbodenplatte','Liegt auf dem Prozessor auf. Muss absolut sauber sein.'],[[-7.9,40.6,3.4],'Heatpipe','Geschlossenes Kupferrohr mit etwas Flüssigkeit.'],[[-6.8,34.7,9],'Lamellen','Vergrößern die Oberfläche auf mehrere Tausend cm².'],[[-5.8,38.4,2],'Montageschraube','Über Kreuz anziehen, damit der Druck gleichmäßig ist.']]},
+wlp:{name:'Wärmeleitpaste',engl:'Thermal paste',kat:3,kurz:'Füllt winzige Luftspalte zwischen Prozessor und Kühler, damit die Wärme gut übergeht.',
+  text:'Selbst glatt geschliffenes Metall berührt sich nur an wenigen Stellen. Dazwischen bliebe Luft, und die leitet Wärme sehr schlecht. Die Schicht soll deshalb so dünn wie möglich sein.',
+  daten:[['Wärmeleitfähigkeit','etwa 4 bis 12 W/(m·K)'],['Luft zum Vergleich','0,026 W/(m·K)'],['Menge','etwa erbsengroß']],
+  aus:'Mit fusselfreiem Tuch und Isopropanol abwischen. Beim Zusammenbau immer neue Paste auftragen.',
+  req:['kuehler'],pull:[0,0,8],ex:[0,5,40],slot:[33,46],rot:[['x',-90]],view:[15,40],
+  details:[[[-9.4,34.7,1.5],'Dünne Schicht','Zu viel Paste isoliert eher, als dass sie nützt.']]},
+cpu:{name:'Prozessor (CPU)',engl:'Central processing unit',kat:0,kurz:'Führt die Befehle der Programme aus und steuert alle anderen Bauteile.',
+  text:'Der Prozessor arbeitet in einem ständigen Kreislauf: Befehl holen, entschlüsseln, ausführen, Ergebnis speichern. Jeder Kern kann das unabhängig von den anderen.',
+  daten:[['EVA','Verarbeitung'],['Kerne / Threads','6 / 12'],['Takt','2,5 GHz, im Turbo über 4 GHz'],['Kernspannung','etwa 0,7 bis 1,4 V'],['Sockel','LGA 1700']],
+  aus:'Haltehebel öffnen, Bügel aufklappen und die CPU senkrecht abheben. Nur an den Kanten anfassen, nie an den Kontakten.',
+  req:['wlp'],pull:[0,0,9],ex:[0,2,29],slot:[20,48],rot:[['x',-90]],view:[20,35],
+  details:[[[-9.4,34.7,1.5],'Wärmeverteiler (Heatspreader)','Vernickelte Kupferplatte. Der Siliziumchip liegt darunter.'],[[-11.1,32.6,1.2],'Goldenes Dreieck','Markiert Pin 1. Muss mit der Markierung am Sockel übereinstimmen.'],[[-7.7,35.6,1.15],'Trägerplatine','Auf der Unterseite sitzen 1700 vergoldete Kontaktflächen. Drehen und von hinten ansehen!']]},
+ram1:{name:'RAM-Modul 1',gruppe:'ram',qname:'Arbeitsspeicher (RAM)',engl:'Memory module, DIMM',kat:1,kurz:'Hält Programme und Daten bereit, mit denen gerade gearbeitet wird, und vergisst sie ohne Strom.',
+  text:'Der Arbeitsspeicher ist flüchtig: Beim Ausschalten ist alles weg. Dafür antwortet er rund tausendmal schneller als eine SSD. Zwei Module zusammen verdoppeln die Datenrate (Dual Channel).',
+  daten:[['Art','flüchtiger Speicher'],['Typ','DDR5-5600, 16 GB'],['Datenrate','44,8 GB/s je Modul'],['Kontakte','288'],['Spannung','1,1 V']],
+  aus:'Beide Halteklammern nach außen drücken. Das Modul springt leicht heraus. Nur an den Kanten anfassen.',
+  req:['seitenwand'],pull:[0,0,11],ex:[8,4,38],slot:[-23,43],rot:[['z',90]],irot:[['z',-90],['x',-90]],view:[20,14],
+  details:[[[-2,38,2.4],'Speicherchips','DRAM: Jedes Bit ist ein winziger Kondensator, der ständig aufgefrischt werden muss.'],[[-2.1,34.6,3.4],'PMIC','Eigener Spannungswandler auf dem Modul, neu seit DDR5.'],[[-2.1,31,1.2],'Kontaktleiste','288 vergoldete Kontakte, 144 je Seite.'],[[-2.1,34.9,1.3],'Kerbe','Sitzt außermittig. Verhindert falsches Einsetzen und unterscheidet DDR4 von DDR5.']]},
+ram2:{name:'RAM-Modul 2',gruppe:'ram',kopie:'ram1',req:['seitenwand'],pull:[0,0,11],ex:[14,4,38],slot:[-23,48],rot:[['z',90]]},
+m2:{name:'M.2-SSD (NVMe)',engl:'NVMe solid state drive',kat:1,kurz:'Speichert Betriebssystem und Programme dauerhaft und ist direkt über PCIe angebunden.',
+  text:'So groß wie ein Kaugummistreifen und ohne jedes Kabel. Die SSD speichert Daten als elektrische Ladung in Flash-Zellen, die auch ohne Strom erhalten bleibt.',
+  daten:[['Art','nichtflüchtiger Speicher'],['Bauform','M.2 2280 (22 × 80 mm)'],['Schnittstelle','PCIe 4.0 x4'],['Lesen','bis rund 7000 MB/s']],
+  aus:'Die kleine Schraube am Ende lösen. Die SSD federt schräg nach oben und lässt sich herausziehen.',
+  req:['gpu'],pull:[1,0,10],ex:[-2,-3,34],slot:[-23,53],rot:[['x',-90]],view:[15,45],
+  details:[[[-13.2,27.8,1.4],'Controller','Verwaltet die Speicherzellen und verteilt Schreibvorgänge gleichmäßig.'],[[-11.7,27.8,1.4],'DRAM-Cache','Schneller Zwischenspeicher für die Adressverwaltung.'],[[-9.3,27.8,1.4],'NAND-Flash','Hier liegen die Daten. Jede Zelle verträgt nur begrenzt viele Schreibvorgänge.'],[[-15.3,28.5,1.3],'M-Key-Kontakte','Die Kerbe zeigt, dass vier PCIe-Leitungspaare je Richtung genutzt werden.']]},
+batterie:{name:'CMOS-Batterie',engl:'CMOS battery',kat:4,kurz:'Lässt die Uhr weiterlaufen und erhält Einstellungen, wenn der PC vom Netz getrennt ist.',
+  text:'Geht nach jedem Ausstecken die Uhrzeit verloren, ist meist diese Knopfzelle leer. Nimmt man sie bei gezogenem Netzstecker heraus, werden bei vielen PCs auch die UEFI-Einstellungen zurückgesetzt.',
+  daten:[['Typ','CR2032, Lithium'],['Spannung','3 V'],['Maße','20 mm Durchmesser, 3,2 mm hoch'],['Lebensdauer','etwa 5 bis 10 Jahre']],
+  aus:'Federklemme zur Seite drücken, die Zelle springt heraus. Nicht mit Metallwerkzeug hebeln: Kurzschlussgefahr!',
+  req:['gpu'],pull:[0,0,8],ex:[8,-3,27],slot:[42,46],rot:[['x',-90]],view:[15,45],
+  details:[[[-5.4,22.6,1.2],'Pluspol','Die beschriftete Seite zeigt nach oben.']]},
+luefterhinten:{name:'Gehäuselüfter hinten',gruppe:'luefter',qname:'Gehäuselüfter',engl:'Case fan (exhaust)',kat:3,kurz:'Befördert Luft durch das Gehäuse, damit sich die Wärme nicht staut.',
+  text:'Dieser Lüfter saugt warme Luft aus dem Gehäuse nach hinten ab. Zusammen mit den vorderen Lüftern entsteht ein Luftstrom von vorne nach hinten.',
+  daten:[['Größe','120 mm'],['Spannung','12 V'],['Richtung','von innen nach außen']],
+  aus:'Stecker SYS_FAN abziehen, vier Schrauben von außen lösen und den Lüfter dabei innen festhalten.',
+  req:['seitenwand'],pull:[2,0,14],ex:[-26,8,6],slot:[34,60],rot:[['z',90]],view:[60,12],
+  details:[[[-18.4,36,10.8],'Nabe','Aufdruck mit Spannung und Stromaufnahme.'],[[-15.7,27.4,2.4],'Stecker','4-polig: Drehzahl wird per PWM gesteuert.']]},
+mainboard:{name:'Mainboard',engl:'Motherboard',kat:0,kurz:'Verbindet alle Bauteile elektrisch miteinander und verteilt Daten und Strom.',
+  text:'Die Hauptplatine besteht aus mehreren Kupferlagen, die übereinander geklebt sind. RAM und Grafikkarte hängen direkt am Prozessor, alles andere läuft über den Chipsatz.',
+  daten:[['Format','ATX, 305 × 244 mm'],['Sockel','LGA 1700'],['Speicher','4 × DDR5'],['Lagen','meist 4 bis 8'],['Befestigung','9 Schrauben']],
+  aus:'Alle Kabel ab? Dann die neun Schrauben lösen, das Board etwas nach vorne schieben und herausheben. In der Praxis dürfen CPU, RAM und SSD dabei stecken bleiben.',
+  req:['kabel24','kabeleps','kabelsata','kabelfront','gpu','kuehler','cpu','ram1','ram2','m2','batterie','luefterhinten'],pull:[1,0,16],ex:[0,0,14],slot:[-1,39],rot:[['x',-90]],view:[14,28],
+  details:[[BP(11.5,8.3,1.3),'CPU-Sockel','1700 Federkontakte. Sie verbiegen beim kleinsten Stoß, deshalb leeren Sockel immer abdecken.'],[BP(19.1,8.5,1.8),'RAM-Steckplätze','Bei zwei Modulen meist die Plätze A2 und B2 nutzen.'],[BP(9,17.3,2),'PCIe-x16-Steckplatz','Für die Grafikkarte, mit Metall verstärkt.'],[BP(5.8,19.33,2),'PCIe-x1-Steckplatz','Für Erweiterungskarten wie Netzwerk oder Sound.'],[BP(19.3,22.4,2.1),'Chipsatz (PCH)','Verwaltet USB, SATA, Netzwerk und weitere PCIe-Leitungen.'],[BP(5.3,8.5,3.4),'Spannungswandler (VRM)','Mehrere Phasen wandeln 12 V in etwa 1 V für die CPU. Unter dem Kühlkörper sitzen die Schalttransistoren.'],[BP(6.9,10,1.7),'Speicherdrosseln','Glätten den Strom der Spannungswandler.'],[BP(23.3,10.6,2),'ATX-Anschluss','24-polige Stromversorgung.'],[BP(5.7,1,2),'CPU-Stromanschluss','8-polig, 12 V.'],[BP(9.5,15.2,1.3),'M.2-Steckplatz','Für NVMe-SSDs.'],[BP(23.8,20.6,2),'SATA-Anschlüsse','Für Festplatten, SSDs und DVD-Laufwerke.'],[BP(14.4,27.5,1.1),'UEFI-/BIOS-Chip','Enthält die Firmware, die beim Einschalten als Erstes startet.'],[BP(15.5,20.4,1.2),'Batteriehalter','Für die Knopfzelle CR2032.'],[BP(1.2,12.5,3.6),'Netzwerkbuchse (RJ45)','2,5 Gbit/s, darüber zwei LEDs für Verbindung und Datenverkehr.'],[BP(1.2,8.3,2.5),'USB-Buchsen','Blau: USB 3.2 mit 5 Gbit/s, Rot: 10 Gbit/s.'],[BP(1.2,15,3.4),'Audiobuchsen','Grün: Kopfhörer, Rosa: Mikrofon, Blau: Line-In.'],[BP(21.2,29.2,1.8),'F_PANEL','Stiftleiste für Taster und LEDs des Gehäuses.']]},
+ioblende:{name:'Anschlussblende',engl:'I/O shield',kat:4,kurz:'Schließt die Öffnung rund um die rückseitigen Anschlüsse und schirmt Störstrahlung ab.',
+  text:'Liegt jedem Mainboard bei, weil die Anschlüsse überall anders sitzen. Sie leitet elektromagnetische Störungen auf das Gehäuse ab und hält Staub draußen.',
+  daten:[['Material','dünnes, verzinktes Stahlblech'],['Maße','etwa 159 × 45 mm']],
+  aus:'Von außen nach innen drücken, bis die Blende aus dem Rahmen springt. Vorsicht: scharfe Kanten!',
+  req:['mainboard'],pull:[5,0,14],ex:[-22,0,10],slot:[45,39.5],rot:[['z',-90]],view:[-72,10],
+  details:[[[-21.3,31,2.5],'Ausschnitt für LAN','Jeder Ausschnitt passt genau zu einem Anschluss.'],[[-21.3,38.5,3.8],'Beschriftung','Eingeprägt oder aufgedruckt.']]},
+hdd:{name:'Festplatte (HDD)',engl:'Hard disk drive',kat:1,kurz:'Speichert große Datenmengen magnetisch auf rotierenden Scheiben.',
+  text:'Die Schreib-Lese-Köpfe schweben nur wenige Nanometer über der Oberfläche. Ein Haar wäre dagegen ein Gebirge. Deshalb schaden Stöße im Betrieb so sehr.',
+  daten:[['Art','nichtflüchtiger Speicher'],['Kapazität','4 TB'],['Drehzahl','7200 U/min'],['Datenrate','etwa 150 bis 250 MB/s'],['Zugriffszeit','etwa 10 ms']],
+  aus:'Vier Schrauben am Laufwerkskäfig lösen und die Platte herausziehen. Erst bewegen, wenn sie stillsteht.',
+  req:['kabelsata','kabelsatastrom'],pull:[0,0,18],ex:[14,-1,44],slot:[52,8],view:[28,42],offen:'Deckel abnehmen',
+  details:[[[10,4.1,4],'Magnetscheibe (Platter)','Glas oder Aluminium mit hauchdünner Magnetschicht.','i'],[[13.6,4.3,7.6],'Schreib-Lese-Kopf','Schwebt auf einem Luftpolster.','i'],[[14.6,4.3,10],'Zugriffsarm','Bewegt die Köpfe in Millisekunden zur richtigen Spur.','i'],[[13,4.4,12.6],'Schwingspulenmotor','Starke Neodym-Magnete und eine Spule schwenken den Arm.','i'],[[12.08,4.5,6.4],'Spindelmotor','Dreht die Scheiben mit konstanter Drehzahl.','i'],[[12.8,3.4,16],'SATA-Anschlüsse','Links Daten (7-polig), rechts Strom (15-polig).']]},
+ssd:{name:'SATA-SSD',engl:'Solid state drive',kat:1,kurz:'Speichert Daten dauerhaft in Flash-Chips, ohne bewegliche Teile, angeschlossen über SATA.',
+  text:'Im Innern steckt nur eine kleine Platine. Gegenüber einer Festplatte ist die SSD lautlos, stoßfest und beim Zugriff rund hundertmal schneller.',
+  daten:[['Art','nichtflüchtiger Speicher'],['Kapazität','1 TB'],['Lesen','rund 560 MB/s'],['Zugriffszeit','etwa 0,1 ms'],['Versorgung','nur 5 V']],
+  aus:'Zwei Schrauben an der Unterseite lösen und die SSD nach vorne herausziehen.',
+  req:['kabelsata','kabelsatastrom'],pull:[0,0,18],ex:[22,7,44],slot:[63,6],view:[24,42],offen:'Deckel abnehmen',
+  details:[[[10.7,7.9,13.1],'Controller','Kleiner Prozessor, der die Speicherzellen verwaltet.','i'],[[10.5,7.9,10.6],'NAND-Flash','Zwei Chips mit je 512 GB.','i'],[[13.2,7.9,13.1],'DRAM-Cache','Beschleunigt die Adressverwaltung.','i'],[[12.4,7.9,15.7],'SATA-Anschlüsse','Dieselben Stecker wie bei der Festplatte.']]},
+dvd:{name:'DVD-Laufwerk',engl:'Optical drive',kat:2,kurz:'Liest und beschreibt optische Datenträger mit einem Laser.',
+  text:'Der Laser tastet winzige Vertiefungen auf der Scheibe ab. In neuen PCs fehlt das Laufwerk meist, in Industrie und Verwaltung begegnet es einem aber noch oft.',
+  daten:[['EVA','Ein- und Ausgabe'],['Kapazität DVD','4,7 GB'],['Laser','rot, 650 nm'],['Schnittstelle','SATA']],
+  aus:'Zwei Schrauben an der Seite lösen und das Laufwerk nach vorne aus dem Schacht schieben.',
+  req:['kabelsata','kabelsatastrom'],pull:[24,0,0],ex:[24,5,0],slot:[61,25],view:[40,38],offen:'Deckel abnehmen',
+  details:[[[16,41.4,10.5],'DVD','Die Datenspur verläuft spiralförmig von innen nach außen.','i'],[[13.6,41.7,8.8],'Antriebsspindel','Dreht die Scheibe.','i'],[[6,40.9,8.7],'Laserkopf','Fährt auf zwei Schienen unter der Scheibe entlang.','i'],[[23.7,41,6],'Auswurftaste','Klemmt die Schublade, hilft eine Büroklammer im Notauswurfloch.']]},
+luefterfront:{name:'Gehäuselüfter vorne',gruppe:'luefter',engl:'Case fans (intake)',kat:3,kurz:'Befördert Luft durch das Gehäuse, damit sich die Wärme nicht staut.',
+  text:'Die beiden vorderen Lüfter saugen kühle Raumluft an und blasen sie über Laufwerke und Grafikkarte. Warme Luft verlässt das Gehäuse hinten.',
+  daten:[['Größe','2 × 120 mm'],['Spannung','12 V'],['Richtung','von außen nach innen']],
+  aus:'Frontblende abnehmen, je vier Schrauben von vorne lösen und die Lüfter innen festhalten.',
+  req:['front'],pull:[-1,0,16],ex:[19,0,0],slot:[59,49],rot:[['z',90]],view:[-60,12],
+  details:[[[18.4,30.5,8.5],'Lüfter oben','Kühlt Grafikkarte und Prozessor.'],[[18.4,17.5,8.5],'Lüfter unten','Kühlt Laufwerke und Grafikkarte.']]},
+netzteil:{name:'Netzteil',engl:'Power supply unit, PSU',kat:4,kurz:'Wandelt 230 V Wechselspannung in 12 V, 5 V und 3,3 V Gleichspannung um.',
+  text:'Ein Schaltnetzteil richtet die Netzspannung gleich, zerhackt sie mit rund 100 kHz und transformiert sie dann herunter. Durch die hohe Frequenz genügt ein sehr kleiner Transformator.',
+  daten:[['Eingang','230 V~, 50 Hz'],['Leistung','650 W'],['Wirkungsgrad','bis etwa 92 % (80 PLUS Gold)'],['Schutz','Überstrom, Überspannung, Kurzschluss']],
+  warn:'Ein echtes Netzteil niemals öffnen! Die Kondensatoren können auch ausgesteckt noch bis zu 400 V Gleichspannung führen. Hier im Modell ist der Blick hinein ungefährlich.',
+  aus:'Alle Kabel abziehen, vier Schrauben an der Rückseite lösen und das Netzteil dabei festhalten. Dann ins Gehäuse schieben und herausnehmen.',
+  req:['kabel24','kabeleps','kabelpcie','kabelsatastrom'],pull:[1,0,20],ex:[-31,0,-4],slot:[36,8],irot:[['x',180]],view:[24,40],offen:'Im Modell öffnen',
+  details:[[NP(2.2,3,2.4),'Netzfilter','Ringkerndrossel und Kondensatoren halten Störungen vom Stromnetz fern.','i'],[NP(2.3,9.6,4.3),'Zwischenkreis-Kondensator','390 µF, 420 V. Speichert die gleichgerichtete Spannung. Lebensgefährlich!','i'],[NP(4.4,7,4),'Schalttransistoren am Kühlblech','Zerhacken die Gleichspannung mit rund 100 kHz.','i'],[NP(6.7,7.4,3.4),'Transformator','Setzt die Spannung herab und trennt Netz und Kleinspannung sicher voneinander.','i'],[NP(9,8.5,4),'Gleichrichter am Kühlblech','Machen aus der Wechselspannung wieder Gleichspannung.','i'],[NP(11.2,4,1.7),'Speicherdrossel','Glättet den Ausgangsstrom.','i'],[NP(11.3,9.7,2.7),'Ausgangskondensatoren','Glätten die Ausgangsspannung.','i'],[[-21.1,6.9,4],'Netzanschluss C14 und Schalter','Hier wird das Netzkabel eingesteckt. 0 = aus, I = ein.'],[[-6.3,7.9,6],'Modulare Anschlüsse','Nur die Kabel einstecken, die wirklich gebraucht werden.']]},
+gehaeuse:{name:'Gehäuse',engl:'Case, chassis',kat:4,kurz:'Trägt alle Bauteile, schützt sie und schirmt elektromagnetische Störungen ab.',
+  text:'Der Stahlrahmen ist mit dem Schutzleiter verbunden. Wer das blanke Metall berührt, entlädt sich und schützt so die Elektronik. Das Gehäuse bleibt beim Zerlegen auf dem Tisch stehen.',
+  daten:[['Bauform','Midi-Tower'],['Passend für','ATX, Micro-ATX, Mini-ITX'],['Schutzklasse','I (Schutzleiter am Gehäuse)']],
+  aus:'Bleibt stehen. Alle anderen Teile werden daraus ausgebaut.',req:[],fest:1,pull:[0,0,0],ex:[0,0,0],slot:[0,0],view:[32,16],
+  details:[[[-8,28,.2],'Mainboardträger','Blech mit Abstandsbolzen. Ohne die Bolzen gäbe es einen Kurzschluss.'],[[-20.3,42.6,.5],'Abstandsbolzen','Halten das Mainboard etwa 6 mm vom Blech entfernt.'],[[12,10.6,9],'Laufwerkskäfig','Für 3,5- und 2,5-Zoll-Laufwerke.'],[[12,39.4,9],'5,25-Zoll-Schacht','Für das optische Laufwerk.'],[[-21.3,18,7],'Slotbleche','Abdeckungen für Erweiterungskarten.'],[[17,46.4,9],'Einschalttaster','Ein einfacher Taster, kein Schalter: Er gibt dem Mainboard nur ein Signal.'],[[13,46.2,8],'Frontanschlüsse','USB-A, USB-C, Mikrofon und Kopfhörer.']]}
+};
+for(const k in INFO){const i=INFO[k];if(i.kopie){const o=INFO[i.kopie];const dx=1.9;INFO[k]={...o,...i,details:o.details.map(([p,...r])=>[[p[0]+dx,p[1],p[2]],...r])}}}
+/* Reihenfolge für "Nächster Schritt" und "Alles ausbauen" */
+const FOLGE=['netzkabel','seitenwand','front','kabelpcie','gpu','kabel24','kabeleps','kabelsata','kabelsatastrom','kabelfront','cpuluefter','kuehler','wlp','cpu','ram1','ram2','m2','batterie','luefterhinten','mainboard','ioblende','hdd','ssd','dvd','luefterfront','netzteil'];
+/* Was wäre, wenn dieses Teil fehlt? (erste zutreffende Zeile zählt) */
+const STARTTEST=[
+  [['netzteil','netzkabel','kabel24','mainboard'],'Nichts passiert.','Ohne Stromversorgung und Mainboard reagiert der PC gar nicht auf den Taster.'],
+  [['kabelfront'],'Nichts passiert.','Der Einschalttaster ist nicht mit dem Mainboard verbunden. Tipp aus der Praxis: Die zwei PWR-Stifte kurz überbrücken.'],
+  [['cpu','kabeleps'],'Die Lüfter laufen an, der Bildschirm bleibt schwarz.','Ohne Prozessor oder dessen Stromversorgung kann kein Befehl ausgeführt werden. Oft leuchtet die Diagnose-LED „CPU“.'],
+  [['ram'],'Der PC piept oder die Diagnose-LED „DRAM“ leuchtet.','Ohne Arbeitsspeicher bricht der Selbsttest (POST) sofort ab.'],
+  [['kuehler','wlp','cpuluefter'],'Der PC startet, wird aber in Sekunden zu heiß.','Die CPU drosselt sich und schaltet zum Schutz ab. Niemals ausprobieren!'],
+  [['gpu','kabelpcie'],'Der PC startet, aber der Monitor an der Grafikkarte bleibt dunkel.','Hat die CPU eine eigene Grafikeinheit, funktioniert der Monitor am Mainboard-Anschluss.'],
+  [['m2'],'Meldung: „No bootable device“.','Auf der M.2-SSD liegt das Betriebssystem. Das UEFI startet, findet aber kein Windows oder Linux.'],
+  [['batterie'],'Der PC startet, aber Datum und Uhrzeit sind falsch.','Ohne Knopfzelle läuft die Uhr nach dem Ausstecken nicht weiter.'],
+  [['hdd','ssd','dvd','kabelsata','kabelsatastrom'],'Der PC startet, aber Laufwerke fehlen.','Das Betriebssystem auf der M.2-SSD läuft. Im Explorer fehlen die abgeklemmten Laufwerke.'],
+  [['luefterhinten','luefterfront'],'Der PC startet, wird aber wärmer und lauter.','Ohne Luftstrom staut sich die Wärme, die übrigen Lüfter drehen schneller.'],
+  [['seitenwand','front','ioblende'],'Der PC startet.','Er sollte so aber nicht betrieben werden: kein Berührungsschutz, mehr Staub, gestörter Luftstrom.']];
+/* ============================================================
+   4  ANWENDUNG
+   ============================================================ */
+const $=s=>document.querySelector(s), ruhig=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* aufgewickelte Kabel für die Ablage */
+function coil(id,cols,ends,r=.1,rows=1){const g=new Geo(),n=cols.length/rows;cols.forEach((m,i)=>{const k=i%n-(n-1)/2,rw=Math.floor(i/n),p=[],R=4.1+k*Math.min(.2,2/n);
+    p.push([R,.55+rw*.22,-6.2]);p.push([R,.5+rw*.22,-4]);for(let a=0;a<=44;a++){const t=a/44*Math.PI*4.5;p.push([Math.cos(t)*(R+a*.006),.3+rw*.22+a*.022+(a%22)*.004,Math.sin(t)*(R+a*.006)])}
+    p.push([-1.5,1.3+rw*.22,R+.2]);p.push([-5.2,1.2+rw*.22,R+.1]);g.tube(spline(p,3),r,m,6)});
+  const w=Math.max(1.1,Math.min(2.6,n*.24));g.box(4.1,.6,-6.5,w,1,1.5,ends[0],.08);g.box(-5.6,1.25,4.2,1.5,1,w,ends[1],.08);const p=byId[id];p.alt=g;p.altC=mul(add(g.min,g.max),.5);p.altS=sub(g.max,g.min)}
+coil('kabel24',cc('ookrkrksvyyoobkgkkkwrrrk'),[C.white,C.black],.085,2);coil('kabeleps',cc('yyyykkkk'),[C.black,C.black],.1,2);coil('kabelpcie',cc('yyykkkkk'),[C.black,C.black],.1,2);
+coil('kabelsata',cc('rrrr'),[C.red,C.red],.12);coil('kabelsatastrom',cc('okrky'),[C.black,C.black],.11);coil('kabelfront',cc('rwgwbwyk'),[C.black,C.black],.07);
+/* Werkzeugspur: alles auf die Grafikkarte laden */
+uploadAtlas();
+for(const p of parts){Object.assign(p,INFO[p.id]);p.qname=p.qname||p.name;p.gruppe=p.gruppe||p.id;for(const s of p.subs)s.mesh=upload(s.g);if(p.alt)p.alt=upload(p.alt);
+  p.q=qRot(p.rot);p.iq=qRot(p.irot);p.a=0;p.ziel=0;p.schr=p.subs.filter(s=>s.screw).length;
+  const alt=p.altC,c=alt?p.altC:p.c,h=mul(alt?p.altS:p.size,.5);let lo=1e9,x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;const M=mQ(alt?[0,0,0,1]:p.q);for(let i=0;i<8;i++){const v=td(M,[i&1?h[0]:-h[0],i&2?h[1]:-h[1],i&4?h[2]:-h[2]]);lo=Math.min(lo,v[1]);x0=Math.min(x0,v[0]);x1=Math.max(x1,v[0]);z0=Math.min(z0,v[2]);z1=Math.max(z1,v[2])}
+  p.ablage=[p.slot[0],FLOOR+.02-lo+(p.id==='wlp'?.3:0),p.slot[1]];p.flaeche=[p.slot[0]+x0,p.slot[1]+z0,p.slot[0]+x1,p.slot[1]+z1]}
+const worldMesh=upload(world);
+/* ---------- Zustand ---------- */
+const Z={modus:'zerlegen',wahl:null,einzel:null,offen:0,offenZiel:0,punkt:-1,ex:0,exZiel:0,an:true,entladen:false,esd:false,kabelZeigen:false,namen:innerWidth>600,block:[],hover:null,film:null,drehung:0};
+const beweglich=parts.filter(p=>!p.fest), P=id=>byId[id], drin=p=>p.ziel===0;
+const vorbereitet=()=>!Z.an&&!drin(P('netzkabel'))&&Z.entladen&&Z.esd;
+function hindernis(p){if(drin(p)){const o=p.req.map(P).filter(drin);return o}return beweglich.filter(q=>q.req.includes(p.id)&&!drin(q))}
+const KURZWEG={z:'zerlegen'};
+function bewege(p,ziel){if(p.fest)return;p.ziel=ziel;if(ruhig)p.a=ziel;wach();}
+/* ---------- Lage eines Bauteils ---------- */
+const v0=[0,0,0];
+function pose(p){const c=p.c;let pos=c,q=[0,0,0,1],s=1,alt=false;const a=p.a;
+  if(a>0){const zug=ease(clamp((a-.18)/.27)),flug=ease(clamp((a-.42)/.58)),start=add(c,mul(p.pull,zug));pos=mix3(start,p.ablage,flug);pos[1]+=Math.sin(flug*Math.PI)*16;q=slerp(q,p.q,flug);
+    if(p.alt){alt=a>.72;s=alt?mix(.3,1,clamp((a-.72)/.24)):mix(1,.3,clamp((a-.5)/.22));if(alt)q=[0,0,0,1]}}
+  else if(Z.ex>0)pos=add(c,mul(p.ex,Z.ex));
+  return{pos,q,s,alt}}
+const einsM=p=>about(p.c,p.iq,p.c);
+function subM(p,s,M,innen){const o=s;let L=null;const mal=m=>L=L?mm(L,m):m;
+  if(o.open&&innen&&Z.offen>0){const t=mul(o.open,ease(Z.offen));mal(mT(...t))}
+  if(o.spin){let w=0;if(o.on&&Z.an&&!innen&&p.a===0)w=Z.drehung;else if(o.onPart&&innen&&Z.offen>.5)w=Z.drehung*.35;if(w)mal(about(o.spin.c,qAxis(o.spin.d,w),o.spin.c))}
+  if(o.hinge){const t=ease(clamp(P(o.hinge.by).a/.18));if(t&&!innen)mal(about(o.hinge.o,qAxis(o.hinge.a,o.hinge.deg*t),o.hinge.o))}
+  if(o.screw&&p.a>0&&!innen){const t=clamp(p.a/.18),g=1-clamp((t-.6)/.4);if(g<=0)return null;mal(about(o.screw.c,qAxis(o.screw.d,-t*900),add(o.screw.c,mul(o.screw.d,t*3.2)),Math.max(g,.01)))}
+  return L?mm(M,L):M}
+function szene(){const l=[];
+  if(Z.einzel){const p=Z.einzel,M=einsM(p);for(const s of p.subs){if(s.extra)continue;const m=subM(p,s,M,true);if(m)l.push({...s.mesh,M:m,alpha:s.alpha||1,id:p.n,glow:1,p})}return l}
+  for(const p of parts){if(Z.ex>.12&&p.kat===5&&!Z.kabelZeigen)continue;const{pos,q,s,alt}=pose(p);
+    if(alt){l.push({...p.alt,M:about(p.altC,q,pos,s),alpha:1,id:p.n,glow:0,p});continue}
+    const M=p.a===0&&Z.ex===0?ID:about(p.c,q,pos,s);for(const u of p.subs){if(u.extra&&p.a<.6)continue;const m=subM(p,u,M,false);if(m)l.push({...u.mesh,M:m,alpha:u.alpha||1,id:p.n,glow:Z.an?1:.12,p})}}
+  l.reverse();l.push({...worldMesh,M:ID,alpha:1,id:0,glow:0});   // Tisch zuletzt: spart verdeckte Bildpunkte
+  return l}
+/* ---------- Kamera ---------- */
+const FOV=30*Math.PI/180, K={t:[0,20,10],yaw:.5,pit:.28,d:120},KZ={...K};
+const SICHT={gehaeuse:{t:[-2,21,12],yaw:.5,pit:.24,d:112},tisch:{t:[0,3,25],yaw:0,pit:.88,d:212},explosion:{t:[0,21,30],yaw:.72,pit:.3,d:200}};
+function fahre(v,sofort){Object.assign(KZ,{...v});const asp=cv.clientWidth/cv.clientHeight;KZ.d=v.d*Math.max(1,1.38/asp);while(KZ.yaw-K.yaw>Math.PI)K.yaw+=2*Math.PI;while(K.yaw-KZ.yaw>Math.PI)K.yaw-=2*Math.PI;if(sofort||ruhig)Object.assign(K,KZ);wach()}
+function kamera(){const e=add(K.t,mul([Math.sin(K.yaw)*Math.cos(K.pit),Math.sin(K.pit),Math.cos(K.yaw)*Math.cos(K.pit)],K.d));const n=Math.max(1,K.d*.08),f=K.d+420;return{eye:e,V:look(e,K.t),P:persp(FOV,cv.clientWidth/cv.clientHeight,n,f),n,f}}
+function aufSchirm(cam,p){const v=tp(cam.V,p),w=-v[2];return[(cam.P[0]*v[0]/w*.5+.5)*cv.clientWidth,(.5-cam.P[5]*v[1]/w*.5)*cv.clientHeight,w]}
+/* ---------- Bildschleife ---------- */
+let laeuft=false,letzte=0,lst=[],cam=null,langsam=0;const BG=[.873,.888,.892];
+let aktiv=0,dauer=20,schattenKey='',nurLuefter=false;
+function wach(leise){if(!leise)aktiv=performance.now()+220;if(!laeuft){laeuft=true;letzte=performance.now();requestAnimationFrame(bild)}}
+function bild(t){if(nurLuefter&&t-letzte<30&&t>=aktiv){requestAnimationFrame(bild);return}const roh=t-letzte,dt=Math.min(.12,Math.max(0,roh/1000));letzte=t;let weiter=false;
+  if(!fein&&!nurLuefter&&roh>4&&roh<250){dauer=mix(dauer,roh,.12);if(++langsam>12){if(dauer>36&&stufe>.75){stufe*=.88;langsam=0;dauer=26}else if(dauer>60&&quality){quality=0;langsam=0;dauer=30}else if(dauer<19&&stufe<1.5){stufe*=1.1;langsam=0;dauer=24}}}
+  for(const p of beweglich)if(p.a!==p.ziel){const v=dt/(p.schr?1.9:1.55);p.a=p.ziel>p.a?Math.min(p.ziel,p.a+v):Math.max(p.ziel,p.a-v);if(Math.abs(p.a-p.ziel)<1e-4)p.a=p.ziel;weiter=true}
+  for(const[k,z,v]of[['ex','exZiel',1.3],['offen','offenZiel',1.2]])if(Z[k]!==Z[z]){Z[k]=ruhig?Z[z]:Z[z]>Z[k]?Math.min(Z[z],Z[k]+dt*v):Math.max(Z[z],Z[k]-dt*v);weiter=true}
+  const f=1-Math.exp(-dt*7);let rest=0;for(const k of['yaw','pit','d']){const d=KZ[k]-K[k];K[k]+=d*f;rest+=Math.abs(d)/(k==='d'?100:1)}K.t=K.t.map((v,i)=>{const d=KZ.t[i]-v;rest+=Math.abs(d)/50;return v+d*f});if(rest>.0008)weiter=true;else Object.assign(K,KZ);
+  nurLuefter=!weiter;if(t<aktiv)weiter=true;
+  if(!ruhig&&((Z.an&&!Z.einzel)||(Z.einzel&&Z.offen>.5&&Z.einzel.subs.some(s=>s.onPart)))){Z.drehung=(Z.drehung+dt*900)%36000;weiter=true}
+  else nurLuefter=false;
+  fein=!weiter;resize();cam=kamera();lst=szene();
+  const e=Z.einzel;const mark=d=>{if(!d.p||e)return 0;if(Z.block.includes(d.p))return'block';if(Z.wahl===d.p)return'sel';if(Z.hover===d.p)return'hover';return 0};
+  const key=[e?e.id:'',Z.ex,Z.offen,Z.kabelZeigen,...parts.map(p=>p.a)].join();render(lst,cam,BG,{shadowDirty:key!==schattenKey,center:e?e.c:[0,14,20],radius:e?Math.max(5,len(e.size)*.75+(e.offen?8:0)):98,mark});schattenKey=key;
+  marken();if(weiter)requestAnimationFrame(bild);else laeuft=false}
+/* ---------- Beschriftung im Bild ---------- */
+const mk=$('#marken'),ln=$('#linien');let mkArt='';
+function marken(){const W_=cv.clientWidth,H=cv.clientHeight;
+  if(Z.einzel){const p=Z.einzel,M=einsM(p),art='e'+p.id;if(mkArt!==art){mkArt=art;ln.innerHTML='';mk.innerHTML='';p.details.forEach((d,i)=>{const b=document.createElement('button');b.className='punkt';b.innerHTML=(i+1)+'<span>'+d[1]+'</span>';b.setAttribute('aria-label',d[1]);b.onclick=()=>punkt(i);mk.append(b)})}
+    const mit=tp(M,p.c),zu=norm(sub(cam.eye,mit));const mv=p.subs.find(s=>s.open)?.open||v0;
+    p.details.forEach((d,i)=>{let q=d[0];if(d[3]==='d')q=add(q,mul(mv,ease(Z.offen)));const w=tp(M,q),s=aufSchirm(cam,w),b=mk.children[i];b.style.transform=`translate(${s[0].toFixed(1)}px,${s[1].toFixed(1)}px)`;b.classList.toggle('an',i===Z.punkt);
+      const inn=d[3]==='i'&&Z.offen<.6;b.hidden=inn;b.classList.toggle('links',s[0]>W_*.62)});return}
+  if(Z.modus==='explosion'&&Z.namen&&Z.ex>.5){const da=parts.filter(p=>p.kat!==5||Z.kabelZeigen);const art='x'+da.length;if(mkArt!==art){mkArt=art;mk.innerHTML='';ln.innerHTML='';for(const p of da){const b=document.createElement('button');b.className='name';b.textContent=p.name;b.onclick=()=>waehle(p);mk.append(b);b._w=b.offsetWidth;b._h=b.offsetHeight;ln.append(document.createElementNS('http://www.w3.org/2000/svg','line'))}for(const p of da){const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('r',3.5);ln.append(c)}}
+    // Beschriftung in zwei Spalten links und rechts, wie in einer technischen Zeichnung
+    const l=da.map((p,i)=>{const s=aufSchirm(cam,p.fest?[17,44,2]:pose(p).pos);return{p,b:mk.children[i],i,x:s[0],y:s[1]}}).sort((a,b)=>a.x-b.x),halb=Math.ceil(l.length/2);
+    [l.slice(0,halb),l.slice(halb)].forEach((sp,re)=>{sp.sort((a,b)=>a.y-b.y);const oben=12,unten=H-lei.offsetHeight-24,h=Math.min(38,(unten-oben)/sp.length);let y=oben;const ys=sp.map(o=>y=Math.max(y+(y===oben?0:h),o.y-14));let max=unten-h;for(let k=ys.length-1;k>=0;k--){ys[k]=Math.min(ys[k],max);max=ys[k]-h}
+      sp.forEach((o,k)=>{const x=re?W_-o.b._w-12:12;o.b.style.transform=`translate(${x}px,${ys[k].toFixed(1)}px)`;o.b.classList.toggle('an',Z.wahl===o.p);const L=ln.children[o.i];L.setAttribute('x1',o.x);L.setAttribute('y1',o.y);L.setAttribute('x2',re?x:x+o.b._w);L.setAttribute('y2',ys[k]+o.b._h/2);const c=ln.children[o.i+da.length];c.setAttribute('cx',o.x);c.setAttribute('cy',o.y)})});return}
+  if(mkArt){mkArt='';mk.innerHTML='';ln.innerHTML=''}}
+/* ---------- Auswählen, ausbauen, einbauen ---------- */
+const melde=s=>s;let sperr=null;
+function waehle(p){if(Z.film)return;Z.block=[];sperr=null;Z.wahl=p;if(Z.einzel)einzel(null,true);zeige();wach()}
+function sperrInfo(p){if(p.id==='seitenwand'&&drin(p)&&!vorbereitet())return{vor:true,teile:[]};if(p.id==='netzkabel'&&drin(p)&&Z.an)return{vor:true,teile:[]};const h=hindernis(p);return h.length?{teile:h}:null}
+function wechsle(p){if(p.fest||Z.modus!=='zerlegen'||Z.film)return;const s=sperrInfo(p);Z.wahl=p;if(s){sperr=s;Z.block=s.teile;zeige();wach();return}
+  sperr=null;Z.block=[];const raus=drin(p);bewege(p,raus?1:0);if(p.id==='netzkabel'&&!raus){Z.entladen=Z.esd=false}zeige()}
+function einzel(p,still){Z.einzel=p;Z.offen=Z.offenZiel=0;Z.punkt=-1;Z.hover=null;$('#tipp').hidden=true;if(p){Z.block=[];sperr=null;Z.vorher={...KZ,asp:1};const[y,pi]=p.view||[25,25];const r=len(p.size)/2;Object.assign(K,{t:p.c,yaw:(y-35)*Math.PI/180,pit:pi*Math.PI/180,d:r*5.2});fahre({t:p.c,yaw:y*Math.PI/180,pit:pi*Math.PI/180,d:r*4.15})}else if(Z.vorher){Object.assign(KZ,Z.vorher);Object.assign(K,KZ)}if(!still)zeige();leiste();wach()}
+function oeffne(z){if(Z.offenZiel===z)return;Z.offenZiel=z;const p=Z.einzel,mv=p.subs.find(s=>s.open).open,h=mul(td(mQ(p.iq),mv),.34);KZ.d*=z?1.3:1/1.3;KZ.t=add(KZ.t,mul(h,z?1:-1))}
+function punkt(i){Z.punkt=Z.punkt===i?-1:i;const p=Z.einzel;if(Z.punkt>=0&&p.details[i][3]==='i')oeffne(1);zeige();const b=$('.einzel [aria-current=true]');if(b)b.scrollIntoView({block:'nearest'});wach()}
+/* ---------- Automatisch alles aus- oder einbauen ---------- */
+function film(ziel){if(Z.film){clearInterval(Z.film);Z.film=null;zeige();leiste();return}
+  const l=(ziel?FOLGE:[...FOLGE].reverse()).map(P).filter(p=>p.ziel!==ziel);if(!l.length)return;if(ziel){Z.an=false;Z.entladen=Z.esd=true}else{Z.entladen=Z.esd=false}Z.einzel=null;Z.block=[];sperr=null;Z.wahl=null;fahre(SICHT.tisch);
+  const schritt=()=>{const p=l.shift();if(!p){clearInterval(Z.film);Z.film=null;Z.wahl=null;zeige();leiste();return}Z.wahl=p;bewege(p,ziel);zeige()};Z.film=setInterval(schritt,ruhig?80:900);schritt();leiste()}
+function naechster(){const p=FOLGE.map(P).find(drin);if(!p)return;if(p.id==='netzkabel'||(p.id==='seitenwand'&&!vorbereitet())){Z.wahl=null;sperr=null;Z.block=[];zeige();wach();return}waehle(p)}
+/* ---------- Infospalte ---------- */
+const inf=$('#info'), esc=s=>s;
+const knopf=(k,t,kl,dis)=>`<button class="${kl}" data-tu="${k}"${dis?' disabled':''}>${t}</button>`;
+function daten(p){return'<dl>'+p.daten.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')+'</dl>'}
+function vorbereitung(){const s=[[!Z.an,'PC herunterfahren','Über das Betriebssystem ausschalten, nicht über den Taster.','aus','Herunterfahren'],[!drin(P('netzkabel')),'Netzkabel ziehen','Schalter am Netzteil auf 0, dann das Kabel abziehen.','kabel','Netzkabel ziehen'],[Z.entladen,'Restladung abbauen','Einschalttaster etwa 5 Sekunden gedrückt halten. So entladen sich die Kondensatoren auf dem Mainboard.','entladen','Taster drücken'],[Z.esd,'Vor Entladung schützen','ESD-Armband anlegen und erden. Schon ein nicht spürbarer Funke kann Chips zerstören.','esd','Armband anlegen']];const j=s.findIndex(x=>!x[0]);
+  return'<ol class="schritte">'+s.map(([f,n,t,k,b],i)=>`<li class="${f?'fertig':i===j?'':'spaeter'}"><div><b>${n}</b>${i===j?`<p>${t}</p>`+knopf(k,b,'haupt'):''}</div></li>`).join('')+'</ol>'}
+function zeige(){liste();stand();if(Z.modus==='quiz'&&!Z.einzel){quizZeigen();return}
+  const p=Z.einzel||Z.wahl;let h='';
+  if(Z.einzel){h=`<button class="link" data-tu="zurueck">Zurück zur Übersicht</button><h2 style="margin-top:12px">${p.name}</h2><p class="engl" lang="en">${p.engl}</p>`;if(p.warn)h+=`<p class="warn">${p.warn}</p>`;
+    if(p.offen)h+='<div class="tun">'+knopf('oeffnen',Z.offenZiel?'Wieder schließen':p.offen,'haupt')+'</div>';
+    h+='<ol class="einzel">'+p.details.map((d,i)=>`<li><button data-punkt="${i}" aria-current="${i===Z.punkt}"><em>${i+1}</em><b>${d[1]}</b><small>${d[2]}</small></button></li>`).join('')+'</ol>'}
+  else if(!p){if(Z.modus==='explosion')h=`<h2>Alle Bauteile auf einen Blick</h2><p class="kurz">Der Regler unten zieht den PC auseinander. Ein Klick auf ein Bauteil zeigt, was es kann.</p><h3>Bedienung</h3>${bedienung()}`;
+    else if(!vorbereitet()&&drin(P('seitenwand')))h=`<h2>Erst sichern, dann schrauben</h2><p class="kurz">Der PC läuft${Z.an?'':' nicht mehr'}. Vor dem Öffnen sind diese vier Schritte Pflicht.</p>${vorbereitung()}${!Z.an&&beweglich.every(drin)?'<div class="tun">'+knopf('ein','Doch wieder einschalten','neben')+'</div>':''}<h3>Bedienung</h3>${bedienung()}`;
+    else{const alle=beweglich.every(q=>!drin(q)),keins=beweglich.every(drin);h=alle?`<h2>Komplett zerlegt</h2><p class="kurz">Alle ${beweglich.length} Teile liegen auf der Matte. Jetzt rückwärts: ein Bauteil anklicken und wieder einbauen.</p><div class="tun">${knopf('quiz','Wissen im Quiz testen','haupt')}</div>`:`<h2>Bauteil auswählen</h2><p class="kurz">Ein Teil im Modell oder in der Liste anklicken. Doppelklick baut es direkt aus oder ein.</p><div class="tun">${knopf('naechster','Nächstes Teil zeigen','haupt')}</div>`;h+=starttest()}}
+  else{const raus=!drin(p);h=`<h2>${p.name}</h2><p class="engl" lang="en">${p.engl}</p><p class="kurz">${p.kurz}</p>`;
+    if(sperr){h+=`<div class="sperre">${sperr.vor?'Zuerst den PC sicher vorbereiten.<br><button data-tu="vorb">Zu den Sicherheitsschritten</button>':(raus?'Vorher wieder einbauen:':'Vorher ausbauen:')+'<ul>'+sperr.teile.map(t=>`<li><button data-teil="${t.id}">${t.name}</button></li>`).join('')+'</ul>'}</div>`}
+    h+='<div class="tun">'+(Z.modus==='zerlegen'&&!p.fest?knopf('wechsel',raus?'Einbauen':'Ausbauen','haupt',!!Z.film):'')+knopf('einzel','Genau ansehen','neben',!!Z.film)+'</div>';
+    if(!p.fest)h+=`<h3>${raus?'So wurde es ausgebaut':'So geht der Ausbau'}</h3><p>${p.aus}</p>`+(p.schr?`<p class="engl">Schrauben im Modell: ${p.schr}</p>`:'');
+    h+=`<h3>Gut zu wissen</h3><p>${p.text}</p>`;if(p.warn)h+=`<p class="warn">${p.warn}</p>`;h+='<h3>Typische Kenndaten</h3>'+daten(p);if(Z.modus==='zerlegen'&&!Z.an)h+=starttest()}
+  const o=inf.dataset.fuer,n=(Z.einzel?'e':'')+(p?p.id:'');const sc=inf.scrollTop;inf.innerHTML=h;inf.dataset.fuer=n;inf.scrollTop=o===n?sc:0}
+const bedienung=()=>'<dl><dt>Drehen</dt><dd>ziehen</dd><dt>Zoomen</dt><dd>Mausrad oder zwei Finger</dd><dt>Verschieben</dt><dd>rechte Maustaste oder zwei Finger</dd><dt>Auswählen</dt><dd>anklicken oder antippen</dd></dl>';
+let testOffen=false;
+function starttest(){const alles=beweglich.filter(p=>p.id!=='netzkabel').every(drin);if(Z.an)return'';if(alles)return`<h3>Funktionsprüfung</h3><p>Der PC ist vollständig zusammengebaut.</p><div class="tun">${knopf('ein','Netzkabel anschließen und einschalten','haupt')}</div>`;
+  if(!testOffen)return`<h3>Gedankenexperiment</h3><p>Was würde geschehen, wenn der PC in diesem Zustand Strom bekäme und eingeschaltet würde?</p><div class="tun">${knopf('test','Auflösen','neben')}</div>`;
+  const f=id=>id==='ram'?(!drin(P('ram1'))&&!drin(P('ram2'))):(id!=='netzkabel'&&!drin(P(id)));let r=STARTTEST.find(([t])=>t.some(f)),wer=r?r[0].filter(f).map(i=>i==='ram'?'Arbeitsspeicher':P(i).name):[];
+  if(!r){r=[0,'Der PC startet, hat aber nur die Hälfte des Arbeitsspeichers.','Ein RAM-Modul genügt zum Starten. Es fehlt dann der Dual-Channel-Betrieb, die Datenrate halbiert sich.'];wer=['ein RAM-Modul']}
+  return`<h3>Gedankenexperiment</h3><p><b>${r[1]}</b></p><p>${r[2]}</p><p class="engl">Entscheidend fehlt: ${wer.join(', ')}</p>`}
+inf.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.teil)return waehle(P(b.dataset.teil));if(b.dataset.punkt)return punkt(+b.dataset.punkt);const t=b.dataset.tu;if(!t)return;
+  ({aus(){Z.an=false},kabel(){bewege(P('netzkabel'),1)},entladen(){Z.entladen=true},esd(){Z.esd=true;fahre(SICHT.gehaeuse)},vorb(){Z.wahl=null;Z.block=[];sperr=null},wechsel(){testOffen=false;wechsle(Z.wahl)},einzel(){einzel(Z.wahl)},zurueck(){einzel(null)},oeffnen(){oeffne(Z.offenZiel?0:1);Z.punkt=-1},naechster,quiz(){modus('quiz')},test(){testOffen=true},
+    ein(){bewege(P('netzkabel'),0);Z.wahl=null;Z.entladen=Z.esd=false;Z.an=true;fahre(SICHT.gehaeuse)},weiter:quizWeiter,start0(){quizStart(0)},start1(){quizStart(1)},quizneu(){Q=null}}[t]||(()=>{}))();if(!['wechsel','einzel','naechster','quiz','weiter','start0','start1'].includes(t))zeige();if(t==='zurueck'||t==='ein')leiste();wach()});
+inf.addEventListener('click',e=>{const b=e.target.closest('[data-antwort]');if(b)quizAntwort(P(b.dataset.antwort))});
+/* ---------- Liste, Kopfzeile, Werkzeugleiste ---------- */
+const li=$('#liste');KAT.forEach((k,i)=>{const h=document.createElement('h2');h.textContent=k;li.append(h);for(const p of [...parts].filter(p=>p.kat===i)){const b=document.createElement('button');b.innerHTML='<i></i>'+p.name;b.onclick=()=>{if(Z.modus==='quiz'&&Q&&!Q.ende)return;waehle(p)};b.ondblclick=()=>wechsle(p);p.knopf=b;li.append(b)}});li.insertAdjacentHTML('beforeend','<div class="legende"><span><i></i>eingebaut</span><span class="raus"><i></i>ausgebaut</span></div>');
+function liste(){const q=Z.modus==='quiz';document.body.classList.toggle('fragt',!!(q&&Q&&!Q.ende));for(const p of parts){p.knopf.className=drin(p)?'':'raus';p.knopf.setAttribute('aria-current',(Z.einzel||Z.wahl)===p)}}
+function stand(){$('#stand').textContent=Z.modus==='quiz'?'':`${beweglich.filter(p=>!drin(p)).length} von ${beweglich.length} Teilen ausgebaut`}
+const lei=$('#leiste');
+function leiste(){let h='';if(Z.einzel)h='';else{if(Z.modus==='explosion')h=`<label class="kl">Auseinanderziehen<input id="exr" type="range" min="0" max="100" value="${Math.round(Z.exZiel*100)}"></label><label class="kl"><input id="nam" type="checkbox"${Z.namen?' checked':''}>Namen</label><label class="kl"><input id="kab" type="checkbox"${Z.kabelZeigen?' checked':''}>Kabel</label>`;
+    if(Z.modus!=='explosion')h+='<button class="kl" data-s="gehaeuse">Gehäuse zeigen</button><button class="kl" data-s="tisch">Ganzer Tisch</button>';
+    if(Z.modus==='zerlegen')h+=Z.film?'<button class="kl" data-f="1">Anhalten</button>':'<button class="kl" data-f="1">Alles ausbauen</button><button class="kl" data-f="0">Alles einbauen</button>'}lei.innerHTML=h}
+lei.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.s)fahre(SICHT[b.dataset.s]);if(b.dataset.f)film(+b.dataset.f)});
+lei.addEventListener('input',e=>{const t=e.target;if(t.id==='exr'){Z.exZiel=t.value/100;if(Math.abs(Z.ex-Z.exZiel)<.15)Z.ex=Z.exZiel}if(t.id==='nam')Z.namen=t.checked;if(t.id==='kab')Z.kabelZeigen=t.checked;wach()});
+let gemerkt=null;
+function modus(m){if(m===Z.modus)return;if(Z.film){clearInterval(Z.film);Z.film=null}if(Z.einzel)einzel(null,true);if(Z.modus==='zerlegen')gemerkt=beweglich.map(p=>p.ziel);
+  Z.modus=m;Z.wahl=null;Z.block=[];sperr=null;Q=null;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.modus===m));
+  if(m==='explosion'){Z.lief=Z.lief??Z.an;Z.an=false;beweglich.forEach(p=>bewege(p,0));Z.exZiel=1;fahre(SICHT.explosion)}
+  else if(m==='quiz'){Z.lief=Z.lief??Z.an;Z.an=false;Z.exZiel=0;beweglich.forEach(p=>bewege(p,1));fahre(SICHT.tisch)}
+  else{Z.exZiel=0;beweglich.forEach((p,i)=>bewege(p,gemerkt?gemerkt[i]:0));if(Z.lief!==undefined&&Z.lief!==null)Z.an=Z.lief;Z.lief=null;fahre(SICHT.gehaeuse)}
+  if(ruhig)Z.ex=Z.exZiel;zeige();leiste();wach()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>modus(b.dataset.modus));
+/* ---------- Quiz ---------- */
+let Q=null;const misch=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const GRUND=['gpu','cpu','ram1','mainboard','netzteil','hdd','ssd','m2','kuehler','cpuluefter','dvd','gehaeuse','luefterhinten','batterie'];
+const quizTeile=st=>(st?parts.filter(p=>p.id!=='ram2'&&p.id!=='luefterfront'):GRUND.map(P));
+function quizStart(st){const t=misch(quizTeile(st)).slice(0,12),arten=misch([0,0,0,0,1,1,1,1,2,2,2,2]);Q={st,i:0,fragen:t.map((p,i)=>({p,art:arten[i]})),erg:[],fertig:false,ende:false};quizFrage()}
+function quizFrage(){const f=Q.fragen[Q.i];Q.fertig=false;Q.falsch=null;Z.block=[];Z.wahl=null;Z.hover=null;if(f.art===2){Z.wahl=f.p;const alle=quizTeile(Q.st).filter(p=>p.gruppe!==f.p.gruppe),nah=misch(alle.filter(p=>p.kat===f.p.kat)),fern=misch(alle.filter(p=>p.kat!==f.p.kat));f.opt=misch([f.p,...[...nah.slice(0,2),...fern].slice(0,3)]);const c=f.p.fest?[0,20,8]:f.p.ablage;fahre({t:c,yaw:.25,pit:.75,d:Math.max(46,len(f.p.size)*3.4)})}else fahre(SICHT.tisch);zeige();wach()}
+function quizAntwort(p){const f=Q.fragen[Q.i];if(Q.fertig)return;const ok=p.gruppe===f.p.gruppe;Q.fertig=true;Q.erg.push(ok);Q.antwort=p;Z.wahl=f.p;Z.hover=null;$('#tipp').hidden=true;if(!ok&&f.art!==2)Z.block=[p];zeige();wach()}
+function quizWeiter(){Z.block=[];Z.wahl=null;if(++Q.i>=Q.fragen.length){Q.ende=true;fahre(SICHT.tisch);zeige()}else quizFrage()}
+function quizZeigen(){let h;if(Z.wahl&&(!Q||Q.ende)){const p=Z.wahl;h=`<h2>${p.name}</h2><p class="engl" lang="en">${p.engl}</p><p class="kurz">${p.kurz}</p><div class="tun">${knopf('einzel','Genau ansehen','neben')}</div><p>${p.text}</p><div class="tun">${knopf('vorb',Q?'Zurück zum Ergebnis':'Zurück zum Quizstart','neben')}</div>`}
+  else if(!Q)h=`<h2>Quiz: Wer kennt den PC?</h2><p class="kurz">12 Fragen. Mal wird ein Bauteil gesucht, mal seine Aufgabe, mal sein Name.</p><div class="wahl"><button data-tu="start0"><b>Grundlagen</b><br>Die wichtigsten Bauteile</button><button data-tu="start1"><b>Profi</b><br>Zusätzlich alle Kabel und Kleinteile</button></div>`;
+  else if(Q.ende){const n=Q.erg.filter(Boolean).length,f=Q.fragen.filter((_,i)=>!Q.erg[i]);h=`<h2>${n} von ${Q.fragen.length} richtig</h2><p class="kurz">${n===12?'Fehlerfrei. Diesen PC kann man beruhigt zum Schrauben übergeben.':n>8?'Sitzt schon gut. Nur noch die Lücken schließen.':'Die Bauteile unten noch einmal ansehen und dann neu starten.'}</p>`+(f.length?'<h3>Noch einmal ansehen</h3><ul class="einzel">'+f.map(q=>`<li><button data-teil="${q.p.id}" style="display:block"><b>${q.p.qname}</b><br><small>${q.p.kurz}</small></button></li>`).join('')+'</ul>':'')+`<div class="tun">${knopf(Q.st?'start1':'start0','Neue Runde','haupt')}${knopf('quizneu','Schwierigkeit wählen','neben')}</div>`}
+  else{const f=Q.fragen[Q.i];h='<div class="balken" role="img" aria-label="Frage '+(Q.i+1)+' von 12">'+Q.fragen.map((_,i)=>`<i class="${i<Q.erg.length?(Q.erg[i]?'r':'f'):i===Q.i?'j':''}"></i>`).join('')+`</div><p class="engl">Frage ${Q.i+1} von 12</p>`;
+    h+=f.art===0?`<p class="frage">Klicke dieses Bauteil an: ${f.p.qname}</p>`:f.art===1?`<p class="frage">Welches Bauteil hat diese Aufgabe?</p><p class="kurz">${f.p.kurz}</p>`:'<p class="frage">Wie heißt das gelb umrandete Bauteil?</p>';
+    if(f.art===2)h+='<div class="wahl">'+f.opt.map(o=>`<button data-antwort="${o.id}"${Q.fertig?' disabled':''} class="${Q.fertig?(o===f.p?'r':o===Q.antwort?'f':''):''}">${o.qname}</button>`).join('')+'</div>';else if(!Q.fertig)h+='<p class="engl">Zum Suchen drehen und zoomen. Ein Klick zählt als Antwort.</p>';
+    if(Q.fertig){const ok=Q.erg[Q.i];h+=`<div class="${ok?'gut':'falsch'}">${ok?'Richtig.':'Leider nicht. '+(f.art===2?'':`Angeklickt: ${Q.antwort.qname}. `)+`Gesucht war: ${f.p.qname} (gelb umrandet).`}</div><p>${f.p.kurz}</p><div class="tun">${knopf('weiter',Q.i===11?'Ergebnis zeigen':'Nächste Frage','haupt')}</div>`}}
+  inf.innerHTML=h;inf.scrollTop=0;const w=$('#info [data-tu=weiter]');if(w)w.focus({preventScroll:true})}
+/* ---------- Maus, Finger, Tastatur ---------- */
+const zeiger=new Map();let weg=0,zuletzt=null,pinch=0,tasteR=false;
+const ort=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+const treffer=(x,y)=>{if(!cam||!lst.length)return null;const n=pick(lst,cam,x,y);return n?parts[n-1]:null};
+function schieb(dx,dy){const s=K.d*Math.tan(FOV/2)*2/cv.clientHeight,V=cam.V,r=[V[0],V[4],V[8]],u=[V[1],V[5],V[9]];KZ.t=add(KZ.t,add(mul(r,-dx*s),mul(u,dy*s)));KZ.t=[clamp(KZ.t[0],-90,90),clamp(KZ.t[1],-8,70),clamp(KZ.t[2],-40,100)];K.t=KZ.t}
+function zoome(f){KZ.d=clamp(KZ.d*f,Z.einzel?len(Z.einzel.size)*.7:16,Z.einzel?len(Z.einzel.size)*6:380);wach()}
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);zeiger.set(e.pointerId,ort(e));if(zeiger.size===1){weg=0;tasteR=e.button===2||e.shiftKey}pinch=0;$('#tipp').hidden=true});
+cv.addEventListener('pointermove',e=>{const n=ort(e),a=zeiger.get(e.pointerId);
+  if(!a){if(e.pointerType==='mouse')hoverSoll=n,hoverPruef();return}
+  const dx=n[0]-a[0],dy=n[1]-a[1];zeiger.set(e.pointerId,n);weg+=Math.abs(dx)+Math.abs(dy);
+  if(zeiger.size===2){const[p,q]=[...zeiger.values()],d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(pinch)zoome(pinch/d);pinch=d;schieb(dx/2,dy/2);weg=99}
+  else if(weg>5){cv.classList.add('dreht');if(tasteR)schieb(dx,dy);else{KZ.yaw-=dx*.007;KZ.pit=clamp(KZ.pit+dy*.006,Z.einzel?-1.45:-.02,1.5);K.yaw=KZ.yaw;K.pit=KZ.pit}}wach()});
+let hoverSoll=null,hoverTakt=0;
+function hoverPruef(){if(hoverTakt)return;hoverTakt=requestAnimationFrame(()=>{hoverTakt=0;const n=hoverSoll;if(!n||zeiger.size)return;const p=Z.einzel||Z.film?null:treffer(...n);cv.classList.toggle('zeigt',!!p);if(p!==Z.hover){Z.hover=p;wach(true)}const t=$('#tipp'),q=Z.modus==='quiz'&&Q&&!Q.ende;t.hidden=!p||q;if(p&&!q){t.textContent=p.name;const x=n[0]+16+t.offsetWidth>cv.clientWidth?n[0]-t.offsetWidth-12:n[0]+16;t.style.transform=`translate(${x}px,${Math.max(4,n[1]-34)}px)`}})}
+const los=e=>{if(!zeiger.has(e.pointerId))return;const n=ort(e);zeiger.delete(e.pointerId);pinch=0;if(zeiger.size)return;cv.classList.remove('dreht');if(weg>5||e.type==='pointercancel'||e.button===2||Z.einzel||Z.film)return;const p=treffer(...n),j=performance.now();
+  if(Z.modus==='quiz'&&Q&&!Q.ende){if(p&&!Q.fertig&&Q.fragen[Q.i].art!==2)quizAntwort(p);return}
+  if(p&&zuletzt&&zuletzt.p===p&&j-zuletzt.j<420){zuletzt=null;testOffen=false;wechsle(p);return}zuletzt={p,j};waehle(p)};
+cv.addEventListener('pointerup',los);cv.addEventListener('pointercancel',los);cv.addEventListener('pointerleave',()=>{hoverSoll=null;$('#tipp').hidden=true;if(Z.hover){Z.hover=null;wach(true)}});
+cv.addEventListener('contextmenu',e=>e.preventDefault());cv.addEventListener('wheel',e=>{e.preventDefault();zoome(Math.exp(clamp(e.deltaY,-120,120)*.0013))},{passive:false});
+cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,.1],ArrowDown:[0,-.1]}[e.key];if(k){KZ.yaw+=k[0];KZ.pit=clamp(KZ.pit+k[1],Z.einzel?-1.45:-.02,1.5);e.preventDefault();wach()}else if(e.key==='+')zoome(.88);else if(e.key==='-')zoome(1.14)});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(Z.einzel){einzel(null)}else if(Z.modus!=='quiz')waehle(null)}});
+new ResizeObserver(()=>wach()).observe(cv);cv.addEventListener('webglcontextlost',()=>location.reload());
+/* ---------- Start ---------- */
+fahre(SICHT.gehaeuse,true);zeige();leiste();wach();
+</script>
+</body>
+</html>
