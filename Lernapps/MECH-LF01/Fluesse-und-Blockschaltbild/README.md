@@ -1,4 +1,4 @@
-# Flüsse legen
+# Flüsse und Blockschaltbild
 
 Energie-, Stoff- und Informationsfluss einer Anlage erkennen und als Pfeile in ein Blockschaltbild eintragen, mit 3D-Modellen. Für Mechatroniker und Produktionstechnologen, Lernfeld 1. Passt nach „Funktionseinheiten färben“.
 
