@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PC-Konfigurator: Ein Rechner für Herrn Seidel</title>
+<style>
+:root{--ink:#14231e;--ink2:#4d5f58;--platine:#0e5a47;--platine2:#0a4335;--gold:#e8b03a;--grund:#e7ece9;--weiss:#fff;--linie:#c4cfca;--gut:#1d7a3a;--guth:#ddf0e2;--rot:#b3231a;--roth:#fae4e1;--rat:#fcf1d2;
+--schrift:Bahnschrift,"DIN Alternate","Roboto Condensed","Arial Narrow",Arial,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:var(--grund);color:var(--ink);font:400 17px/1.4 var(--schrift)}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}ul,ol{list-style:none}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation}
+:focus-visible{outline:3px solid #1b5fd0;outline-offset:2px}
+header{background:var(--platine);color:#fff;display:flex;flex-wrap:wrap;align-items:stretch;gap:0 24px;padding:0 20px;min-height:56px}
+h1{font-size:22px;font-weight:600;align-self:center}
+#auftraege{display:flex;margin-left:auto}#auftraege button{padding:0 16px;min-height:56px;color:#c9e0d8;border-bottom:5px solid transparent;border-top:5px solid transparent}
+#auftraege button:hover{background:var(--platine2);color:#fff}#auftraege [aria-current]{color:#fff;font-weight:600;border-bottom-color:var(--gold)}#neu{color:#c9e0d8;text-decoration:underline;text-underline-offset:4px;min-height:44px}#neu:hover{color:#fff}header :focus-visible{outline-color:#fff;outline-offset:-5px}
+main{max-width:1600px;margin:auto;padding:14px 20px 26px}
+#kunde{display:flex;gap:10px 26px;align-items:baseline;flex-wrap:wrap;padding:2px 4px 12px}#kunde b{white-space:nowrap}#kunde p{max-width:95ch}
+#schritte{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:14px}
+#schritte button{background:#d3dcd7;padding:9px 12px;text-align:left;min-height:46px}#schritte button:first-child{border-radius:8px 0 0 8px}#schritte button:last-child{border-radius:0 8px 8px 0}
+#schritte button:disabled{color:#64756e;cursor:default}#schritte .fertig{background:#b9d6c5}#schritte [aria-current]{background:var(--ink);color:#fff;font-weight:600}
+#flaeche{display:grid;grid-template-columns:minmax(340px,430px) minmax(0,1fr);gap:20px;align-items:start}
+#gehaeuse svg{width:100%;display:block}
+.teil{cursor:pointer}.teil:focus{outline:none}.teil .rahmen{fill:#ffffff10;stroke:#9fb5ac;stroke-width:2;stroke-dasharray:6 5}.teil:hover .rahmen,.teil:focus-visible .rahmen{stroke:#fff;fill:#ffffff25}.teil.aktiv .rahmen{stroke:var(--gold);stroke-width:4;stroke-dasharray:none}.teil.da .rahmen{stroke:none;fill:transparent}.teil.da.aktiv .rahmen{stroke:var(--gold)}.teil.falsch .rahmen{stroke:#ff6b5e!important;stroke-width:5;stroke-dasharray:none}
+.teil text{fill:#dfeae5;font-size:15px;text-anchor:middle;pointer-events:none}
+.feld{background:var(--weiss);border-radius:8px;padding:18px 22px;min-width:0}
+h2{font-size:25px;line-height:1.15;font-weight:600;text-wrap:balance}h3{font-size:18px;font-weight:600}
+.auf{color:var(--ink2);margin:5px 0 14px;max-width:80ch}
+.rollen{overflow-x:auto}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:7px 12px 7px 0;border-bottom:1px solid var(--linie);font-weight:400}
+.vergl th[scope=row]{color:var(--ink2);white-space:nowrap}.vergl thead th{font-weight:600;font-size:18px;line-height:1.2;vertical-align:bottom;min-width:128px;padding:8px 12px}.vergl td{padding:7px 12px}
+.vergl .an{background:#eaf3ee}.vergl thead .an{border-radius:8px 8px 0 0}.vergl tr:last-child>*{border:0}.vergl thead>tr>*{border:0}
+.haupt{background:var(--gold);border-radius:6px;padding:11px 22px;min-height:48px;font-weight:600;font-size:18px}.haupt:hover:enabled{background:#d79b1c}.haupt:disabled{background:#d8dfdb;color:#5b6b64;cursor:default}
+.neben{border:2px solid var(--platine);color:var(--platine);border-radius:6px;padding:9px 18px;min-height:48px;background:#fff}.neben:hover{background:#eaf3ee}.neben.an{background:var(--platine);color:#fff}
+.tun{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.meld{border-radius:6px;padding:12px 16px;margin-top:14px;max-width:85ch}.meld b{display:block;font-size:18px}.gut{background:var(--guth)}.halt{background:var(--roth)}.rat{background:var(--rat)}
+.blaetter{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin:12px 0}
+.blatt{border:1px solid var(--linie);border-top:6px solid var(--platine);border-radius:4px;padding:12px 16px}.blatt dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin-top:6px}.blatt dt{color:var(--ink2)}.blatt dd{text-align:right}.blatt .hin{background:var(--gold);box-shadow:0 0 0 3px var(--gold)}
+.frage{font-size:22px;font-weight:600;line-height:1.25;margin-top:4px}
+.punkte{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}.punkte li{min-width:30px;padding:0 8px;height:30px;border-radius:15px;background:#d8dfdb;display:grid;place-items:center;font-size:15px}.punkte .ok{background:var(--gut);color:#fff}.punkte .nein{background:var(--rot);color:#fff}.punkte .jetzt{box-shadow:0 0 0 3px var(--ink)}
+.rechnung{display:grid;grid-template-columns:auto 130px auto;gap:10px 12px;align-items:center;justify-content:start}.rechnung input{width:130px;border:2px solid var(--linie);border-radius:6px;padding:8px 10px;font-size:20px;text-align:right}.rechnung .f{border-color:var(--rot);background:var(--roth)}.rechnung .r{border-color:var(--gut);background:var(--guth)}
+.skala{position:relative;height:52px;background:#e3e9e6;border-radius:4px;margin:28px 0 8px;max-width:760px}.skala i{position:absolute;top:0;bottom:0;font-style:normal;font-size:14px;padding:4px 6px;overflow:hidden;white-space:nowrap;line-height:1.2}.skala .grenze{width:0;padding:0;overflow:visible;border-left:4px solid var(--ink);top:-8px;bottom:-4px}.skala .grenze span{position:absolute;bottom:100%;left:0;transform:translateX(-50%);font-size:15px;font-weight:600}
+.schirme{display:grid;grid-template-columns:1fr 1fr;gap:14px}.schirm{background:#1b2421;border-radius:8px 8px 4px 4px;padding:8px 8px 6px;color:#dfeae5;font-size:15px;position:relative}.schirm canvas{display:block;width:100%;aspect-ratio:16/10;background:#dfe6ea;touch-action:none}.schirm p{padding:5px 4px 0;min-height:27px}#modell{cursor:grab}
+.einer .schirm:last-child{display:none}.einer{max-width:560px;grid-template-columns:1fr}
+.erg td:first-child,.erg th:first-child{padding-left:4px}.erg th{color:var(--ink2)}.erg .z{font-weight:600;white-space:nowrap}.z.j{color:var(--gut)}.z.n{color:var(--rot)}.z.h{color:#7a5700}
+textarea{width:100%;border:2px solid var(--linie);border-radius:6px;padding:8px 10px;min-height:62px;resize:vertical}
+.liste{display:grid;gap:8px;margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}.liste button{border:2px solid var(--linie);border-radius:6px;padding:10px 14px;text-align:left;background:#fff;line-height:1.3}.liste button:hover:enabled{border-color:var(--platine)}.liste small{display:block;font-size:15px;color:var(--ink2)}.liste .r{border-color:var(--gut);background:var(--guth)}.liste .f{border-color:var(--rot);background:var(--roth)}.liste button:disabled{cursor:default}
+.quelle{font-size:14px;color:var(--ink2);padding:16px 4px 0;max-width:120ch}
+#druck{display:none}
+@media(max-width:1000px){header{padding:0 12px}h1{padding:10px 0 2px}#auftraege{margin:0;width:100%;order:3}#neu{margin-left:auto}#auftraege button{flex:1;padding:4px 6px;min-height:48px}main{padding:10px 12px}#flaeche{grid-template-columns:minmax(0,1fr)}#gehaeuse{max-width:430px;margin:auto;width:100%}#schritte{grid-template-columns:repeat(5,auto)}#schritte button{padding:6px;font-size:14px;text-align:center;line-height:1.15}.feld{padding:14px}.schirme{grid-template-columns:1fr}.rechnung{grid-template-columns:1fr 110px auto}.rechnung input{width:110px}}
+@media(max-width:520px){#schritte{gap:2px}#schritte button{font-size:12.5px;padding:6px 3px}.skala i{font-size:11px;padding:4px 2px}}
+@media(min-width:1001px) and (max-height:760px){#flaeche{grid-template-columns:330px minmax(0,1fr)}body{font-size:16px}main{padding-top:8px}.vergl th,.vergl td{padding-top:3px;padding-bottom:3px}.auf{max-width:none;margin-bottom:8px}#kunde p{max-width:none;flex:1}#kunde{flex-wrap:nowrap}.vergl .neben{min-height:40px;padding:5px 16px}.feld{padding:14px 18px}#kunde{padding-bottom:8px}#schritte{margin-bottom:10px}.schirm canvas{aspect-ratio:16/8}}
+@media print{body{background:#fff}header,main>*:not(#druck){display:none!important}#druck{display:block}#druck td,#druck th{padding:8px;border:1px solid #888}}
+</style>
+</head>
+<body>
+<header><h1>PC-Konfigurator</h1><nav id="auftraege" aria-label="Aufträge"></nav><button id="neu">Neu beginnen</button></header>
+<main>
+  <div id="kunde"></div><nav id="schritte" aria-label="Schritte"></nav>
+  <div id="flaeche"><section id="gehaeuse" aria-label="Gehäuse"></section><section class="feld" id="arbeit"></section></div>
+  <p class="quelle">LF 4, LS01, UE03/04. Herstellerangaben nach Anlage 4 und 5 der Mappe (AMD Ryzen 9 9900X, NVIDIA RTX 4000 Ada, Samsung 990 PRO, SOLIDWORKS-Systemanforderungen, abgerufen 15.12.2026). Alle Teile mit „Beispiel“ sind typische Werte und keine bestimmten Produkte. Kunde und Betrieb sind ausgedacht.</p>
+  <div id="druck"></div>
+</main>
+<script>
+'use strict';
+/* ===== 1 KATALOG (hier anpassen). Zeilen in kd erscheinen im Datenblatt ===== */
+const ARTEN={cpu:'Prozessor',mb:'Mainboard',ram:'Arbeitsspeicher',ssd:'Datenspeicher',gpu:'Grafikkarte',psu:'Netzteil'};
+const DATEI={cad:250,buero:70};   // MB
+const REST=110,RESERVE=1.3,NETZTEILE=[450,550,650,750];
+const K={
+cpu:{
+ p1:{n:'AMD Ryzen 9 9900X',sockel:'AM5',ram:'DDR5',w:120,kerne:12,eff:12,fps:60,win:1,kd:{Kerne:'12',Threads:'24','Basistakt':'4,4 GHz','max. Takt':'5,6 GHz','L3-Cache':'64 MB',Sockel:'AM5',Speichertyp:'DDR5','TDP':'120 W','eigene Grafik':'ja','Windows 11':'ja'}},
+ p2:{n:'Beispiel P, 6 Kerne',sockel:'AM5',ram:'DDR5',w:65,kerne:6,eff:5.8,fps:60,win:1,kd:{Kerne:'6',Threads:'12','Basistakt':'3,9 GHz','max. Takt':'5,4 GHz','L3-Cache':'32 MB',Sockel:'AM5',Speichertyp:'DDR5','TDP':'65 W','eigene Grafik':'ja','Windows 11':'ja'}},
+ p3:{n:'Beispiel Intel, 20 Kerne',sockel:'LGA1851',ram:'DDR5',w:125,kerne:20,eff:13,fps:60,win:1,kd:{Kerne:'20 (8 schnelle, 12 sparsame)',Threads:'20','Basistakt':'3,9 GHz','max. Takt':'5,5 GHz','L3-Cache':'30 MB',Sockel:'LGA1851',Speichertyp:'DDR5','TDP':'125 W','eigene Grafik':'ja','Windows 11':'ja'}},
+ p4:{n:'Beispiel Restposten von 2017',sockel:'LGA1151',ram:'DDR4',w:91,kerne:4,eff:2,fps:22,win:0,kd:{Kerne:'4',Threads:'8','Basistakt':'4,2 GHz','max. Takt':'4,5 GHz','L3-Cache':'8 MB',Sockel:'LGA1151',Speichertyp:'DDR4','TDP':'91 W','eigene Grafik':'ja','Windows 11':'nicht unterstützt'}}},
+mb:{
+ m1:{n:'Beispiel M1',sockel:'AM5',ram:'DDR5',m2:2,aus:2,kd:{Sockel:'AM5',Speichertyp:'DDR5','M.2-Plätze':'2','SATA-Anschlüsse':'4','PCIe ×16':'1','Bildausgänge':'1 HDMI, 1 DisplayPort'}},
+ m2:{n:'Beispiel M2',sockel:'LGA1851',ram:'DDR5',m2:3,aus:2,kd:{Sockel:'LGA1851',Speichertyp:'DDR5','M.2-Plätze':'3','SATA-Anschlüsse':'4','PCIe ×16':'1','Bildausgänge':'1 HDMI, 1 DisplayPort'}},
+ m3:{n:'Beispiel M3 von 2017',sockel:'LGA1151',ram:'DDR4',m2:1,aus:1,kd:{Sockel:'LGA1151',Speichertyp:'DDR4','M.2-Plätze':'1','SATA-Anschlüsse':'6','PCIe ×16':'1','Bildausgänge':'1 HDMI'}}},
+ram:{
+ r1:{n:'Beispiel 16 GB',gb:16,typ:'DDR5',kd:{'Größe':'16 GB',Module:'2 × 8 GB',Speichertyp:'DDR5'}},
+ r2:{n:'Beispiel 32 GB',gb:32,typ:'DDR5',kd:{'Größe':'32 GB',Module:'2 × 16 GB',Speichertyp:'DDR5'}},
+ r3:{n:'Beispiel 32 GB, älter',gb:32,typ:'DDR4',kd:{'Größe':'32 GB',Module:'2 × 16 GB',Speichertyp:'DDR4'}},
+ r4:{n:'Beispiel 64 GB',gb:64,typ:'DDR5',kd:{'Größe':'64 GB',Module:'2 × 32 GB',Speichertyp:'DDR5'}}},
+ssd:{
+ s1:{n:'Samsung 990 PRO, 2 TB',art:'M.2',rate:7450,gb:2000,kd:{Technik:'SSD (Flash)','Kapazität':'2 TB',Bauform:'M.2 2280',Anschluss:'PCIe 4.0 ×4, NVMe',Lesen:'7 450 MB/s',Schreiben:'6 900 MB/s',TBW:'1 200 TB'}},
+ s3:{n:'Beispiel SATA-SSD, 500 GB',art:'SATA',rate:550,gb:500,kd:{Technik:'SSD (Flash)','Kapazität':'500 GB',Bauform:'2,5 Zoll',Anschluss:'SATA',Lesen:'550 MB/s',Schreiben:'500 MB/s',TBW:'300 TB'}},
+ s2:{n:'Beispiel Festplatte, 2 TB',art:'SATA',hdd:1,rate:150,gb:2000,kd:{Technik:'Festplatte (HDD)','Kapazität':'2 TB',Bauform:'3,5 Zoll',Anschluss:'SATA',Lesen:'150 MB/s',Schreiben:'150 MB/s',TBW:'keine Angabe'}}},
+gpu:{
+ g1:{n:'NVIDIA RTX 4000 Ada',w:130,aus:4,zert:1,fps:60,kd:{Grafikspeicher:'20 GB','Bildausgänge':'4 DisplayPort',Steckplatz:'PCIe 4.0 ×16','max. Leistung':'130 W','CAD-zertifiziert':'ja'}},
+ g2:{n:'Beispiel Spielekarte',w:200,aus:4,fps:60,kd:{Grafikspeicher:'12 GB','Bildausgänge':'3 DisplayPort, 1 HDMI',Steckplatz:'PCIe 4.0 ×16','max. Leistung':'200 W','CAD-zertifiziert':'nein'}},
+ g0:{n:'Keine Karte',w:0,ohne:1,fps:8,kd:{Grafikspeicher:'nutzt den Arbeitsspeicher','Bildausgänge':'am Mainboard',Steckplatz:'keiner nötig','max. Leistung':'0 W (im Prozessor enthalten)','CAD-zertifiziert':'nein'}}}};
+NETZTEILE.forEach(w=>(K.psu??={})['n'+w]={n:`Netzteil ${w} W`,w,kd:{Leistung:w+' W'}});
+const AUF={
+ cad:{tab:'CAD-Platz',wer:'Herr Seidel, Konstrukteur:',text:'„Mein alter Rechner ruckelt, wenn ich die Baugruppe drehe. Die größten Dateien haben 250 MB, und ich brauche zwei Bildschirme. Beim Modellieren zählt vor allem ein schneller Kern, beim Rendern helfen viele Kerne.“ Die Software empfiehlt 32 GB RAM (mindestens 16 GB), eine SSD und Windows 11. Sie verlangt eine zertifizierte Grafikkarte.',schirme:2},
+ buero:{tab:'Büroplatz',wer:'Frau Kretzschmar, Verwaltung:',text:'„Ich schreibe Briefe, mache die Buchhaltung und arbeite mit Tabellen. Ein Bildschirm reicht mir. Bitte nichts kaufen, was ich gar nicht brauche.“',schirme:1},
+ fehler:{tab:'Fehler finden'}};
+const FAELLE=[
+ {t:['p1','m2','r2','s1','g1','n550'],ok:['cpu','mb'],w:'Der Ryzen 9 9900X braucht den Sockel AM5. Das Mainboard M2 hat LGA1851. Der Prozessor lässt sich nicht einsetzen.'},
+ {t:['p1','m1','r3','s1','g1','n550'],ok:['ram'],w:'DDR4-Module passen nicht in DDR5-Steckplätze. Prozessor und Mainboard verlangen DDR5.'},
+ {t:['p1','m1','r2','s1','g2','n650'],ok:['gpu'],w:'Alles passt mechanisch und läuft. Die Spielekarte ist aber nicht für die CAD-Software zertifiziert.'},
+ {t:['p1','m1','r2','s1','g1','n450'],ok:['psu'],w:'120 W + 130 W + 110 W = 360 W. Mit 30 % Reserve sind es 468 W. 450 W sind zu wenig, nötig ist das 550-W-Netzteil.'},
+ {t:['p1','m1','r1','s1','g1','n550'],ok:['ram'],w:'16 GB sind nur das Minimum. Empfohlen sind 32 GB. Bei großen Baugruppen lagert das Betriebssystem sonst Daten auf die SSD aus, und der Rechner wird langsam.'},
+ {t:['p1','m1','r2','s2','g1','n550'],ok:['ssd'],w:'Die Festplatte liest mit 150 MB/s etwa 50-mal langsamer als die NVMe-SSD. Die Software empfiehlt eine SSD.'},
+ {t:['p1','m1','r2','s1','g0','n450'],ok:['gpu'],w:'Die eingebaute Grafik reicht für Büroarbeit, aber nicht für große CAD-Baugruppen. Zertifiziert ist sie auch nicht.'},
+ {t:['p4','m3','r3','s1','g1','n550'],ok:['cpu'],w:'4,2 GHz Basistakt klingt schnell. Der Prozessor ist aber von 2017, hat nur 4 Kerne und wird von Windows 11 nicht unterstützt. GHz allein sagen wenig.'},
+ {t:['p1','m1','r2','s1','g1','n550'],ok:['ohne'],w:'Hier passt alles zusammen und erfüllt die Anforderungen.'}];
+/* ===== 2 ZUSTAND ===== */
+const $=(s,e=document)=>e.querySelector(s),SP='pc-konfigurator-1',REIHE=['cpu','mb','ram','ssd','gpu'],misch=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const leer=()=>({s:0,t:{},pr:{},re:{},satz:{},test:null,vor:null});
+let Z={auf:'cad',cad:leer(),buero:leer(),f:{o:misch(FAELLE.map((_,i)=>i)),p:0,r:0}};
+try{const a=JSON.parse(localStorage.getItem(SP));if(a?.cad?.t&&a.f?.o?.length===FAELLE.length)Z=a}catch(e){}
+const sichern=()=>{try{localStorage.setItem(SP,JSON.stringify(Z))}catch(e){}};
+let art='cpu',frage=0,antwort=null,rf={},wahlF=null,simId=0;
+const A=()=>Z[Z.auf],T=(a,z=A())=>K[a][z.t[a]],zahl=(x,n=1)=>x.toLocaleString('de-DE',{maximumFractionDigits:n});
+const knopf=(tu,s,k='haupt',aus=0)=>`<button class="${k}" data-tu="${tu}"${aus?' disabled':''}>${s}</button>`;
+/* ===== 3 PRÜFREGELN ===== */
+function pruefung(){const c=T('cpu'),m=T('mb'),r=T('ram'),s=T('ssd'),g=T('gpu'),n=AUF[Z.auf].schirme,q=[];
+ q.push({k:'sockel',f:'Passt der Prozessor in den Sockel?',t:['cpu','mb'],z:['Sockel'],ja:c.sockel===m.sockel,b:`Prozessor: ${c.sockel}. Mainboard: ${m.sockel}.`});
+ q.push({k:'ram',f:'Passt der Arbeitsspeicher zum Mainboard?',t:['ram','mb'],z:['Speichertyp'],ja:r.typ===m.ram,b:`Arbeitsspeicher: ${r.typ}. Mainboard: ${m.ram}.${r.typ===m.ram?'':' DDR4 und DDR5 passen nicht ineinander.'}`});
+ q.push({k:'ssd',f:'Lässt sich der Datenspeicher anschließen?',t:['ssd','mb'],z:s.art==='M.2'?['Bauform','M.2-Plätze']:['Anschluss','SATA-Anschlüsse'],ja:true,b:s.art==='M.2'?`Bauform M.2. Das Mainboard hat ${m.m2} M.2-${m.m2>1?'Plätze':'Platz'}.`:'Anschluss SATA. Das Mainboard hat SATA-Anschlüsse.'});
+ q.push(g.ohne?{k:'grafik',f:'Kommt auch ohne Grafikkarte ein Bild?',t:['cpu','mb'],z:['eigene Grafik','Bildausgänge'],ja:true,b:'Der Prozessor hat eine eigene Grafik, das Mainboard hat einen Bildausgang.'}:{k:'pcie',f:'Passt die Grafikkarte in einen Steckplatz?',t:['gpu','mb'],z:['Steckplatz','PCIe ×16'],ja:true,b:'Die Karte braucht PCIe ×16. Das Mainboard hat einen solchen Steckplatz.'});
+ const aus=g.ohne?m.aus:g.aus;q.push({k:'aus',f:n>1?'Reichen die Bildausgänge für zwei Bildschirme?':'Reichen die Bildausgänge für einen Bildschirm?',t:[g.ohne?'mb':'gpu'],z:['Bildausgänge'],ja:aus>=n,b:`${aus} ${aus>1?'Ausgänge':'Ausgang'} für ${n} Bildschirm${n>1?'e':''}.`});
+ q.forEach(x=>x.id=x.k+':'+n+x.t.map(a=>A().t[a]).join());return q}
+const passt=()=>{const q=pruefung();return q.every(x=>x.ja&&A().pr[x.id])};
+const last=(z=A())=>T('cpu',z).w+T('gpu',z).w+REST,bedarf=z=>Math.round(last(z)*RESERVE*10)/10,voll=()=>REIHE.every(a=>A().t[a]);
+const rk=()=>A().t.cpu+A().t.gpu,netzOk=()=>A().re[rk()]?.ok&&T('psu')?.w>=bedarf();
+const frei=i=>i===0||i===1&&voll()||i===2&&voll()&&passt()||i===3&&voll()&&passt()&&netzOk()||i===4&&frei(3)&&A().test===testKey();
+const testKey=()=>JSON.stringify([...REIHE,'psu'].map(a=>A().t[a]));
+function urteil(z=A(),auf=Z.auf){const c=T('cpu',z),r=T('ram',z),s=T('ssd',z),g=T('gpu',z),p=T('psu',z),cad=auf==='cad',u=[];
+ u.push(['Prozessor',!c.win?['n','Windows 11 unterstützt diesen Prozessor nicht. Der hohe Basistakt hilft da nichts.']:cad?c.kerne<8?['h',`Schneller Kern, gut zum Modellieren. Beim Rendern helfen mehr als ${c.kerne} Kerne.`]:['j',`Schneller Kern zum Modellieren, ${c.kerne} Kerne zum Rendern.`]:c.kerne>6?['h',`${c.kerne} Kerne braucht Büroarbeit nicht.`]:['j',`${c.kerne} Kerne reichen für Büroarbeit.`]]);
+ u.push(['Arbeitsspeicher',cad?r.gb<32?['n','Nur das Minimum. Empfohlen sind 32 GB.']:r.gb>32?['j','Mehr als die empfohlenen 32 GB, Luft nach oben.']:['j','Entspricht der Empfehlung.']:r.gb>16?['h','16 GB würden für Büroarbeit reichen.']:['j','Reicht für Büroarbeit.']]);
+ u.push(['Datenspeicher',s.hdd?['n',cad?'Die Software empfiehlt eine SSD.':'Die Festplatte bremst jeden Programmstart.']:cad&&s.gb<1000?['h',`Schnell genug, aber knapp: Auf 500 GB passen höchstens ${zahl(s.gb*1000/DATEI.cad)} große Dateien.`]:!cad&&s.gb>1000?['h','Schnell, aber 500 GB würden für Büroarbeit reichen.']:['j','SSD mit genug Platz.']]);
+ u.push(['Grafik',cad?g.zert?['j','Zertifiziert, mit geprüften Treibern.']:g.ohne?['n','Zu schwach für große Baugruppen und nicht zertifiziert.']:['n','Nicht zertifiziert. Darstellungsfehler sind möglich, und der Softwarehersteller hilft dann nicht.']:g.ohne?['j','Die Grafik im Prozessor reicht.']:['h','Unnötig. Die Grafik im Prozessor reicht für Büroarbeit.']]);
+ const b=bedarf(z),kl=NETZTEILE.find(w=>w>=b);u.push(['Netzteil',p.w<b?['n','Zu wenig Reserve.']:p.w>kl?['h',`Reicht. Schon ${kl} W würden genügen.`]:['j',`${zahl(b)} W nötig, ${p.w} W vorhanden.`]]);return u}
+/* ===== 4 GEHÄUSE ===== */
+function gehaeuse(t,o={}){const h=a=>t[a]?K[a][t[a]]:null,g=(a,x,y,w,hh,inhalt,ty=y+hh/2+5,name=ARTEN[a])=>{const d=h(a);return `<g class="teil${d?' da':''}${o.aktiv===a?' aktiv':''}${o.falsch?.includes(a)?' falsch':''}" data-teil="${a}" ${o.fest?'':'tabindex="0" role="button"'} aria-label="${name}: ${d?d.n:'noch leer'}">${d?inhalt(d):''}<rect class="rahmen" x="${x}" y="${y}" width="${w}" height="${hh}" rx="4"/>${d?'':`<text x="${x+w/2}" y="${ty}">${name}</text>`}</g>`};
+ const luft=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#101815" stroke="#5b6d65" stroke-width="2"/>${[0,1,2,3,4,5,6].map(i=>`<path d="M${x} ${y}q${r*.5} ${-r*.1} ${r*.62} ${-r*.6}q${-r*.4} ${-r*.1} ${-r*.62} ${r*.6}" fill="#3e4f48" transform="rotate(${i*51.4} ${x} ${y})"/>`).join('')}<circle cx="${x}" cy="${y}" r="${r*.2}" fill="#75877f"/>`;
+ const mbF={m1:'#17493b',m2:'#1c3d5e',m3:'#5d5a2c'}[t.mb];
+ return `<svg viewBox="0 0 430 440" role="group" aria-label="Geöffneter Rechner von der Seite"><rect x="2" y="2" width="426" height="436" rx="10" fill="#2b3833"/><rect x="14" y="14" width="402" height="412" rx="4" fill="#1d2723"/>
+ ${luft(384,90,28)}${luft(384,160,28)}${luft(384,230,28)}
+ ${g('mb',26,24,306,276,d=>`<rect x="26" y="24" width="306" height="276" rx="4" fill="${mbF}"/><path d="M40 190h70l14 14h90M60 285v-30l16-16h120M300 60v120l-14 14v60" stroke="#ffffff30" stroke-width="2" fill="none"/><rect x="28" y="40" width="26" height="104" fill="#9fb0a8"/>${[48,66,84,102,120].map(y=>`<rect x="32" y="${y}" width="18" height="10" fill="#24302b"/>`).join('')}<rect x="112" y="62" width="82" height="82" fill="#cfd6d2"/><rect x="122" y="72" width="62" height="62" fill="#2a3732"/><text x="153" y="108" style="font-size:13px">${d.sockel}</text>${[238,254,270,286].map(x=>`<rect x="${x}" y="46" width="9" height="116" fill="#0f1613"/>`).join('')}<rect x="98" y="182" width="96" height="16" fill="#0f1613"/><rect x="60" y="236" width="180" height="12" fill="#0f1613"/><rect x="292" y="200" width="28" height="40" fill="#0f1613"/><text x="262" y="292" style="font-size:13px">${d.ram}</text>`,290)}
+ ${g('cpu',100,50,106,106,()=>`<rect x="100" y="50" width="106" height="106" rx="5" fill="#8d9b95"/>${[0,1,2,3,4,5,6,7,8].map(i=>`<rect x="${103+i*11.4}" y="53" width="7" height="100" fill="#b8c3be"/>`).join('')}${luft(153,103,42)}`)}
+ ${g('ram',232,42,68,124,d=>[246+4,282].map(x=>`<rect x="${x-2}" y="44" width="15" height="120" rx="1" fill="${d.typ==='DDR4'?'#6a8f3a':'#2d3b8c'}"/>${[54,74,94,122,140].map(y=>`<rect x="${x+1}" y="${y}" width="9" height="14" fill="#111"/>`).join('')}`).join(''),108,'RAM')}
+ ${(()=>{const d=h('ssd');return d&&d.art==='SATA'?g('ssd',222,336,116,72,()=>`<path d="M306 236v60q0 20 -20 40" stroke="#b3231a" stroke-width="5" fill="none"/><rect x="222" y="336" width="116" height="72" rx="4" fill="${d.hdd?'#aab5b0':'#26302c'}" stroke="#77877f"/>${d.hdd?'<circle cx="268" cy="372" r="28" fill="#dfe6e2" stroke="#77877f"/><circle cx="268" cy="372" r="7" fill="#77877f"/><path d="M322 396l-44-22" stroke="#46554e" stroke-width="5"/>':'<text x="280" y="377">SSD</text>'}`):g('ssd',94,176,104,28,()=>`<rect x="98" y="180" width="96" height="20" fill="#0c1110"/><rect x="104" y="184" width="22" height="12" fill="#303c37"/><rect x="132" y="184" width="22" height="12" fill="#303c37"/><rect x="160" y="184" width="14" height="12" fill="#8a7a3c"/><rect x="98" y="180" width="4" height="20" fill="var(--gold)"/>`)})()}
+ ${g('gpu',30,218,268,58,d=>d.ohne?'<text x="164" y="252">keine Karte</text>':`<rect x="30" y="218" width="8" height="58" fill="#c2ccc7"/><rect x="38" y="222" width="${d.zert?200:252}" height="50" rx="4" fill="${d.zert?'#12201a':'#3a1d1a'}" stroke="${d.zert?'#6da544':'#d2574a'}" stroke-width="2"/>${d.zert?luft(208,247,20):luft(90,247,21)+luft(236,247,21)}<text x="${d.zert?110:163}" y="252" style="font-size:13px">${d.zert?'RTX 4000 Ada':'Spielekarte'}</text>`)}
+ ${g('psu',26,322,176,94,d=>`<path d="M202 350h40q60 0 60 -60v-60" stroke="#0b0f0d" stroke-width="9" fill="none"/><rect x="26" y="322" width="176" height="94" rx="3" fill="#0f1513" stroke="#5b6d65"/>${luft(78,369,36)}<text x="156" y="375" style="font-size:20px">${d.w} W</text>`)}</svg>`}
+/* ===== 5 OBERFLÄCHE ===== */
+const SCHRITTE=['Teile wählen','Prüfen: Passt das?','Netzteil berechnen','Einschalten','Begründen'];
+const blatt=(a,hin=[])=>{const d=T(a);return `<div class="blatt"><h3>${ARTEN[a]}: ${d.n}</h3><dl>${Object.entries(d.kd).map(([k,v])=>`<dt${hin.includes(k)?' class="hin"':''}>${k}</dt><dd${hin.includes(k)?' class="hin"':''}>${v}</dd>`).join('')}</dl></div>`};
+function zeige(){const f=document.activeElement?.dataset||{},alt=document.activeElement;simId++;
+ $('#auftraege').innerHTML=Object.entries(AUF).map(([k,a])=>`<button data-auf="${k}"${k===Z.auf?' aria-current="page"':''}>${a.tab}</button>`).join('');
+ const F=Z.auf==='fehler';$('#schritte').hidden=F;if(F)fehler();else{const a=AUF[Z.auf];if(!frei(A().s))A().s=[3,2,1,0].find(i=>i<A().s&&frei(i))??0;
+  $('#kunde').innerHTML=`<b>${a.wer}</b><p>${a.text}</p>`;
+  $('#schritte').innerHTML=SCHRITTE.map((t,i)=>`<button data-s="${i}" class="${i<4&&frei(i+1)?'fertig':''}"${i===A().s?' aria-current="step"':''}${frei(i)?'':' disabled'}>${t}</button>`).join('');
+  $('#gehaeuse').innerHTML=gehaeuse(A().t,{aktiv:A().s===0?art:null});[waehlen,pruefen,netzteil,einschalten,begruenden][A().s]()}
+ if(alt&&!alt.isConnected){const s=f.teil?`#gehaeuse [data-teil=${f.teil}]`:f.nimm?`[data-nimm=${f.nimm}]`:f.auf?`[data-auf=${f.auf}]`:f.s?`[data-s="${f.s}"]`:'#arbeit .haupt:enabled';$(s)?.focus({preventScroll:true})}}
+function waehlen(){const L=Object.entries(K[art]),zl=Object.keys(L[0][1].kd),i=REIHE.indexOf(art),fehlt=REIHE.find(a=>!A().t[a]);
+ $('#arbeit').innerHTML=`<h2>${ARTEN[art]} wählen</h2><p class="auf">Vergleichen Sie die Datenblätter. Über das Gehäuse links kommen Sie zu jedem Bauteil. Das Netzteil folgt später, wenn die Leistung feststeht.</p><div class="rollen"><table class="vergl"><thead><tr><td></td>${L.map(([k,d])=>`<th scope="col" class="${A().t[art]===k?'an':''}">${d.n}</th>`).join('')}</tr></thead><tbody><tr><td></td>${L.map(([k,d])=>`<td class="${A().t[art]===k?'an':''}"><button class="neben${A().t[art]===k?' an':''}" data-nimm="${k}" aria-pressed="${A().t[art]===k}" aria-label="${d.n} einbauen">${A().t[art]===k?'Eingebaut':'Einbauen'}</button></td>`).join('')}</tr>${zl.map(z=>`<tr><th scope="row">${z}</th>${L.map(([k,d])=>`<td class="${A().t[art]===k?'an':''}">${d.kd[z]}</td>`).join('')}</tr>`).join('')}</tbody></table></div><div class="tun">${voll()?knopf('s1','Weiter: Passt das zusammen?'):A().t[art]?knopf('naechst',`Weiter: ${ARTEN[fehlt]}`):`<span class="auf" style="margin:0">Noch offen: ${REIHE.filter(a=>!A().t[a]).map(a=>ARTEN[a]).join(', ')}</span>`}</div>`}
+function pruefen(){const q=pruefung(),pr=A().pr;if(antwort===null&&frage<q.length&&pr[q[frage].id])frage=q.findIndex(x=>!pr[x.id]);if(frage<0)frage=q.length;
+ const p=`<ol class="punkte" aria-label="Prüfpunkte">${q.map((x,i)=>`<li class="${pr[x.id]?x.ja?'ok':'nein':''}${i===frage?' jetzt':''}">${i+1}</li>`).join('')}</ol>`;
+ if(frage>=q.length){const n=q.filter(x=>!x.ja);$('#arbeit').innerHTML=p+(n.length?`<h2>So lässt sich der Rechner nicht zusammenbauen</h2>${n.map(x=>`<div class="meld halt"><b>${x.f} Nein.</b>${x.b}</div>`).join('')}<div class="tun">${[...new Set(n.flatMap(x=>x.t))].map(a=>knopf('tausch:'+a,`${ARTEN[a]} tauschen`,'neben')).join('')}</div>`:`<h2>Alle Teile passen zusammen</h2><p class="auf">Es fehlt nur noch das Netzteil. Seine Leistung hängt von den Teilen ab, die Sie gewählt haben.</p><div class="tun">${knopf('s2','Weiter: Netzteil berechnen')}${knopf('nochmal','Prüfung wiederholen','neben')}</div>`);return}
+ const x=q[frage],da=antwort!==null,r=antwort===x.ja;
+ $('#arbeit').innerHTML=p+`<p class="frage">${x.f}</p><p class="auf">Suchen Sie den Beleg in den Datenblättern.</p><div class="blaetter">${x.t.map(a=>blatt(a,da?x.z:[])).join('')}</div>`+(da?`<div class="meld ${r?x.ja?'gut':'rat':'halt'}"><b>${r?'Richtig: ':'Nicht ganz: '}${x.ja?'Das passt.':'Das passt nicht.'}</b>${x.b}</div><div class="tun">${knopf('weiter','Weiter')}</div>`:`<div class="tun">${knopf('ja','Passt','neben')}${knopf('nein','Passt nicht','neben')}</div>`)}
+function netzteil(){const r=A().re[rk()]||(A().re[rk()]={}),S=last(),B=bedarf(),p=T('psu'),fe=(k,l,e)=>`<label for="r-${k}">${l}</label><input id="r-${k}" data-re="${k}" inputmode="decimal" autocomplete="off" value="${r[k]??''}" class="${rf[k]||(r.ok?k==='est'?'':'r':'')}"${r.ok?' readonly':''}><span>W</span>`,M=800,pz=x=>x/M*100+'%';
+ let h=`<h2>Wie stark muss das Netzteil sein?</h2><p class="auf">Lesen Sie die Leistung von Prozessor (TDP) und Grafik ab. Alle anderen Teile brauchen zusammen etwa ${REST} W. Dazu kommen 30 % Reserve.</p><div class="blaetter">${blatt('cpu',r.ok?['TDP']:[])}${blatt('gpu',r.ok?['max. Leistung']:[])}</div><form class="rechnung" id="rechnung">${fe('est','Erst schätzen: nötige Leistung')}${fe('sum','Summe aller Teile')}${fe('res','Summe mit 30 % Reserve')}<button hidden></button></form>`;
+ if(!r.ok)h+=(rf.m?`<div class="meld ${rf.a||'halt'}">${rf.m}</div>`:'')+`<div class="tun">${knopf('rechnen','Rechnung prüfen')}</div>`;
+ else{const est=lies(r.est);h+=`<div class="meld gut"><b>${T('cpu').w} W + ${T('gpu').w} W + ${REST} W = ${S} W, mal 1,3 = ${zahl(B)} W</b>${isNaN(est)?'':`Ihre Schätzung: ${zahl(est)} W. ${Math.abs(est-B)<=B*.15?'Das lag nah dran.':est<B?'Das war zu niedrig.':'Das war zu hoch.'}`}</div><h3 style="margin-top:18px">Welches Netzteil nehmen Sie?</h3><div class="skala" role="img" aria-label="Bedarf ${zahl(B)} Watt${p?`, Netzteil ${p.w} Watt`:''}"><i style="left:0;width:${pz(T('cpu').w)};background:#8fc3ad">Prozessor</i><i style="left:${pz(T('cpu').w)};width:${pz(T('gpu').w)};background:#6da5d8">${T('gpu').w?'Grafik':''}</i><i style="left:${pz(T('cpu').w+T('gpu').w)};width:${pz(REST)};background:#c6cfcb">übrige Teile</i><i style="left:${pz(S)};width:${pz(B-S)};background:var(--gold)">Reserve</i>${p?`<i class="grenze" style="left:${pz(p.w)}"><span>${p.w} W</span></i>`:''}</div><div class="tun">${NETZTEILE.map(w=>`<button class="neben${p?.w===w?' an':''}" data-nimm="n${w}" aria-pressed="${p?.w===w}">${w} W</button>`).join('')}</div>`;
+  if(p){const kl=NETZTEILE.find(w=>w>=B);h+=p.w<B?`<div class="meld halt"><b>${p.w} W reichen nicht</b>${p.w} W sind kleiner als ${zahl(B)} W. Immer aufrunden: Das nächstgrößere Netzteil ist richtig.</div>`:`<div class="meld ${p.w===kl?'gut':'rat'}"><b>${p.w===kl?'Passt':'Reicht, ist aber größer als nötig'}</b>${p.w===kl?`${p.w} W ist das kleinste Netzteil über ${zahl(B)} W.`:`Schon ${kl} W würden genügen. Mehr kostet nur unnötig Geld.`}</div><div class="tun">${knopf('s3','Weiter: Rechner einschalten')}</div>`}}
+ $('#arbeit').innerHTML=h}
+const lies=s=>{s=String(s??'').replace(/[\sW]/g,'').replace(',','.');return s===''?NaN:Number(s)};
+function rechne(){const r=A().re[rk()],S=last(),B=bedarf(),e=lies(r.est),s=lies(r.sum),b=lies(r.res);rf={};const setz=(k,m,a)=>{rf[k]='f';rf.m=m;rf.a=a};
+ if(isNaN(e))setz('est','<b>Zuerst schätzen</b>Ein grober Wert genügt. So merken Sie später, ob das Ergebnis stimmen kann.','rat');
+ else if(isNaN(s)||isNaN(b)){setz(isNaN(s)?'sum':'res','<b>Hier fehlt noch eine Zahl</b>','rat')}
+ else if(Math.abs(s-S)>.5)setz('sum','<b>Die Summe stimmt noch nicht</b>'+(Math.abs(s-S+REST)<1?`Die übrigen Teile mit ${REST} W fehlen.`:'Drei Werte zusammenzählen: Prozessor (TDP), Grafik und übrige Teile.'));
+ else if(Math.abs(b-B)>1.01){rf.sum='r';setz('res','<b>Die Reserve stimmt noch nicht</b>'+(Math.abs(b-S)<1?'Das ist die Summe ohne Reserve.':Math.abs(b-S*.3)<1?'Das ist nur die Reserve. Sie kommt noch zur Summe dazu.':Math.abs(b-S-30)<1?'30 % sind nicht 30 W. Rechnen Sie Summe mal 1,3.':'Rechnen Sie Summe mal 1,3.'))}
+ else{r.ok=1;rf={}}sichern();zeige()}
+/* ===== 6 TESTLAUF ===== */
+const flaechen=[];{const q=(p,c)=>flaechen.push({p,c}),kasten=(x,y,z,w,h,d,c)=>{const X=[x-w/2,x+w/2],Y=[y-h/2,y+h/2],V=[z-d/2,z+d/2],P=(i,j,k)=>[X[i],Y[j],V[k]];[[[0,0,1],[1,0,1],[1,1,1],[0,1,1]],[[1,0,0],[0,0,0],[0,1,0],[1,1,0]],[[1,0,1],[1,0,0],[1,1,0],[1,1,1]],[[0,0,0],[0,0,1],[0,1,1],[0,1,0]],[[0,1,1],[1,1,1],[1,1,0],[0,1,0]],[[0,0,0],[1,0,0],[1,0,1],[0,0,1]]].forEach(f=>q(f.map(i=>P(...i)),c))};
+ const rad=(x,y,z,r,n,d,c,zahn=.13,dreh=0)=>{const u=[];for(let i=0;i<n;i++)for(const[a,k]of zahn?[[0,1],[.38,1],[.5,1+zahn],[.88,1+zahn]]:[[0,1]]){const w=(i+a)/n*Math.PI*2+dreh;u.push([x+Math.cos(w)*r*k,y+Math.sin(w)*r*k])}q(u.map(p=>[...p,z+d/2]),c);q([...u].reverse().map(p=>[...p,z-d/2]),c);u.forEach((p,i)=>{const s=u[(i+1)%u.length];q([[...p,z-d/2],[...s,z-d/2],[...s,z+d/2],[...p,z+d/2]],c)})};
+ kasten(0,-1.55,0,4.6,.25,2.2,[70,96,110]);for(const x of[-1.95,1.95])for(const z of[-.85,.85])rad(x,-1.3,z,.14,6,.2,[210,180,90],0);
+ kasten(0,-.55,-.75,4.2,1.8,.2,[90,120,135]);kasten(0,-.95,.8,4.2,.95,.14,[90,120,135]);
+ rad(-.75,.05,0,1.05,20,.4,[214,154,52]);rad(1.05,.05,0,.6,12,.4,[78,140,190],.2,.13);rad(-.75,.05,.42,.42,10,.3,[120,170,120],.2);rad(-.75,.05,.75,.17,12,.7,[190,198,202],0);rad(1.05,.05,.55,.15,12,1.1,[190,198,202],0);rad(-.75,.05,-1,.17,12,.4,[190,198,202],0)}
+function zeichneModell(c,yaw,o={}){const w=c.canvas.width,h=c.canvas.height,cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(.42),sp=Math.sin(.42),m=h*.2;if(o.schoen){const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#f6f7f5');g.addColorStop(1,'#b9c4c2');c.fillStyle=g;c.fillRect(0,0,w,h);c.fillStyle='#24302b38';c.beginPath();c.ellipse(w/2,h*.77,w*.32,h*.1,0,0,7);c.fill()}else{c.fillStyle='#dfe6ea';c.fillRect(0,0,w,h)}
+ const L=[];flaechen.forEach((f,i)=>{if(o.fehler&&(i*7+o.fehler)%11<2)return;let z=0;const p=f.p.map(([x,y,t])=>{const a=x*cy+t*sy,b=t*cy-x*sy,yy=y*cp-b*sp,zz=y*sp+b*cp;z+=zz;const k=9/(9-zz);return[w/2+a*m*k,h*.45-yy*m*k]});let ar=0;p.forEach((a,j)=>{const b=p[(j+1)%p.length];ar+=a[0]*b[1]-b[0]*a[1]});if(ar>=0)return;
+  const A_=f.p[0],B_=f.p[1],C_=f.p[2],u=[0,1,2].map(j=>B_[j]-A_[j]),v=[0,1,2].map(j=>C_[j]-B_[j]),n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=Math.hypot(...n)||1,nx=(n[0]*cy+n[2]*sy)/l,nz=(n[2]*cy-n[0]*sy)/l,li=.5+.5*Math.max(0,nx*-.35+n[1]/l*.75+nz*.55);L.push({p,z:z/p.length,c:f.c,li})});
+ L.sort((a,b)=>a.z-b.z).forEach(f=>{c.beginPath();f.p.forEach((q,i)=>i?c.lineTo(...q):c.moveTo(...q));c.closePath();const s=x=>Math.min(255,x*f.li*(o.schoen?1.12:1))|0;c.fillStyle=`rgb(${f.c.map(s)})`;c.fill();c.lineWidth=o.schoen?.6:1;c.strokeStyle=o.schoen?c.fillStyle:'#1d2b3388';c.stroke()})}
+function einschalten(){const a=A(),cad=Z.auf==='cad',c=T('cpu'),r=T('ram'),s=T('ssd'),g=T('gpu'),neu=a.test!==testKey(),MB=DATEI[Z.auf],lz=MB/s.rate,rz=36/c.eff,fps=cad?Math.min(g.fps,c.fps):60,stock=cad&&r.gb<32;
+ const mess=[[`Datei mit ${MB} MB lesen`,zahl(lz,lz<.1?3:2)+' s'],...(cad?[['Baugruppe drehen',g.ohne||!c.win?'ruckelt':stock?'hakt immer wieder':g.zert?'flüssig':'flüssig, aber mit Fehlern'],['Rendern im Modell',`${zahl(rz)} s mit ${c.kerne} Kernen`]]:[['Tabelle blättern','flüssig']])];
+ if(neu){a.vor=a.mess||null;a.mess=mess;a.test=testKey();sichern();$('#schritte').querySelector('[data-s="4"]').disabled=false}
+ const u=urteil(),schlecht=u.filter(x=>x[1][0]==='n').length,hin=u.filter(x=>x[1][0]==='h').length;
+ $('#arbeit').innerHTML=`<h2>Der Rechner läuft</h2><p class="auf">${cad?'Drehen Sie das Getriebe mit Maus oder Finger. Rechts wird das Bild berechnet: Jeder Kern arbeitet an einer eigenen Kachel.':'Frau Kretzschmar öffnet ihre Umsatztabelle.'}</p><div class="schirme${cad?'':' einer'}"><div class="schirm"><canvas id="modell" width="640" height="400" role="img" aria-label="${cad?'Drehbares Getriebemodell':'Umsatztabelle'}"></canvas><p id="mt"></p></div><div class="schirm"><canvas id="render" width="640" height="400" role="img" aria-label="Gerendertes Bild, entsteht Kachel für Kachel"></canvas><p id="rt"></p></div></div>
+ <div class="rollen"><table class="erg" style="margin-top:14px"><thead><tr><th>Messung</th><th>jetzt</th>${a.vor?'<th>vorher</th>':''}</tr></thead><tbody>${mess.map((m,i)=>`<tr><td>${m[0]}</td><td><b>${m[1]}</b></td>${a.vor?`<td>${a.vor[i]?.[1]??''}</td>`:''}</tr>`).join('')}</tbody></table></div>
+ <h3 style="margin-top:18px">Erfüllt er die Anforderungen?</h3><div class="rollen"><table class="erg"><tbody>${u.map(([n,[z,t]])=>`<tr><td>${n}</td><td class="z ${z}">${{j:'Ja',n:'Nein',h:'Geht, aber'}[z]}</td><td>${t}</td></tr>`).join('')}</tbody></table></div>
+ <div class="meld ${schlecht?'halt':hin?'rat':'gut'}"><b>${schlecht?'Das ist noch nicht der richtige Rechner':hin?'Brauchbar, aber nicht ideal':cad?'Herr Seidel ist zufrieden':'Frau Kretzschmar ist zufrieden'}</b>${schlecht?'Tauschen Sie ein Teil und testen Sie noch einmal. Der alte Messwert bleibt zum Vergleich stehen.':hin?'Sie können tauschen oder Ihre Wahl begründen.':'Alle Anforderungen sind erfüllt, und nichts ist überflüssig.'}</div><div class="tun">${schlecht?knopf('s0','Teil tauschen')+knopf('s4','Trotzdem begründen','neben'):knopf('s4','Weiter: Auswahl begründen')+knopf('s0','Teil tauschen','neben')}${knopf('test','Test wiederholen','neben')}</div><p class="quelle">Die Lesezeit ist aus der Datenrate gerechnet (Dateigröße geteilt durch Leserate). Drehen und Rendern sind ein vereinfachtes Modell und keine echten Messwerte.</p>`;
+ sim({cad,lz,rz,fps,stock,g,c,s})}
+function sim(o){const id=++simId,m=$('#modell'),mc=m.getContext('2d'),R=$('#render'),rc=R.getContext('2d'),t0=performance.now(),ladeT=Math.max(.5,o.lz);let yaw=.6,ziel=.6,zug=null,letzt=0,vz=0,bild=null,fertig=[];
+ if(o.cad){bild=document.createElement('canvas');bild.width=640;bild.height=400;zeichneModell(bild.getContext('2d'),.6,{schoen:1});rc.fillStyle='#26302c';rc.fillRect(0,0,640,400);
+  m.onpointerdown=e=>{zug=e.clientX;m.setPointerCapture(e.pointerId)};m.onpointermove=e=>{if(zug!==null){ziel+=(e.clientX-zug)*.012;zug=e.clientX}};m.onpointerup=m.onpointercancel=()=>zug=null}
+ const NX=12,NY=8,N=NX*NY,ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const f=now=>{if(id!==simId||!m.isConnected)return;const t=(now-t0)/1000,dt=Math.min(.1,(now-(f.v||now))/1000);f.v=now;
+  if(t<ladeT){mc.fillStyle='#dfe6ea';mc.fillRect(0,0,640,400);mc.fillStyle='#14231e';mc.font='600 24px Bahnschrift,Arial';mc.textAlign='center';mc.fillText('Datei wird gelesen',320,170);mc.fillStyle='#b8c5bf';mc.fillRect(140,195,360,20);mc.fillStyle='#0e5a47';mc.fillRect(140,195,360*Math.min(1,t/Math.max(.02,o.lz)),20);$('#mt').textContent=`Reine Lesezeit: ${zahl(o.lz,o.lz<.1?3:2)} s`;requestAnimationFrame(f);return}
+  const tt=t-ladeT;if(zug===null&&!ruhig)ziel+=dt*.55;const haken=o.stock&&tt%2.4>1.6;
+  if(!haken&&now-letzt>=1000/o.fps-3){letzt=now;yaw=ziel;if(o.cad){zeichneModell(mc,yaw,{fehler:o.cad&&!o.g.zert&&!o.g.ohne&&(tt*3|0)%3===1?1+(tt*3|0):0});vz++}else tabelle(mc,tt)}
+  $('#mt').textContent=!o.cad?'Tabelle blättert flüssig':haken?'Arbeitsspeicher voll, Daten gehen auf die SSD':o.g.ohne?'Die eingebaute Grafik kommt nicht mit':!o.c.win?'Der alte Prozessor bremst':!o.g.zert?'Flüssig, aber Flächen fehlen zeitweise':'Dreht flüssig';
+  if(o.cad&&fertig.length<N){const p=tt/o.rz*N,k=o.c.kerne;for(let i=0;i<N;i++){const x=i%NX*640/NX,y=(i/NX|0)*50,w=640/NX;const start=Math.floor(i/k)*k;if(p>=Math.min(N,start+k)){if(!fertig.includes(i)){fertig.push(i);rc.drawImage(bild,x,y,w,50,x,y,w,50)}}else if(p>=start){const a=(p-start)/Math.min(k,N-start);rc.fillStyle='#26302c';rc.fillRect(x,y,w,50);rc.drawImage(bild,x,y,w,50*a,x,y,w,50*a);rc.strokeStyle='#e8b03a';rc.lineWidth=3;rc.strokeRect(x+2,y+2,w-4,46)}}$('#rt').textContent=fertig.length<N?`${k} Kerne rechnen gleichzeitig`:`Bild fertig nach ${zahl(o.rz)} s`;}
+  requestAnimationFrame(f)};requestAnimationFrame(f)}
+function tabelle(c,t){c.fillStyle='#fff';c.fillRect(0,0,640,400);const o=(Math.sin(t*.6-1.57)+1)*220;c.font='18px Bahnschrift,Arial';for(let i=0;i<28;i++){const y=60+i*30-o;if(y<20||y>420)continue;c.fillStyle=i%2?'#f1f5f3':'#fff';c.fillRect(0,y-20,640,30);c.fillStyle='#14231e';c.textAlign='left';c.fillText('Rechnung '+(1041+i),20,y);c.textAlign='right';c.fillText(zahl(180+(i*397)%2900)+' €',330,y);c.fillStyle='#8fc3ad';c.fillRect(360,y-13,(180+(i*397)%2900)/12,16)}c.fillStyle='#0e5a47';c.fillRect(0,0,640,34);c.fillStyle='#fff';c.textAlign='left';c.fillText('Umsatz nach Rechnung',20,23)}
+/* ===== 7 BEGRÜNDEN ===== */
+function begruenden(){const a=A();$('#arbeit').innerHTML=`<h2>Begründen Sie Ihre Auswahl</h2><p class="auf">Ein Satz je Teil, mit einem Kennwert als Beleg. Beispiel: „Ich wähle das 550-W-Netzteil, weil die Teile mit Reserve 468 W brauchen.“ Den Text übernehmen Sie in die Mappe, Teil 3 und 4.</p><div class="rollen"><table><tbody>${[...REIHE,'psu'].map(k=>`<tr><td style="width:34%"><b>${ARTEN[k]}</b><br>${T(k).n}</td><td style="padding-right:0"><textarea data-satz="${k}" aria-label="Begründung ${ARTEN[k]}">${(a.satz[k]??'Ich wähle …, weil …').replace(/</g,'&lt;')}</textarea></td></tr>`).join('')}</tbody></table></div><div class="tun">${knopf('drucken','Drucken')}${knopf('kopie','Text kopieren','neben')}${Z.auf==='cad'?knopf('buero','Nächster Auftrag: Büroplatz','neben'):knopf('fehler','Weiter: Fehler finden','neben')}</div><div id="km"></div>`}
+/* ===== 8 FEHLER FINDEN ===== */
+function fehler(){const f=Z.f,ende=f.p>=FAELLE.length;$('#kunde').innerHTML='<b>Herr Hähnel, Teamleiter:</b><p>„Diese Vorschläge für den CAD-Platz liegen auf meinem Tisch. In fast jedem steckt ein Fehler. Welches Teil muss getauscht werden?“</p>';
+ if(ende){$('#gehaeuse').innerHTML=gehaeuse({});$('#gehaeuse').inert=true;$('#arbeit').innerHTML=`<h2>${f.r} von ${FAELLE.length} Vorschlägen richtig beurteilt</h2><p class="auf">${f.r===FAELLE.length?'Sie haben jeden Fehler gefunden.':'Eine zweite Runde lohnt sich. Die Reihenfolge wird neu gemischt.'}</p><div class="tun">${knopf('runde','Neue Runde')}</div>`;return}
+ const F=FAELLE[f.o[f.p]],a=[...REIHE,'psu'],t=Object.fromEntries(a.map((k,i)=>[k,F.t[i]])),da=wahlF!==null,r=F.ok.includes(wahlF);
+ $('#gehaeuse').innerHTML=gehaeuse(t,{fest:1,falsch:da?F.ok:[]});
+ const kurz={cpu:d=>`${d.kd.Sockel}, ${d.kd.Speichertyp}, ${d.kerne} Kerne, ${d.kd['Basistakt']} Basistakt, ${d.w} W, Windows 11: ${d.kd['Windows 11']}`,mb:d=>`${d.sockel}, ${d.ram}, ${d.m2} × M.2, 1 × PCIe ×16`,ram:d=>`${d.gb} GB, ${d.typ}`,ssd:d=>`${d.kd['Kapazität']}, ${d.kd.Anschluss}, liest ${d.kd.Lesen}`,gpu:d=>d.ohne?'Grafik im Prozessor':`${d.kd['Bildausgänge']}, ${d.w} W, CAD-zertifiziert: ${d.kd['CAD-zertifiziert']}`,psu:()=>`Übrige Teile: ${REST} W, Reserve: 30 %`};
+ $('#arbeit').innerHTML=`<p class="auf" style="margin:0">Vorschlag ${f.p+1} von ${FAELLE.length}, bisher ${f.r} richtig</p><h2>Welches Teil muss raus?</h2><div class="liste">${a.map(k=>`<button data-f="${k}"${da?' disabled':''} class="${da?F.ok.includes(k)?'r':wahlF===k?'f':'':''}"><b>${k==='psu'?'':ARTEN[k]+': '}${K[k][t[k]].n}</b><small>${kurz[k](K[k][t[k]])}</small></button>`).join('')}<button data-f="ohne"${da?' disabled':''} class="${da?F.ok[0]==='ohne'?'r':wahlF==='ohne'?'f':'':''}"><b>Kein Fehler</b><small>So können wir bestellen.</small></button></div>${da?`<div class="meld ${r?'gut':'halt'}"><b>${r?'Richtig':F.ok[0]==='ohne'?'Hier war kein Fehler':`Gesucht war: ${F.ok.map(k=>ARTEN[k]).join(' oder ')}`}</b>${F.w}</div><div class="tun">${knopf('fweiter','Nächster Vorschlag')}</div>`:''}`}
+/* ===== 9 BEDIENUNG ===== */
+const geh=s=>{A().s=s;frage=0;antwort=null;rf={};sichern();zeige();scrollTo(0,0)},auf=k=>{Z.auf=k;art='cpu';frage=0;antwort=null;rf={};wahlF=null;$('#gehaeuse').inert=false;sichern();zeige();scrollTo(0,0)};
+const antw=j=>{antwort=j;const q=pruefung()[frage];A().pr[q.id]=1;sichern();zeige();$('#arbeit .meld')?.scrollIntoView({block:'nearest'})};
+const TU={s0(){geh(0)},s1(){geh(1)},s2(){geh(2)},s3(){geh(3)},s4(){geh(4)},naechst(){art=REIHE.find(a=>!A().t[a]);zeige()},ja(){antw(true)},nein(){antw(false)},weiter(){antwort=null;frage++;while(frage<5&&A().pr[pruefung()[frage].id])frage++;zeige()},nochmal(){A().pr={};A().s=1;frage=0;zeige()},rechnen:rechne,test(){zeige();scrollTo(0,0)},
+ drucken(){$('#druck').innerHTML=`<h2>PC-Konfigurator: ${AUF[Z.auf].tab}</h2><p>Name: ______________________ Datum: ______________</p><br><table>${[...REIHE,'psu'].map(k=>`<tr><th>${ARTEN[k]}</th><td>${T(k).n}</td><td>${Object.entries(T(k).kd).map(x=>x.join(': ')).join(', ')}</td><td></td></tr>`).join('')}</table><br><p>Netzteil: ${T('cpu').w} W + ${T('gpu').w} W + ${REST} W = ${last()} W; mal 1,3 = ${zahl(bedarf())} W</p>`;[...REIHE,'psu'].forEach((k,i)=>$('#druck').querySelectorAll('tr')[i].lastChild.textContent=A().satz[k]??'');print()},
+ async kopie(){const t=[...REIHE,'psu'].map(k=>`${ARTEN[k]}: ${T(k).n}\n${A().satz[k]??''}`).join('\n\n');let ok=true;try{await navigator.clipboard.writeText(t)}catch(e){const x=document.createElement('textarea');x.value=t;document.body.append(x);x.select();ok=document.execCommand('copy');x.remove()}$('#km').innerHTML=`<div class="meld ${ok?'gut':'halt'}"><b>${ok?'Text kopiert':'Kopieren hat nicht geklappt. Bitte drucken.'}</b></div>`},
+ buero(){auf('buero')},fehler(){auf('fehler')},fweiter(){Z.f.p++;wahlF=null;sichern();zeige();scrollTo(0,0)},runde(){Z.f={o:misch(FAELLE.map((_,i)=>i)),p:0,r:0};$('#gehaeuse').inert=false;sichern();zeige()}};
+function teilKlick(a){if(Z.auf==='fehler')return;if(a==='psu'){if(frei(2))geh(2);else{geh(0);$('#arbeit .tun').insertAdjacentHTML('beforebegin','<div class="meld rat"><b>Das Netzteil kommt zum Schluss</b>Erst wenn alle anderen Teile feststehen und zusammenpassen, lässt sich die nötige Leistung berechnen.</div>')}return}art=a;if(A().s!==0)geh(0);else zeige()}
+document.addEventListener('click',e=>{const g=e.target.closest('.teil');if(g)return teilKlick(g.dataset.teil);const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
+ if(b.id==='neu'){if(confirm('Alles löschen und von vorn beginnen?')){Z={auf:'cad',cad:leer(),buero:leer(),f:{o:misch(FAELLE.map((_,i)=>i)),p:0,r:0}};auf('cad')}return}
+ if(d.auf)return auf(d.auf);if(d.s)return geh(+d.s);if(d.nimm){const a=A().s===2?'psu':art;A().t[a]=d.nimm;if(a!=='psu'&&T('psu')&&voll()&&T('psu').w<bedarf())delete A().t.psu;sichern();return zeige()}
+ if(d.f){wahlF=d.f;if(FAELLE[Z.f.o[Z.f.p]].ok.includes(d.f))Z.f.r++;zeige();$('#arbeit .haupt').focus({preventScroll:true});$('#arbeit .tun').scrollIntoView({block:'nearest'});return}
+ if(d.tu){const[t,x]=d.tu.split(':');if(t==='tausch'){art=x;return geh(0)}TU[t]()}});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('.teil')){e.preventDefault();teilKlick(e.target.dataset.teil)}});
+document.addEventListener('submit',e=>{e.preventDefault();rechne()});
+document.addEventListener('input',e=>{const d=e.target.dataset;if(d.re)A().re[rk()][d.re]=e.target.value;if(d.satz)A().satz[d.satz]=e.target.value;sichern()});
+zeige();
+</script>
+</body>
+</html>
