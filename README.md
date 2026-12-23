@@ -1,7 +1,14 @@
-# 📚 Unterrichtsmaterial
+# Unterricht
 
-Diese Seiten dienen der Dokumentation meines Unterrichts, der Materialien, Lernsituationen und Unterrichtssequenzen.
+Lernapps für den Unterricht am BSZ Freiberg, sortiert nach Lernfeld.
 
-Die Ideen sind sozusagen "geklaut", denn die hier mehr oder weniger gut dokumentierten Inhalte sind das Ergebnis der Zusammenarbeit mit Kollegen und anderen Referendaren sowie aller Beiträge zu diesen Themen, die ich im Internet gefunden und gelesen habe.
+| Lernfeld | App | Worum es geht |
+| --- | --- | --- |
+| LF 4 | [Foto-Reise](Lernapps/LF04/Foto-Reise) | Wie kommt ein Foto aus Paris in zwei Sekunden nach Freiberg? EVA-Prinzip, Fachbegriffe, Bit und Byte |
+| LF 4 | [PC-Werkstatt](Lernapps/LF04/PC-Werkstatt) | Einen Computer in 3D zerlegen, zusammenbauen und die Bauteile kennenlernen |
 
-Ich bin überzeugt, dass der Zugang zu solchen Ressourcen den Lehrkräften hilft, attraktive Unterrichtseinheiten zu gestalten und den Lernprozess zu bereichern. Der Dialog und die Reflexion über Unterrichtspraktiken und -materialien helfen, diese zu verbessern und an die Bedürfnisse der Lernenden anzupassen. Deshalb stelle ich Ihnen diese Materialien zur Verfügung, um Sie auf Ihrem Weg zu unterstützen, Ihre Schülerinnen und Schüler bestmöglich zu fördern.
+**Starten:** Im Ordner der App die Datei `index.html` im Browser öffnen. Jede App ist eine einzelne Datei, läuft ohne Internet und lässt sich über LernSax oder einen USB-Stick weitergeben.
+
+## Ordnung
+
+Neue Apps kommen nach `Lernapps/LF<Nummer>/<Name>/` mit einer `index.html` und einer kurzen `README.md`. Danach eine Zeile in der Tabelle oben ergänzen.
