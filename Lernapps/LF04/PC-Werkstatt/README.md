@@ -12,8 +12,10 @@
 
 Der Stand beim Zerlegen bleibt im Browser gespeichert, „Neu beginnen“ setzt ihn zurück.
 
+**Nachweis:** „Ergebnis drucken“ gibt eine Seite mit selbst ausgebauten und eingebauten Teilen und dem besten Quizergebnis aus. Was „Alles ausbauen“ oder „Alles einbauen“ erledigt, zählt nicht mit.
+
 ## Inhalte anpassen
 
 Alle Texte stehen in `index.html` im Abschnitt **3 FACHTEXTE**: Aufgabe, Kenndaten, Ausbauanleitung, beschriftete Einzelheiten und Ausbaureihenfolge (`req`).
 
-Das Modell zeigt einen typischen ATX-PC mit LGA 1700 und DDR5. Kenndaten sind typische Werte, Markennamen kommen nicht vor.
+Das Modell zeigt einen typischen ATX-PC mit LGA 1700 und DDR5. Kenndaten sind typische Werte, Markennamen kommen im Modell nicht vor. Der ESPRIMO aus der Lernsituation ist anders aufgebaut, darauf weist die App am Anfang hin.

@@ -67,15 +67,19 @@ select,input[type=text]{border:2px solid var(--linie);border-radius:7px;padding:
 @media(max-width:1000px){header{flex-wrap:wrap;gap:0 14px;padding:0 12px}h1{padding:8px 0;font-size:20px}nav{order:3;width:100%}nav button{flex:1;padding:8px 2px;font-size:16px}main{padding:10px 12px}#unten,#labor{grid-template-columns:1fr}#kette{grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:24px 8px}#kette::before{display:none}.fuss span{font-size:13px}.feld{padding:16px}.farben{grid-template-columns:1fr 1fr}#hand{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}}
 @media(max-width:600px){html{scroll-padding-bottom:140px}#hand:not(:empty){position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;gap:10px;overflow-x:auto;min-height:0;padding:9px 12px 11px;background:#fff;border-top:2px solid var(--blau)}#hand .karte{flex:0 0 76px;touch-action:pan-x}body:has(#hand:not(:empty)){padding-bottom:130px}}
 @media(max-height:800px) and (min-width:1001px){main{padding-top:6px}.feld{padding:14px 20px}#unten{grid-template-columns:minmax(0,1fr) 330px}#hand{grid-template-columns:repeat(11,1fr);gap:8px}#monitor{grid-template-columns:120px 1fr}#bild{width:120px;height:150px}.auf{margin-bottom:10px;max-width:none}}
+#dr{margin-left:auto;color:#d6e0f3;text-decoration:underline;text-underline-offset:4px}#neu{margin-left:0}#druck{display:none}
+@media(max-width:600px){header{gap:0 10px}#dr,#neu{font-size:14px}}
+@media print{body{background:#fff;padding:0!important}header,main>*:not(#druck){display:none!important}#druck{display:block}#druck p{margin-top:12px}#druck table{border-collapse:collapse;width:100%;margin-top:14px}#druck td,#druck th{border:1px solid #888;padding:7px 9px;text-align:left;vertical-align:top}}
 @media(prefers-reduced-motion:reduce){#bote{transition:none}#bote.stop{animation:none}}
 </style>
 </head>
 <body>
-<header><h1>Foto-Reise</h1><nav aria-label="Schritte"></nav><button id="neu">Neu beginnen</button></header>
+<header><h1>Foto-Reise</h1><nav aria-label="Schritte"></nav><button id="dr" data-tu="drucken">Ergebnis drucken</button><button id="neu">Neu beginnen</button></header>
 <main>
   <ol id="kette" aria-label="Stationen der Kette"></ol>
   <div id="unten"><section class="feld" id="arbeit"></section><section class="feld" id="seite"></section></div>
   <div id="labor" hidden></div>
+  <div id="druck"></div>
   <p class="quelle">LF 4, LS01, UE02. Idee: „Overview“, informatik.mygymer.ch, für LF 4 angepasst, Zeichnungen neu. Personen: KI-generierte Grafiken von creativecanvasdesign, Pixabay (pixabay.com/de/vectors/10016412 und 10015901), Pixabay-Inhaltslizenz.</p>
 </main>
 <script>
@@ -105,8 +109,8 @@ const DENK=[['Data Mining','server','Aus vielen gespeicherten Daten automatisch 
 /* ===== ZUSTAND ===== */
 const $=s=>document.querySelector(s),SP='foto-reise-1',ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches,warte=ms=>new Promise(r=>setTimeout(r,ruhig?Math.min(ms,250):ms));
 const misch=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const frisch=()=>({schritt:0,frei:0,platz:Array(11).fill(null),stapel:misch(WEG),versuche:0,eva:{},evaFertig:false,folge:[...misch(FACH.map((_,i)=>i)),...misch(DENK.map((_,i)=>i+FACH.length))],pos:0,unklar:[],treffer:0,netz:false});
-let Z=frisch();try{const a=JSON.parse(localStorage.getItem(SP));if(a&&a.folge?.length===35)Z={...Z,...a}}catch(e){}
+const frisch=()=>({schritt:0,frei:0,platz:Array(11).fill(null),stapel:misch(WEG),versuche:0,eva:{},evaFertig:false,folge:[...misch(FACH.map((_,i)=>i)),...misch(DENK.map((_,i)=>i+FACH.length))],pos:0,unklar:[],treffer:0,netz:false,zaehlt:1,evaV:0,einh:{}});
+let Z=frisch();try{const a=JSON.parse(localStorage.getItem(SP));if(a&&a.folge?.length===35)Z={...Z,...a};if(!a.zaehlt&&a.pos)Z.zaehlt=0}catch(e){}
 const sichern=()=>{try{localStorage.setItem(SP,JSON.stringify(Z))}catch(e){}};
 let wahl=null,laeuft=false,stop=-1,meld='',pinsel='E',mark=new Set,geprueft=null,blick='lea',lauf=0,fahrt=0,evaFalsch=[];
 const alle=[...FACH,...DENK],kn=(t,s,k='haupt',d=0)=>`<button class="${k}" data-tu="${t}"${d?' disabled':''}>${s}</button>`,url=k=>`background-image:url(${BILD[k]})`;
@@ -184,17 +188,25 @@ let mTimer=0;function messen(){const g=$('#ganz');if(!g)return;const o=document.
 document.addEventListener('input',e=>{if(e.target.id==='q'){q=+e.target.value;messen()}if(e.target.id==='netz'){netz=+e.target.value;messen()}});
 const lies=s=>{s=s.trim().replace(/\s/g,'');if(!/\d/.test(s))return NaN;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return Number(s)};
 document.addEventListener('submit',e=>{e.preventDefault();const x=lies($('#ein').value),g=$('#erg'),nah=(a,b)=>Math.abs(a-b)<=Math.abs(b)*.006;if(isNaN(x)){g.innerHTML='<div class="meld rat"><b>Bitte eine Zahl eingeben</b>Dezimalzahlen mit Komma, zum Beispiel 1,5.</div>';return}
-  if(nah(x,A.l)){A.ok=1;g.innerHTML=`<div class="meld gut"><b>Richtig</b>${A.w}</div><div class="tun">${kn('aufgabe',aufg===4?'Neue Runde mit anderen Zahlen':'Nächste Aufgabe')}</div>`}else{A.v=(A.v||0)+1;g.innerHTML=`<div class="meld halt"><b>${nah(x,A.f)?'Das ist der typische Fehler':'Noch nicht'}</b>${A.h}</div>${A.v>1?`<div class="tun">${kn('weg','Rechenweg zeigen','neben')}</div>`:''}`}});
+  if(nah(x,A.l)){A.ok=1;if(!A.weg){Z.einh[aufg%5]=1;sichern()}g.innerHTML=`<div class="meld gut"><b>Richtig</b>${A.w}</div><div class="tun">${kn('aufgabe',aufg===4?'Neue Runde mit anderen Zahlen':'Nächste Aufgabe')}</div>`}else{A.v=(A.v||0)+1;g.innerHTML=`<div class="meld halt"><b>${nah(x,A.f)?'Das ist der typische Fehler':'Noch nicht'}</b>${A.h}</div>${A.v>1?`<div class="tun">${kn('weg','Rechenweg zeigen','neben')}</div>`:''}`}});
 /* ===== BEDIENUNG ===== */
 const geh=s=>{Z.schritt=s;meld='';evaFalsch=[];mark.clear();geprueft=null;wahl=null;boteWeg();stop=-1;sichern();zeige();scrollTo(0,0)};
-const TU={senden,raus(){zurueck(wahl)},s1(){geh(1)},s2(){geh(2)},s3(){geh(3)},
+const EINH=['Byte in Bit','MB in Mbit','Übertragungszeit','Fotos je Speicherkarte','KiB in Byte'];
+/* Ergebnisblatt: nur der Stand, keine Lösungen */
+function drucken(){const F=FACH.length,f=Math.min(Z.pos,F),d=Math.max(0,Z.pos-F),n=Object.keys(Z.einh).length,zl=(a,b,c)=>`<tr><th>${a}</th><td>${b}</td><td>${c}</td></tr>`;
+ $('#druck').innerHTML=`<h2>Foto-Reise: Ergebnis</h2><p>Name: ______________________________ Klasse: ____________ Datum: ${new Date().toLocaleDateString('de-DE')}</p><table><tr><th>Schritt</th><th>Stand</th><th>Einzelheiten</th></tr>${
+ zl(NAV[0],Z.frei>=1?Z.geloest?'mit Auflösung gelegt':Z.zaehlt?'selbst gelegt':'gelegt':Z.frei?'gelegt, Frage zum Netz offen':'offen',`Sendeversuche: ${Z.versuche}`)+
+ zl(NAV[1],Z.evaFertig?'richtig zugeordnet':'offen',Z.evaV?`Prüfversuche: ${Z.evaV}`:'')+
+ zl(NAV[2],`${f} von ${F} Fachbegriffen bearbeitet`+(d?`, dazu ${d} von ${DENK.length} Denkbegriffen (freiwillig)`:''),(Z.zaehlt&&Z.pos?`Passend angelegt: ${Z.treffer} von ${Z.pos}. `:'')+(Z.unklar.length?`Unklar: ${Z.unklar.map(i=>alle[i][0]).join(', ')}`:''))+
+ zl(NAV[3],`${n} von 5 Aufgaben selbst gelöst`,EINH.filter((_,i)=>Z.einh[i]).join(', '))}</table>`;print()}
+const TU={senden,drucken,raus(){zurueck(wahl)},s1(){geh(1)},s2(){geh(2)},s3(){geh(3)},
  tipp(){const w=weg()[stop];meld=`<div class="meld rat"><b>Tipp zu Platz ${stop+1}</b>${KARTEN[w].warum} Welche Karte ist das?</div>`;zeige()},
- loesen(){Z.platz=[...WEG];stop=-1;meld='';boteWeg();sichern();zeige();senden()},
+ loesen(){Z.geloest=1;Z.platz=[...WEG];stop=-1;meld='';boteWeg();sichern();zeige();senden()},
  async nochmal(){const nr=++fahrt;laeuft=true;zeige();for(let i=0;i<11;i++){boteZu(i);await warte(500);if(nr!==fahrt)return;monitor(Z.platz[i]);await warte(1500);if(nr!==fahrt)return}laeuft=false;boteWeg();zeige()},
- evapruef(){const n=WEG.filter(k=>KARTEN[k].eva),s=x=>[...x].sort().join('');evaFalsch=n.filter(k=>s([...(Z.eva[k]||'')].filter(e=>e!==KARTEN[k].evaAuch))!==s(KARTEN[k].eva));const nur=evaFalsch.filter(k=>KARTEN[k].evaAuch&&Z.eva[k]===KARTEN[k].evaAuch);const halb=evaFalsch.includes('server')&&/^[SV]$/.test(Z.eva.server);if(!evaFalsch.length){Z.evaFertig=true;meld='<div class="meld gut"><b>Alles richtig zugeordnet</b>Ein Gerät gehört nicht nur zu einer Aufgabe: Das Handy nimmt auf, verarbeitet und zeigt an. Jede Station ist selbst ein IT-System mit Eingabe, Verarbeitung, Ausgabe, Speicher und Übertragung. Der CAD-Arbeitsplatz auch.</div>'}else meld=`<div class="meld halt"><b>${evaFalsch.length===1?'Eine Station stimmt':evaFalsch.length+' Stationen stimmen'} noch nicht</b>${halb?'Der Server hat zwei Aufgaben. Eine fehlt noch. ':''}${nur.length?`${nur.map(k=>`„${KARTEN[k].n}“`).join(' und ')}: Verarbeitung stimmt, aber es fehlt noch eine Aufgabe. `:''}Die gelb umrandeten Karten noch einmal ansehen: Was ist dort das Wichtigste, das mit den Daten geschieht?</div>`;sichern();zeige()},
+ evapruef(){Z.evaV++;const n=WEG.filter(k=>KARTEN[k].eva),s=x=>[...x].sort().join('');evaFalsch=n.filter(k=>s([...(Z.eva[k]||'')].filter(e=>e!==KARTEN[k].evaAuch))!==s(KARTEN[k].eva));const nur=evaFalsch.filter(k=>KARTEN[k].evaAuch&&Z.eva[k]===KARTEN[k].evaAuch);const halb=evaFalsch.includes('server')&&/^[SV]$/.test(Z.eva.server);if(!evaFalsch.length){Z.evaFertig=true;meld='<div class="meld gut"><b>Alles richtig zugeordnet</b>Ein Gerät gehört nicht nur zu einer Aufgabe: Das Handy nimmt auf, verarbeitet und zeigt an. Jede Station ist selbst ein IT-System mit Eingabe, Verarbeitung, Ausgabe, Speicher und Übertragung. Der CAD-Arbeitsplatz auch.</div>'}else meld=`<div class="meld halt"><b>${evaFalsch.length===1?'Eine Station stimmt':evaFalsch.length+' Stationen stimmen'} noch nicht</b>${halb?'Der Server hat zwei Aufgaben. Eine fehlt noch. ':''}${nur.length?`${nur.map(k=>`„${KARTEN[k].n}“`).join(' und ')}: Verarbeitung stimmt, aber es fehlt noch eine Aufgabe. `:''}Die gelb umrandeten Karten noch einmal ansehen: Was ist dort das Wichtigste, das mit den Daten geschieht?</div>`;sichern();zeige()},
  begpruef(){const b=alle[Z.folge[Z.pos]];geprueft=b[1].split(' ');geprueft.auch=(b[3]||'').split(' ');zeige()},unklar(){const i=Z.folge[Z.pos];if(!Z.unklar.includes(i))Z.unklar.push(i);mark.clear();geprueft=[];geprueft.unklar=1;sichern();zeige()},
- begweiter(){Z.pos++;mark.clear();geprueft=null;sichern();zeige()},denk(){Z.denk=1;sichern();zeige()},begriffeneu(){Z.pos=0;Z.denk=0;Z.unklar=[];sichern();zeige()},
- aufgabe(){aufg++;if(aufg===10)aufg=5;A=null;erg='';labor();$('#ein').focus()},weg(){$('#erg').innerHTML=`<div class="meld rat"><b>So geht es</b>${A.w}</div><div class="tun">${kn('aufgabe','Nächste Aufgabe')}</div>`}};
+ begweiter(){if(!geprueft.unklar&&[...mark].some(k=>geprueft.includes(k)||geprueft.auch.includes(k)))Z.treffer++;Z.pos++;mark.clear();geprueft=null;sichern();zeige()},denk(){Z.denk=1;sichern();zeige()},begriffeneu(){Z.pos=0;Z.treffer=0;Z.zaehlt=1;Z.denk=0;Z.unklar=[];sichern();zeige()},
+ aufgabe(){aufg++;if(aufg===10)aufg=5;A=null;erg='';labor();$('#ein').focus()},weg(){A.weg=1;$('#erg').innerHTML=`<div class="meld rat"><b>So geht es</b>${A.w}</div><div class="tun">${kn('aufgabe','Nächste Aufgabe')}</div>`}};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.id==='neu'){if(confirm('Alles zurücksetzen und die Karten neu mischen?')){lauf++;fahrt++;laeuft=false;Z=frisch();aufg=0;A=null;blick='lea';geh(0)}return}
   if(laeuft)return;const d=b.dataset;if(d.s)return geh(+d.s);if(d.tu)return TU[d.tu]();if(d.farbe){pinsel=d.farbe;return zeige()}
   if(d.netz){if(d.netz==='1'){Z.frei=3;sichern();zeige()}else{b.classList.add('f');$('#netzm').innerHTML='<div class="meld halt"><b>Das stimmt so nicht</b>Überlegen Sie, wo sich Lea und Leon gerade aufhalten.</div>'}return}

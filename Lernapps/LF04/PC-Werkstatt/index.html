@@ -37,7 +37,7 @@ header button:focus-visible{outline-color:#fff;outline-offset:-5px}
 #buehne{width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline-offset:-4px}
 #buehne.zeigt{cursor:pointer}#buehne.dreht{cursor:grabbing}
 #linien{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#linien line{stroke:var(--ink);stroke-width:1.2;opacity:.6}
+#linien line{stroke:#fff;stroke-width:1.2;opacity:.75}#linien circle{fill:#fff}
 #marken{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #marken>*{position:absolute;left:0;top:0;white-space:nowrap;pointer-events:auto}
 .name{background:#fffffff0;padding:1px 8px;font-size:15px;border-radius:3px;border-left:4px solid var(--matte)}
@@ -94,6 +94,8 @@ body.fragt #liste{display:none}body.fragt{grid-template-columns:0 1fr 392px}
 #kein3d div{max-width:560px}
 @media(max-width:1180px){body{grid-template-columns:216px 1fr 330px}header{gap:14px}nav button{padding:0 13px}#stand{display:none}#neu{margin-left:auto}}
 @media(max-width:860px){body.fragt{grid-template-columns:1fr}body{grid-template:auto minmax(0,52vh) 1fr/1fr;grid-template-areas:"kopf" "mitte" "info"}#liste{display:none}header{padding:0 10px;overflow-x:auto}header h1{display:none}nav{flex:1}nav button{flex:1;text-align:center;padding:0 8px;font-size:16px}#info{border-left:0;border-top:1px solid var(--linie);padding:16px}header{gap:6px;padding:0 6px}nav button{padding:0 5px;font-size:15px}#neu{font-size:14px;white-space:normal;line-height:1.15;width:62px;text-align:right}#leiste{left:8px;right:8px;bottom:8px}.kl{padding:6px 10px;font-size:15px}}
+#druck{display:none}
+@media print{html,body{height:auto}body{display:block;overflow:visible;background:#fff}body>*:not(#druck){display:none!important}#druck{display:block}#druck p,#druck h3{margin-top:12px}#druck table{border-collapse:collapse;width:100%;margin-top:14px}#druck td,#druck th{border:1px solid #888;padding:7px 9px;text-align:left;vertical-align:top}}
 </style>
 </head>
 <body>
@@ -116,6 +118,7 @@ body.fragt #liste{display:none}body.fragt{grid-template-columns:0 1fr 392px}
   <div id="leiste"></div>
 </main>
 <aside id="info" aria-live="polite"></aside>
+<div id="druck"></div>
 <div id="kein3d" hidden><div><h2>3D-Darstellung nicht verfügbar</h2><p>Dieser Browser unterstützt WebGL 2 nicht oder die Hardwarebeschleunigung ist abgeschaltet. Bitte einen aktuellen Browser (Edge, Chrome, Firefox, Safari) verwenden und in dessen Einstellungen die Hardwarebeschleunigung einschalten.</p></div></div>
 <script>
 'use strict';
@@ -221,14 +224,16 @@ uniform mat4 uVP,uM,uL;out vec3 vW,vN,vC,vM;out vec2 vT;out vec4 vS;
 void main(){vec4 w=uM*vec4(p,1.);vW=w.xyz;vN=mat3(uM)*n;vC=c;vM=m;vT=t;vS=uL*w;gl_Position=uVP*w;}`;
 const FS=`#version 300 es
 precision highp float;precision highp sampler2DShadow;in vec3 vW,vN,vC,vM;in vec2 vT;in vec4 vS;out vec4 o;
-uniform sampler2D uTex,uAO;uniform sampler2DShadow uSh;uniform vec3 uEye,uLD,uBg;uniform vec2 uRes;uniform float uA,uHasAO,uFog,uGlow,uDim,uTexel;
+uniform sampler2D uTex,uAO;uniform sampler2DShadow uSh;uniform vec3 uEye,uLD,uBg;uniform vec2 uRes;uniform float uA,uHasAO,uFog,uGlow,uDim,uTexel,uRef;uniform vec4 uSpot;
 vec3 lin(vec3 c){return pow(c,vec3(2.2));}
 float soft(float x,float w,float r){return smoothstep(-w-r,-w+r+.02,x)*(1.-smoothstep(w-r,w+r+.02,x));}
-vec3 env(vec3 d,float r){float h=d.y;vec3 c=mix(vec3(.20,.24,.29),vec3(.52,.56,.60),smoothstep(-.7-r*.3,.35+r*.4,h));
+/* Museumslicht: dunkler Raum, warmer Strahler von oben, kühles Licht von hinten */
+vec3 wall(vec2 u){vec2 q=(u-vec2(.5,.64))*vec2(1.15,1.3);float g=exp(-dot(q,q)*3.4),n=fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))-.5;return mix(uBg*vec3(.36,.38,.42),uBg,g)+n/200.;}
+vec3 env(vec3 d,float r){float h=d.y;vec3 c=mix(vec3(.10,.12,.15),vec3(.33,.37,.42),smoothstep(-.7-r*.3,.5+r*.4,h));
  float s=max(h,.0001);vec2 q=d.xz/s;float k=step(.0,h);
- c+=k*vec3(2.1,2.05,1.95)*soft(q.x+.25,.75,.08+r*.9)*soft(q.y-.35,.5,.08+r*.9)*(1.-r*.45);
- float a=atan(d.x,d.z);c+=vec3(1.0,1.05,1.1)*soft(a-1.35,.28,.05+r*.6)*soft(h-.15,.5,.05+r*.5)*(1.-r*.5);
- c+=vec3(.8,.78,.74)*soft(a+1.1,.2,.05+r*.6)*soft(h-.1,.45,.05+r*.5)*(1.-r*.5);return c;}
+ c+=k*vec3(3.0,2.8,2.4)*soft(q.x+.25,.75,.08+r*.9)*soft(q.y-.35,.5,.08+r*.9)*(1.-r*.45);
+ float a=atan(d.x,d.z);c+=vec3(1.15,1.35,1.6)*soft(a-1.35,.28,.05+r*.6)*soft(h-.15,.5,.05+r*.5)*(1.-r*.5);
+ c+=vec3(1.1,1.,.85)*soft(a+1.1,.2,.05+r*.6)*soft(h-.1,.45,.05+r*.5)*(1.-r*.5);return c;}
 vec3 spec(vec3 N,vec3 V,vec3 L,vec3 F0,float r){vec3 H=normalize(V+L);float a=r*r,nh=max(dot(N,H),0.),nl=max(dot(N,L),0.),nv=max(dot(N,V),.02),d=nh*nh*(a*a-1.)+1.;
  float D=a*a/(3.1416*d*d),k=(r+1.)*(r+1.)/8.,G=1./((nl*(1.-k)+k)*(nv*(1.-k)+k)*4.);vec3 F=F0+(1.-F0)*pow(1.-max(dot(H,V),0.),5.);return min(D*G,14.)*F*nl;}
 void main(){vec4 tx=texture(uTex,vT);if(tx.a<.45)discard;
@@ -236,18 +241,24 @@ void main(){vec4 tx=texture(uTex,vT);if(tx.a<.45)discard;
  vec3 b=lin(vC*tx.rgb);float r=clamp(vM.x,.08,1.),m=vM.y;
  vec3 s=vS.xyz/vS.w*.5+.5;float nl=max(dot(N,uLD),0.),sh=0.;
  if(s.x>0.&&s.x<1.&&s.y>0.&&s.y<1.&&s.z<1.){float bias=.0007+.0016*(1.-nl);for(int i=0;i<4;i++)sh+=texture(uSh,vec3(s.xy+vec2(i<2?-1.:1.,i%2==0?-.6:.6)*(i==1||i==2?1.:1.35)*uTexel*1.3,s.z-bias));sh*=.25;}else sh=1.;
+ float cone=1.-smoothstep(uSpot.z,uSpot.w,length(vW.xz-uSpot.xy));sh*=mix(.12,1.,cone);
  float ao=uHasAO>.5?texture(uAO,gl_FragCoord.xy/uRes).r:1.;
  vec3 F0=mix(vec3(.04),b,m),kd=b*(1.-m);
- vec3 amb=mix(vec3(.30,.33,.37),vec3(.62,.65,.68),N.y*.5+.5);
+ vec3 amb=mix(vec3(.21,.235,.27),vec3(.47,.50,.54),N.y*.5+.5)*mix(.6,1.,cone);
  vec3 L2=normalize(vec3(-.5,.35,.8));
- vec3 c=kd*(amb*ao+vec3(2.1,2.0,1.88)*nl*sh+vec3(.42,.46,.52)*max(dot(N,L2),0.)*ao);
- c+=spec(N,V,uLD,F0,max(r,.18))*vec3(2.0,1.95,1.85)*sh;
+ vec3 c=kd*(amb*ao+vec3(3.0,2.8,2.45)*nl*sh+vec3(.44,.49,.56)*max(dot(N,L2),0.)*ao);
+ c+=spec(N,V,uLD,F0,max(r,.18))*vec3(2.9,2.7,2.35)*sh;
+ vec3 L3=normalize(vec3(.7,.45,-.62));c+=(kd*.35*max(dot(N,L3),0.)+spec(N,V,L3,F0,max(r,.25)))*vec3(1.1,1.35,1.7)*ao;
  float fr=pow(1.-max(dot(N,V),0.),5.);vec3 Fe=F0+(max(vec3(1.-r),F0)-F0)*fr;
  c+=env(reflect(-V,N),r)*Fe*mix(1.,ao*ao,.8)*mix(.55,1.,sh)*.95;
  c+=b*vM.z*uGlow*2.5;
  c*=.7;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);c=pow(clamp(c,0.,1.),vec3(1./2.2));
- c=mix(c,uBg,uDim);
- float f=uFog*smoothstep(70.,190.,length(vW.xz-vec2(0.,20.)));o=vec4(mix(c,uBg,f),uA<1.?clamp(uA+fr*.5,0.,1.):1.);}`;
+ vec3 bg=wall(gl_FragCoord.xy/uRes);c=mix(c,bg,uDim);if(uRef>0.)c=mix(c,bg,smoothstep(0.,uRef,vW.y));
+ float f=uFog*smoothstep(70.,190.,length(vW.xz-vec2(0.,20.)));o=vec4(mix(c,bg,f),uA<1.?clamp(uA+fr*.5,0.,1.):1.);}`;
+const FS_BG=`#version 300 es
+precision highp float;in vec2 u;uniform vec3 uBg;out vec4 o;
+vec3 wall(vec2 u){vec2 q=(u-vec2(.5,.64))*vec2(1.15,1.3);float g=exp(-dot(q,q)*3.4),n=fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))-.5;return mix(uBg*vec3(.36,.38,.42),uBg,g)+n/200.;}
+void main(){o=vec4(wall(u),1.);}`;
 const FS_D=`#version 300 es
 precision highp float;in vec2 vT;uniform sampler2D uTex;uniform vec4 uId;out vec4 o;void main(){if(texture(uTex,vT).a<.45)discard;o=uId;}`;
 const VQ=`#version 300 es
@@ -270,7 +281,7 @@ void main(){vec3 c=texture(uD,u).rgb,m=vec3(0.);for(int i=0;i<16;i++){float a=fl
  vec3 e=m*(1.-c);if(e.g>.4)o=vec4(.86,.16,.12,1.);else if(e.r>.4)o=vec4(1.,.79,.0,1.);else if(e.b>.4)o=vec4(1.,1.,1.,.85);else if(c.g>.5)o=vec4(.86,.16,.12,.28);else discard;}`;
 function prog(v,f){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}
   gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));const u={};for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const a=gl.getActiveUniform(p,i).name;u[a]=gl.getUniformLocation(p,a)}return{p,u}}
-const pMain=prog(VS,FS),pFlat=prog(VS,FS_D),pAO=prog(VQ,FS_AO),pBl=prog(VQ,FS_BL),pOl=prog(VQ,FS_OL),emptyVAO=gl.createVertexArray();
+const pMain=prog(VS,FS),pFlat=prog(VS,FS_D),pAO=prog(VQ,FS_AO),pBl=prog(VQ,FS_BL),pOl=prog(VQ,FS_OL),pBg=prog(VQ,FS_BG),emptyVAO=gl.createVertexArray();
 function upload(g){const a=new Float32Array(g.v),vao=gl.createVertexArray();gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,a,gl.STATIC_DRAW);
   [[0,3,0],[1,3,12],[2,3,24],[3,3,36],[4,2,48]].forEach(([l,s,o])=>{gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,s,gl.FLOAT,false,56,o)});gl.bindVertexArray(null);const n=a.length/14;g.v=null;return{vao,n}}
 let atlasTex;function uploadAtlas(){atlasTex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,atlasTex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas);gl.generateMipmap(gl.TEXTURE_2D);
@@ -303,7 +314,8 @@ function render(list,cam,bg,o){
     gl.disable(gl.DEPTH_TEST);gl.bindVertexArray(emptyVAO);gl.bindFramebuffer(gl.FRAMEBUFFER,rt.ao.f);gl.useProgram(pAO.p);bindT(0,rt.z.t,pAO.u.uD);gl.uniform4f(pAO.u.uP,P[0],P[5],cam.n,cam.f);gl.uniform2f(pAO.u.uRes,rt.z.w,rt.z.h);gl.drawArrays(gl.TRIANGLES,0,3);
     gl.bindFramebuffer(gl.FRAMEBUFFER,rt.bl.f);gl.useProgram(pBl.p);bindT(0,rt.ao.t,pBl.u.uD);gl.uniform2f(pBl.u.uRes,rt.z.w,rt.z.h);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST)}
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.clearColor(...bg,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  const u=pMain.u;gl.useProgram(pMain.p);gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniformMatrix4fv(u.uL,false,L);gl.uniform3fv(u.uEye,cam.eye);gl.uniform3fv(u.uLD,LD);gl.uniform3fv(u.uBg,bg);gl.uniform2f(u.uRes,cv.width,cv.height);gl.uniform1f(u.uHasAO,quality);gl.uniform1f(u.uFog,1);gl.uniform1f(u.uTexel,1/SHN);
+  gl.depthMask(false);gl.disable(gl.DEPTH_TEST);gl.useProgram(pBg.p);gl.uniform3fv(pBg.u.uBg,bg);gl.bindVertexArray(emptyVAO);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);
+  const u=pMain.u;gl.useProgram(pMain.p);gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniformMatrix4fv(u.uL,false,L);gl.uniform3fv(u.uEye,cam.eye);gl.uniform3fv(u.uLD,LD);gl.uniform3fv(u.uBg,bg);gl.uniform2f(u.uRes,cv.width,cv.height);gl.uniform1f(u.uHasAO,quality);gl.uniform1f(u.uFog,1);gl.uniform1f(u.uTexel,1/SHN);gl.uniform4fv(u.uSpot,o.spot);gl.uniform1f(u.uRef,0);
   bindT(0,atlasTex,u.uTex);bindT(1,rt.bl.t,u.uAO);bindT(2,shadow.t,u.uSh);
   drawList(pMain,list,d=>d.alpha===1);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);drawList(pMain,list,d=>d.alpha<1);gl.depthMask(true);
   const mark=o.mark;if(list.some(d=>mark(d))){gl.disable(gl.BLEND);gl.bindFramebuffer(gl.FRAMEBUFFER,rt.mask.f);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
@@ -628,8 +640,8 @@ part('kabelsatastrom',(g)=>{const c=cc('okrky'),w=[1.5,0,0],pl=(x,y,z)=>g.box(x,
 part('kabelfront',(g)=>{const x=U(21.2),y=W(29.25);wires(g,[[[17,45.4,8],[1,0,0]],[[14,45,3],[1,0,0]],[[7.4,44.4,1.2],[.6,.4,0]],[[6.6,38,.6],[.7,0,0]],[[6.6,20,.6],[.7,0,0]],[[5.2,13,1.4],[.6,.5,0]],[[x+.6,y-.6,3.4],[1.4,0,0]],[[x,y,2.4],[1.8,0,0]]],cc('rwgwbwyk'),.055);['PWR','RST','LED','HDD'].forEach((s,i)=>{g.box(x-.72+i*.5,y,ZT+.75,.46,.52,1.1,C.black,.03);g.pic([x-.93+i*.5,y+.24,ZT+1.305],[.42,0,0],[0,-.48,0],tex(42,48,c=>{c.fillStyle='#17191c';c.fillRect(0,0,42,48);txt(c,s,21,24,17,'#fff',{a:'center'})}))});
   const u=U(22.6),v=W(17.05);g.tube(spline([[13,45.4,8],[11,44.9,3],[7.2,43.6,.9],[5.9,38,.8],[5.8,31,1.4],[4.6,27.6,3.2],[u,v,4],[u,v,2.6]],9),.3,C.blue,10);g.box(u,v,ZT+1.05,2.2,.75,1.5,C.blue,.06);g.bx(11.2,44.7,5.2,19,45.45,12.6,C.pcb)});
 /* ---------- Arbeitsplatz mit ESD-Matte ---------- */
-const world=new Geo();{const y=FLOOR;world.pic([-400,y-.35,-400],[800,0,0],[0,0,800],WHITE,mat('#d9dcda',.75));world.bx(-74,y-.33,-27,74,y-.01,74,mat('#2b5f8f',.85),.12);
-  world.pic([-74,y,-27],[148,0,0],[0,0,101],tex(1480,1010,(c,w,h)=>{c.fillStyle='#2f6698';c.fillRect(0,0,w,h);for(let i=0;i<9000;i++){c.fillStyle=rnd()>.5?'#346da1':'#2b5f8f';c.fillRect(rnd()*w,rnd()*h,2,2)}c.strokeStyle='#5b8dba';c.lineWidth=1;for(let x=40;x<w;x+=100){c.beginPath();c.moveTo(x,20);c.lineTo(x,h-20);c.stroke()}for(let q=20;q<h;q+=100){c.beginPath();c.moveTo(20,q);c.lineTo(w-20,q);c.stroke()}c.strokeStyle='#ffc800';c.lineWidth=5;c.strokeRect(12,12,w-24,h-24);
+const world=new Geo();{const y=FLOOR;world.pic([-400,y-.35,-400],[800,0,0],[0,0,800],WHITE,mat('#596168',.42));world.bx(-74,y-.33,-27,74,y-.01,74,mat('#1c3f61',.85),.12);
+  world.pic([-74,y,-27],[148,0,0],[0,0,101],tex(1480,1010,(c,w,h)=>{c.fillStyle='#1f4468';c.fillRect(0,0,w,h);for(let i=0;i<9000;i++){c.fillStyle=rnd()>.5?'#234b71':'#1c3f61';c.fillRect(rnd()*w,rnd()*h,2,2)}c.strokeStyle='#4d7ba6';c.lineWidth=1;for(let x=40;x<w;x+=100){c.beginPath();c.moveTo(x,20);c.lineTo(x,h-20);c.stroke()}for(let q=20;q<h;q+=100){c.beginPath();c.moveTo(20,q);c.lineTo(w-20,q);c.stroke()}c.strokeStyle='#ffc800';c.lineWidth=5;c.strokeRect(12,12,w-24,h-24);
     c.fillStyle='#ffc800';c.beginPath();c.moveTo(1215,h-105);c.lineTo(1263,h-28);c.lineTo(1167,h-28);c.fill();txt(c,'ESD-geschützter',1272,h-78,27,'#ffc800',{w:600});txt(c,'Arbeitsplatz',1272,h-46,27,'#ffc800',{w:600})}),mat('#ffffff',.85));
   world.cyl([-70,y,-23],[-70,y+.5,-23],1.1,C.steel,{seg:24});}
 /* ============================================================
@@ -874,7 +886,7 @@ function fahre(v,sofort){Object.assign(KZ,{...v});const asp=cv.clientWidth/cv.cl
 function kamera(){const e=add(K.t,mul([Math.sin(K.yaw)*Math.cos(K.pit),Math.sin(K.pit),Math.cos(K.yaw)*Math.cos(K.pit)],K.d));const n=Math.max(1,K.d*.08),f=K.d+420;return{eye:e,V:look(e,K.t),P:persp(FOV,cv.clientWidth/cv.clientHeight,n,f),n,f}}
 function aufSchirm(cam,p){const v=tp(cam.V,p),w=-v[2];return[(cam.P[0]*v[0]/w*.5+.5)*cv.clientWidth,(.5-cam.P[5]*v[1]/w*.5)*cv.clientHeight,w]}
 /* ---------- Bildschleife ---------- */
-let laeuft=false,letzte=0,lst=[],cam=null,langsam=0;const BG=[.873,.888,.892];
+let laeuft=false,letzte=0,lst=[],cam=null,langsam=0;const BG=[.50,.55,.60];
 let aktiv=0,dauer=20,schattenKey='',nurLuefter=false;
 function wach(leise){if(!leise)aktiv=performance.now()+220;if(!laeuft){laeuft=true;letzte=performance.now();requestAnimationFrame(bild)}}
 function bild(t){if(nurLuefter&&t-letzte<30&&t>=aktiv){requestAnimationFrame(bild);return}const roh=t-letzte,dt=Math.min(.12,Math.max(0,roh/1000));letzte=t;let weiter=false;
@@ -887,7 +899,7 @@ function bild(t){if(nurLuefter&&t-letzte<30&&t>=aktiv){requestAnimationFrame(bil
   else nurLuefter=false;
   fein=!weiter;resize();cam=kamera();lst=szene();
   const e=Z.einzel;const mark=d=>{if(!d.p||e)return 0;if(Z.block.includes(d.p))return'block';if(Z.wahl===d.p)return'sel';if(Z.hover===d.p)return'hover';return 0};
-  const key=[e?e.id:'',Z.ex,Z.offen,Z.kabelZeigen,...parts.map(p=>p.a)].join();render(lst,cam,BG,{shadowDirty:key!==schattenKey,center:e?e.c:[0,14,20],radius:e?Math.max(5,len(e.size)*.75+(e.offen?8:0)):98,mark});schattenKey=key;
+  const key=[e?e.id:'',Z.ex,Z.offen,Z.kabelZeigen,...parts.map(p=>p.a)].join();render(lst,cam,BG,{shadowDirty:key!==schattenKey,center:e?e.c:[0,14,20],spot:[0,22,78,150],radius:e?Math.max(5,len(e.size)*.75+(e.offen?8:0)):98,mark});schattenKey=key;
   marken();if(weiter)requestAnimationFrame(bild);else laeuft=false}
 /* ---------- Beschriftung im Bild ---------- */
 const mk=$('#marken'),ln=$('#linien');let mkArt='';
@@ -907,7 +919,7 @@ const melde=s=>s;let sperr=null;
 function waehle(p){if(Z.film)return;Z.block=[];sperr=null;Z.wahl=p;if(Z.einzel)einzel(null,true);zeige();wach()}
 function sperrInfo(p){if(p.id==='seitenwand'&&drin(p)&&!vorbereitet())return{vor:true,teile:[]};if(p.id==='netzkabel'&&drin(p)&&Z.an)return{vor:true,teile:[]};const h=hindernis(p);return h.length?{teile:h}:null}
 function wechsle(p){if(p.fest||Z.modus!=='zerlegen'||Z.film)return;const s=sperrInfo(p);Z.wahl=p;if(s){sperr=s;Z.block=s.teile;zeige();wach();return}
-  sperr=null;Z.block=[];const raus=drin(p);bewege(p,raus?1:0);if(p.id==='netzkabel'&&!raus){Z.entladen=Z.esd=false}zeige()}
+  sperr=null;Z.block=[];const raus=drin(p);bewege(p,raus?1:0);vonHand(p,raus?'raus':'rein');if(p.id==='netzkabel'&&!raus){Z.entladen=Z.esd=false}zeige()}
 function einzel(p,still){Z.einzel=p;Z.offen=Z.offenZiel=0;Z.punkt=-1;Z.hover=null;$('#tipp').hidden=true;if(p){Z.block=[];sperr=null;Z.vorher={...KZ,asp:1};const[y,pi]=p.view||[25,25];const r=len(p.size)/2;Object.assign(K,{t:p.c,yaw:(y-35)*Math.PI/180,pit:pi*Math.PI/180,d:r*5.2});fahre({t:p.c,yaw:y*Math.PI/180,pit:pi*Math.PI/180,d:r*4.15})}else if(Z.vorher){Object.assign(KZ,Z.vorher);Object.assign(K,KZ)}if(!still)zeige();leiste();wach()}
 function oeffne(z){if(Z.offenZiel===z)return;Z.offenZiel=z;const p=Z.einzel,mv=p.subs.find(s=>s.open).open,h=mul(td(mQ(p.iq),mv),.34);KZ.d*=z?1.3:1/1.3;KZ.t=add(KZ.t,mul(h,z?1:-1))}
 function punkt(i){Z.punkt=Z.punkt===i?-1:i;const p=Z.einzel;if(Z.punkt>=0&&p.details[i][3]==='i')oeffne(1);zeige();const b=$('.einzel [aria-current=true]');if(b)b.scrollIntoView({block:'nearest'});wach()}
@@ -923,18 +935,24 @@ function daten(p){return'<dl>'+p.daten.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`
 function vorbereitung(){const s=[[!Z.an,'PC herunterfahren','Über das Betriebssystem ausschalten, nicht über den Taster.','aus','Herunterfahren'],[!drin(P('netzkabel')),'Netzkabel ziehen','Schalter am Netzteil auf 0, dann das Kabel abziehen.','kabel','Netzkabel ziehen'],[Z.entladen,'Restladung abbauen','Einschalttaster etwa 5 Sekunden gedrückt halten. So entladen sich die Kondensatoren auf dem Mainboard.','entladen','Taster drücken'],[Z.esd,'Vor Entladung schützen','ESD-Armband anlegen und erden. Schon ein nicht spürbarer Funke kann Chips zerstören.','esd','Armband anlegen']];const j=s.findIndex(x=>!x[0]);
   return'<ol class="schritte">'+s.map(([f,n,t,k,b],i)=>`<li class="${f?'fertig':i===j?'':'spaeter'}"><div><b>${n}</b>${i===j?`<p>${t}</p>`+knopf(k,b,'haupt'):''}</div></li>`).join('')+'</ol>'}
 /* Der Stand beim Zerlegen bleibt gespeichert. Explosionsansicht und Quiz ändern ihn nicht. */
-const SPEICHER='pc-werkstatt-1';
+const SPEICHER='pc-werkstatt-1',NACHWEIS='pc-werkstatt-nachweis';
+/* Ergebnis zum Drucken: nur was von Hand aus- und eingebaut wurde, nicht der automatische Ablauf */
+let N={raus:[],rein:[],quiz:[null,null]};try{const a=JSON.parse(localStorage.getItem(NACHWEIS));if(Array.isArray(a?.raus)&&Array.isArray(a.rein)&&a.quiz?.length===2)N=a}catch(e){}
+const merke=()=>{try{localStorage.setItem(NACHWEIS,JSON.stringify(N))}catch(e){}},vonHand=(p,a)=>{if(!N[a].includes(p.id)){N[a].push(p.id);merke()}};
+const druckKnopf=()=>N.raus.length||N.rein.length||N.quiz.some(Boolean)?`<div class="tun">${knopf('drucken','Ergebnis drucken','neben')}</div>`:'';
+function drucken(){const n=beweglich.length,teile=a=>{const f=beweglich.filter(p=>!N[a].includes(p.id)),z=n-f.length;return`<td>${z} von ${n} Teilen</td><td>${!f.length?'vollständig':z?'Es fehlen: '+f.map(p=>p.name).join(', '):'noch nicht begonnen'}</td>`},quiz=i=>{const q=N.quiz[i];return q?`<td>${q.best} von 12 richtig</td><td>${q.runden} ${q.runden===1?'Runde':'Runden'} gespielt.${q.offen.length?' Zuletzt noch falsch: '+q.offen.join(', '):' Zuletzt alles richtig.'}</td>`:'<td>offen</td><td></td>'};
+  $('#druck').innerHTML=`<h2>PC-Werkstatt: Ergebnis</h2><p>Name: ______________________________ Klasse: ____________ Datum: ${new Date().toLocaleDateString('de-DE')}</p><table><tr><th>Bereich</th><th>Stand</th><th>Einzelheiten</th></tr><tr><th>Selbst ausgebaut</th>${teile('raus')}</tr><tr><th>Selbst eingebaut</th>${teile('rein')}</tr><tr><th>Quiz Grundlagen, beste Runde</th>${quiz(0)}</tr><tr><th>Quiz Profi, beste Runde</th>${quiz(1)}</tr></table><p>Automatisch ausgebaute oder eingebaute Teile zählen nicht mit.</p>`;print()}
 function sichern(){if(Z.modus!=='zerlegen')return;try{localStorage.setItem(SPEICHER,JSON.stringify({raus:beweglich.filter(p=>!drin(p)).map(p=>p.id),an:Z.an,entladen:Z.entladen,esd:Z.esd}))}catch(e){}}
 function laden(){try{const s=JSON.parse(localStorage.getItem(SPEICHER));if(!s||!Array.isArray(s.raus))return;for(const p of beweglich)if(s.raus.includes(p.id))p.ziel=p.a=1;Z.an=!!s.an&&!s.raus.length;Z.entladen=!!s.entladen;Z.esd=!!s.esd}catch(e){}}
-$('#neu').onclick=()=>{if(confirm('Alles wieder einbauen und von vorn beginnen?')){try{localStorage.removeItem(SPEICHER)}catch(e){}location.reload()}};
+$('#neu').onclick=()=>{if(confirm('Alles wieder einbauen, das Ergebnis löschen und von vorn beginnen?')){try{localStorage.removeItem(SPEICHER);localStorage.removeItem(NACHWEIS)}catch(e){}location.reload()}};
 function zeige(){liste();stand();sichern();if(Z.modus==='quiz'&&!Z.einzel){quizZeigen();return}
   const p=Z.einzel||Z.wahl;let h='';
   if(Z.einzel){h=`<button class="link" data-tu="zurueck">Zurück zur Übersicht</button><h2 style="margin-top:12px">${p.name}</h2><p class="engl" lang="en">${p.engl}</p>`;if(p.warn)h+=`<p class="warn">${p.warn}</p>`;
     if(p.offen)h+='<div class="tun">'+knopf('oeffnen',Z.offenZiel?'Wieder schließen':p.offen,'haupt')+'</div>';
     h+='<ol class="einzel">'+p.details.map((d,i)=>`<li><button data-punkt="${i}" aria-current="${i===Z.punkt}"><em>${i+1}</em><b>${d[1]}</b><small>${d[2]}</small></button></li>`).join('')+'</ol>'}
   else if(!p){if(Z.modus==='explosion')h=`<h2>Alle Bauteile auf einen Blick</h2><p class="kurz">Der Regler unten zieht den PC auseinander. Ein Klick auf ein Bauteil zeigt, was es kann.</p><h3>Bedienung</h3>${bedienung()}`;
-    else if(!vorbereitet()&&drin(P('seitenwand')))h=`<h2>Erst sichern, dann schrauben</h2><p class="kurz">Der PC läuft${Z.an?'':' nicht mehr'}. Vor dem Öffnen sind diese vier Schritte Pflicht.</p>${vorbereitung()}${!Z.an&&beweglich.every(drin)?'<div class="tun">'+knopf('ein','Doch wieder einschalten','neben')+'</div>':''}<h3>Bedienung</h3>${bedienung()}`;
-    else{const alle=beweglich.every(q=>!drin(q)),keins=beweglich.every(drin);h=alle?`<h2>Komplett zerlegt</h2><p class="kurz">Alle ${beweglich.length} Teile liegen auf der Matte. Jetzt rückwärts: ein Bauteil anklicken und wieder einbauen.</p><div class="tun">${knopf('quiz','Wissen im Quiz testen','haupt')}</div>`:`<h2>Bauteil auswählen</h2><p class="kurz">Ein Teil im Modell oder in der Liste anklicken. Doppelklick baut es direkt aus oder ein.</p><div class="tun">${knopf('naechster','Nächstes Teil zeigen','haupt')}</div>`;h+=starttest()}}
+    else if(!vorbereitet()&&drin(P('seitenwand')))h=`<h2>Erst sichern, dann schrauben</h2><p class="kurz">Der PC läuft${Z.an?'':' nicht mehr'}. Vor dem Öffnen sind diese vier Schritte Pflicht.</p><p class="engl">Das Modell zeigt einen typischen PC. Der ESPRIMO aus der Lernsituation ist anders aufgebaut: Teile können anders sitzen, anders befestigt sein oder fehlen.</p>${vorbereitung()}${!Z.an&&beweglich.every(drin)?'<div class="tun">'+knopf('ein','Doch wieder einschalten','neben')+'</div>':''}${druckKnopf()}<h3>Bedienung</h3>${bedienung()}`;
+    else{const alle=beweglich.every(q=>!drin(q)),keins=beweglich.every(drin);h=alle?`<h2>Komplett zerlegt</h2><p class="kurz">Alle ${beweglich.length} Teile liegen auf der Matte. Jetzt rückwärts: ein Bauteil anklicken und wieder einbauen.</p><div class="tun">${knopf('quiz','Wissen im Quiz testen','haupt')}</div>`:`<h2>Bauteil auswählen</h2><p class="kurz">Ein Teil im Modell oder in der Liste anklicken. Doppelklick baut es direkt aus oder ein.</p><div class="tun">${knopf('naechster','Nächstes Teil zeigen','haupt')}</div>`;h+=druckKnopf()+starttest()}}
   else{const raus=!drin(p);h=`<h2>${p.name}</h2><p class="engl" lang="en">${p.engl}</p><p class="kurz">${p.kurz}</p>`;
     if(sperr){h+=`<div class="sperre">${sperr.vor?'Zuerst den PC sicher vorbereiten.<br><button data-tu="vorb">Zu den Sicherheitsschritten</button>':(raus?'Vorher wieder einbauen:':'Vorher ausbauen:')+'<ul>'+sperr.teile.map(t=>`<li><button data-teil="${t.id}">${t.name}</button></li>`).join('')+'</ul>'}</div>`}
     h+='<div class="tun">'+(Z.modus==='zerlegen'&&!p.fest?knopf('wechsel',raus?'Einbauen':'Ausbauen','haupt',!!Z.film):'')+knopf('einzel','Genau ansehen','neben',!!Z.film)+'</div>';
@@ -949,8 +967,8 @@ function starttest(){const alles=beweglich.filter(p=>p.id!=='netzkabel').every(d
   if(!r){r=[0,'Der PC startet, hat aber nur die Hälfte des Arbeitsspeichers.','Ein RAM-Modul genügt zum Starten. Es fehlt dann der Dual-Channel-Betrieb, die Datenrate halbiert sich.'];wer=['ein RAM-Modul']}
   return`<h3>Gedankenexperiment</h3><p><b>${r[1]}</b></p><p>${r[2]}</p><p class="engl">Entscheidend fehlt: ${wer.join(', ')}</p>`}
 inf.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.teil)return waehle(P(b.dataset.teil));if(b.dataset.punkt)return punkt(+b.dataset.punkt);const t=b.dataset.tu;if(!t)return;
-  ({aus(){Z.an=false},kabel(){bewege(P('netzkabel'),1)},entladen(){Z.entladen=true},esd(){Z.esd=true;fahre(SICHT.gehaeuse)},vorb(){Z.wahl=null;Z.block=[];sperr=null},wechsel(){testOffen=false;wechsle(Z.wahl)},einzel(){einzel(Z.wahl)},zurueck(){einzel(null)},oeffnen(){oeffne(Z.offenZiel?0:1);Z.punkt=-1},naechster,quiz(){modus('quiz')},test(){testOffen=true},
-    ein(){bewege(P('netzkabel'),0);Z.wahl=null;Z.entladen=Z.esd=false;Z.an=true;fahre(SICHT.gehaeuse)},weiter:quizWeiter,start0(){quizStart(0)},start1(){quizStart(1)},quizneu(){Q=null}}[t]||(()=>{}))();if(!['wechsel','einzel','naechster','quiz','weiter','start0','start1'].includes(t))zeige();if(t==='zurueck'||t==='ein')leiste();wach()});
+  ({aus(){Z.an=false},kabel(){bewege(P('netzkabel'),1);vonHand(P('netzkabel'),'raus')},drucken,entladen(){Z.entladen=true},esd(){Z.esd=true;fahre(SICHT.gehaeuse)},vorb(){Z.wahl=null;Z.block=[];sperr=null},wechsel(){testOffen=false;wechsle(Z.wahl)},einzel(){einzel(Z.wahl)},zurueck(){einzel(null)},oeffnen(){oeffne(Z.offenZiel?0:1);Z.punkt=-1},naechster,quiz(){modus('quiz')},test(){testOffen=true},
+    ein(){if(!drin(P('netzkabel'))&&N.rein.length)vonHand(P('netzkabel'),'rein');bewege(P('netzkabel'),0);Z.wahl=null;Z.entladen=Z.esd=false;Z.an=true;fahre(SICHT.gehaeuse)},weiter:quizWeiter,start0(){quizStart(0)},start1(){quizStart(1)},quizneu(){Q=null}}[t]||(()=>{}))();if(!['wechsel','einzel','naechster','quiz','weiter','start0','start1'].includes(t))zeige();if(t==='zurueck'||t==='ein')leiste();wach()});
 inf.addEventListener('click',e=>{const b=e.target.closest('[data-antwort]');if(b)quizAntwort(P(b.dataset.antwort))});
 /* ---------- Liste, Kopfzeile, Werkzeugleiste ---------- */
 const li=$('#liste');KAT.forEach((k,i)=>{const h=document.createElement('h2');h.textContent=k;li.append(h);for(const p of [...parts].filter(p=>p.kat===i)){const b=document.createElement('button');b.innerHTML='<i></i>'+p.name;b.onclick=()=>{if(Z.modus==='quiz'&&Q&&!Q.ende)return;waehle(p)};b.ondblclick=()=>wechsle(p);p.knopf=b;li.append(b)}});li.insertAdjacentHTML('beforeend','<div class="legende"><span><i></i>eingebaut</span><span class="raus"><i></i>ausgebaut</span></div>');
@@ -977,10 +995,10 @@ const quizTeile=st=>(st?parts.filter(p=>p.id!=='ram2'&&p.id!=='luefterfront'):GR
 function quizStart(st){const t=misch(quizTeile(st)).slice(0,12),arten=misch([0,0,0,0,1,1,1,1,2,2,2,2]);Q={st,i:0,fragen:t.map((p,i)=>({p,art:arten[i]})),erg:[],fertig:false,ende:false};quizFrage()}
 function quizFrage(){const f=Q.fragen[Q.i];Q.fertig=false;Q.falsch=null;Z.block=[];Z.wahl=null;Z.hover=null;if(f.art===2){Z.wahl=f.p;const alle=quizTeile(Q.st).filter(p=>p.gruppe!==f.p.gruppe),nah=misch(alle.filter(p=>p.kat===f.p.kat)),fern=misch(alle.filter(p=>p.kat!==f.p.kat));f.opt=misch([f.p,...[...nah.slice(0,2),...fern].slice(0,3)]);const c=f.p.fest?[0,20,8]:f.p.ablage;fahre({t:c,yaw:.25,pit:.75,d:Math.max(46,len(f.p.size)*3.4)})}else fahre(SICHT.tisch);zeige();wach()}
 function quizAntwort(p){const f=Q.fragen[Q.i];if(Q.fertig)return;const ok=p.gruppe===f.p.gruppe;Q.fertig=true;Q.erg.push(ok);Q.antwort=p;Z.wahl=f.p;Z.hover=null;$('#tipp').hidden=true;if(!ok&&f.art!==2)Z.block=[p];zeige();wach()}
-function quizWeiter(){Z.block=[];Z.wahl=null;if(++Q.i>=Q.fragen.length){Q.ende=true;fahre(SICHT.tisch);zeige()}else quizFrage()}
+function quizWeiter(){Z.block=[];Z.wahl=null;if(++Q.i>=Q.fragen.length){Q.ende=true;const a=N.quiz[Q.st],r=Q.erg.filter(Boolean).length;N.quiz[Q.st]={best:Math.max(r,a?.best||0),runden:(a?.runden||0)+1,offen:Q.fragen.filter((_,i)=>!Q.erg[i]).map(f=>f.p.qname)};merke();fahre(SICHT.tisch);zeige()}else quizFrage()}
 function quizZeigen(){let h;if(Z.wahl&&(!Q||Q.ende)){const p=Z.wahl;h=`<h2>${p.name}</h2><p class="engl" lang="en">${p.engl}</p><p class="kurz">${p.kurz}</p><div class="tun">${knopf('einzel','Genau ansehen','neben')}</div><p>${p.text}</p><div class="tun">${knopf('vorb',Q?'Zurück zum Ergebnis':'Zurück zum Quizstart','neben')}</div>`}
-  else if(!Q)h=`<h2>Quiz: Wer kennt den PC?</h2><p class="kurz">12 Fragen. Mal wird ein Bauteil gesucht, mal seine Aufgabe, mal sein Name.</p><div class="wahl"><button data-tu="start0"><b>Grundlagen</b><br>Die wichtigsten Bauteile</button><button data-tu="start1"><b>Profi</b><br>Zusätzlich alle Kabel und Kleinteile</button></div>`;
-  else if(Q.ende){const n=Q.erg.filter(Boolean).length,f=Q.fragen.filter((_,i)=>!Q.erg[i]);h=`<h2>${n} von ${Q.fragen.length} richtig</h2><p class="kurz">${n===12?'Fehlerfrei. Diesen PC kann man beruhigt zum Schrauben übergeben.':n>8?'Sitzt schon gut. Nur noch die Lücken schließen.':'Die Bauteile unten noch einmal ansehen und dann neu starten.'}</p>`+(f.length?'<h3>Noch einmal ansehen</h3><ul class="einzel">'+f.map(q=>`<li><button data-teil="${q.p.id}" style="display:block"><b>${q.p.qname}</b><br><small>${q.p.kurz}</small></button></li>`).join('')+'</ul>':'')+`<div class="tun">${knopf(Q.st?'start1':'start0','Neue Runde','haupt')}${knopf('quizneu','Schwierigkeit wählen','neben')}</div>`}
+  else if(!Q)h=`<h2>Quiz: Wer kennt den PC?</h2><p class="kurz">12 Fragen. Mal wird ein Bauteil gesucht, mal seine Aufgabe, mal sein Name.</p><div class="wahl"><button data-tu="start0"><b>Grundlagen</b><br>Die wichtigsten Bauteile</button><button data-tu="start1"><b>Profi</b><br>Zusätzlich alle Kabel und Kleinteile</button></div>${druckKnopf()}`;
+  else if(Q.ende){const n=Q.erg.filter(Boolean).length,f=Q.fragen.filter((_,i)=>!Q.erg[i]);h=`<h2>${n} von ${Q.fragen.length} richtig</h2><p class="kurz">${n===12?'Fehlerfrei. Diesen PC kann man beruhigt zum Schrauben übergeben.':n>8?'Sitzt schon gut. Nur noch die Lücken schließen.':'Die Bauteile unten noch einmal ansehen und dann neu starten.'}</p>`+(f.length?'<h3>Noch einmal ansehen</h3><ul class="einzel">'+f.map(q=>`<li><button data-teil="${q.p.id}" style="display:block"><b>${q.p.qname}</b><br><small>${q.p.kurz}</small></button></li>`).join('')+'</ul>':'')+`<div class="tun">${knopf(Q.st?'start1':'start0','Neue Runde','haupt')}${knopf('quizneu','Schwierigkeit wählen','neben')}</div>${druckKnopf()}`}
   else{const f=Q.fragen[Q.i];h='<div class="balken" role="img" aria-label="Frage '+(Q.i+1)+' von 12">'+Q.fragen.map((_,i)=>`<i class="${i<Q.erg.length?(Q.erg[i]?'r':'f'):i===Q.i?'j':''}"></i>`).join('')+`</div><p class="engl">Frage ${Q.i+1} von 12</p>`;
     h+=f.art===0?`<p class="frage">Klicke dieses Bauteil an: ${f.p.qname}</p>`:f.art===1?`<p class="frage">Welches Bauteil hat diese Aufgabe?</p><p class="kurz">${f.p.kurz}</p>`:'<p class="frage">Wie heißt das gelb umrandete Bauteil?</p>';
     if(f.art===2)h+='<div class="wahl">'+f.opt.map(o=>`<button data-antwort="${o.id}"${Q.fertig?' disabled':''} class="${Q.fertig?(o===f.p?'r':o===Q.antwort?'f':''):''}">${o.qname}</button>`).join('')+'</div>';else if(!Q.fertig)h+='<p class="engl">Zum Suchen drehen und zoomen. Ein Klick zählt als Antwort.</p>';
