@@ -29,7 +29,7 @@ svg text{font-family:var(--schrift);fill:var(--ink)}
 <body>
 <main>
 <h1>Skizzen für neue Lernapps</h1>
-<p class="vor">Elf Ideen, vier für Mechatroniker LF 1 und sieben für LF 4. Die Bilder zeigen den Hauptbildschirm, nicht das fertige Aussehen. Rot steht, was vor dem Bauen zu entscheiden ist. Vorgeschlagene Reihenfolge:</p>
+<p class="vor">Elf Ideen, vier für Mechatroniker LF 1 und sieben für LF 4. Die Bilder zeigen den Hauptbildschirm, nicht das fertige Aussehen. Rot steht, was vor dem Bauen zu entscheiden ist. Darunter stehen <a href="#ideen">weitere Ideen ohne Skizze</a> und die <a href="#kritik">Kritik an den gebauten Apps</a>. Vorgeschlagene Reihenfolge:</p>
 <ol id="folge"></ol>
 <h2>Mechatroniker, Lernfeld 1</h2>
 <p>Alle vier Apps benutzen dieselben Anlagen. Wer das Schiebetor im System-Zerleger zerlegt hat, färbt es danach ein, legt seine Flüsse und sucht am Ende seinen Fehler.</p>
@@ -40,6 +40,12 @@ svg text{font-family:var(--schrift);fill:var(--ink)}
 <h2>Elektroniker, Lernfeld 4</h2>
 <p>Ergänzen PC-Werkstatt, Foto-Reise und PC-Konfigurator.</p>
 <div id="lf4"></div>
+<h2 id="ideen">Weitere Ideen, noch ohne Skizze</h2>
+<p>Aus den Planungen vom Dezember 2026. Oben steht, was sich mit vorhandenen Apps am schnellsten umsetzen lässt.</p>
+<div class="rollen"><table><thead><tr><th>Idee</th><th>Lernfeld und Stunde</th><th>Was die Lernenden tun</th><th>Typischer Fehler</th><th>Umfang</th></tr></thead><tbody id="neu"></tbody></table></div>
+<h2 id="kritik">Kritik an den gebauten Apps und Skizzen</h2>
+<p>Stand 24.12.2026, im Browser und im Quelltext geprüft, mit den Lernfeld-Planungen verglichen. Rot steht, was vor dem Einsatz geklärt sein sollte.</p>
+<div class="rollen"><table><thead><tr><th>App</th><th>Was auffällt</th><th>Vorschlag</th><th>Stand</th></tr></thead><tbody id="mangel"></tbody></table></div>
 </main>
 <script>
 'use strict';
@@ -137,10 +143,50 @@ const INHALT={
 'Ständerbohrmaschine. Hauptfunktion: Bohrungen herstellen':[['Netzanschluss, Kühlschmiermittelsystem','mit Energie und Kühlschmierstoff versorgen','ve'],['Elektromotor','elektrische in mechanische Energie wandeln','an'],['Hauptgetriebe','Drehzahl und Drehmoment anpassen','ue'],['Vorschubgetriebe','Drehbewegung in Vorschubbewegung wandeln','ue'],['Bohrspindel mit Bohrfutter und Bohrer','Werkzeug aufnehmen und Schnittbewegung ausführen','ar'],['Fußplatte, Ständer, Bohrtisch','stützen und tragen','st'],['Schalttafel','ein- und ausschalten, Drehzahl vorgeben','re']]};
 const FOLGE=['zerleger','einheiten','fluesse','drucker','bit','waage','stillstand','backup','kabel','platz','start'];
 
+/* ===== Weitere Ideen: Name, Lernfeld und Stunde, Ablauf, typischer Fehler, Umfang ===== */
+const NEU=[
+['SSD nachrüsten','LF 4, LS02 UE05','Neuer Auftrag in der PC-Werkstatt: passende SSD wählen, freien Platz suchen, einbauen, verkabeln, danach im Betriebssystem einrichten. Ergänzt die Vorführung, weil die Lernenden im Computerraum keine Administratorrechte haben.','Die neue SSD fehlt im Explorer, also gilt sie als defekt.','klein bis mittel, Modell vorhanden'],
+['Am Leitstand steht nichts','MECH und PT LF 5, LS02 UE05','Zweiter Fall für „Der 3D-Drucker druckt nicht“: Packlinie und Büro liegen in zwei Netzen. Mit ipconfig und ping eingrenzen, Fehlerbericht schreiben.','Kein ping, also ist das Gerät kaputt.','klein, wenn der 3D-Drucker gebaut ist'],
+['Eingangsbyte der SPS','MECH und PT LF 5, LS01 UE03','Zweite Ansicht im Bit-Schalter: Sensoren an der Packlinie schalten einzelne Bits, das Byte wird dual, dezimal und hexadezimal gelesen.','„1011“ wird als tausendelf gelesen.','klein, wenn der Bit-Schalter gebaut ist'],
+['Fertigungsstation','MECH und PT LF 1, LS02 UE02, UE03 und UE07 (Entwurf)','Die Station als weitere Anlage in den vier LF-1-Apps: zerlegen, färben, Flüsse legen, Störung suchen. So wird geprüft, ob das Vorgehen vom Tor übertragen wird. Aufbau: Transportband mit Drehstrommotor, zwei pneumatische Vereinzeler, Lichtschranke, Trägerplatten, Fräsmaschine mit CNC-Steuerung, Einlegen von Hand, Bediengerät mit Not-Halt.','Am neuen System wird wieder nur nach Bauteilnamen sortiert.','mittel bis groß, neues 3D-Modell. <span class="offen">Offen: Fotos der Station, Funktion des blauen Tasters</span>'],
+['Wo bleibt die Leistung?','MECH und PT LF 1, LS01 UE06 und UE07','Motor, Getriebe und Zahnstange hintereinander schalten, erst schätzen, dann rechnen. Ein Balken zeigt nach jeder Stufe Nutzen und Wärme, ein Zähler trennt Leistung und Arbeit.','Wirkungsgrade addiert, kW und kWh verwechselt, Energie „verbraucht“.','mittel'],
+['Halten oder antippen?','MECH und PT LF 1, LS01 UE01 oder LS02 UE05 (Entwurf)','Dasselbe Tor im Totmann- und im Impulsbetrieb fahren, ein Hindernis hineinstellen und Schutzeinrichtungen ergänzen, bis die Fahrt sicher ist.','Totmannbetrieb gilt als veraltet und überflüssig.','mittel, Tormodell vorhanden'],
+['Vitrinen-Labor','MECH und PT LF 3, LS01 UE08, UE09 und UE11','Vier LED-Vitrinen in Reihe oder parallel anschließen, Messgeräte setzen, Leitungslänge und Querschnitt ändern. Die Helligkeit zeigt den Spannungsfall.','Strom wird verbraucht, hinten kommt weniger an.','mittel'],
+['Weg des Fehlerstroms','MECH und PT LF 3, LS05 UE02 bis UE04; EBT LF 5, LS03','Körperschluss auslösen, Schutzleiter an- und abklemmen, den Weg des Stroms einzeichnen und vorhersagen, ob Leitungsschutzschalter oder RCD abschaltet.','Der Leitungsschutzschalter schützt vor dem Stromschlag.','mittel, für zwei Lernfelder'],
+['Teiler unter Last','MECH und PT LF 3, LS02 UE04 bis UE06','Spannungsteiler mit NTC einstellen, dann Last oder Messgerät anschließen und erklären, warum sich die Spannung ändert.','Der Teiler liefert mit und ohne Last dieselbe Spannung.','klein bis mittel'],
+['Oszilloskop lesen','MECH und PT LF 3, LS03 UE01 bis UE05; EBT LF 5, LS01 UE03 und UE04','Zeitablenkung und Verstärkung einstellen, Scheitelwert und Periode ablesen. Danach Gleichrichter und Siebkondensator zuschalten und die Restwelligkeit deuten.','230 V gilt als höchster Wert der Netzspannung.','mittel, für zwei Lernfelder'],
+['Stern, Dreieck, Neutralleiter','EBT LF 5, LS02 UE04 und UE05','Drehstromverbraucher umklemmen, Ströme und Spannungen vorhersagen, dann einen Leiter oder den Neutralleiter unterbrechen und die Folgen ablesen.','Ein fehlender Neutralleiter gilt als harmlos.','mittel bis groß'],
+['4 bis 20 mA','MECH LF 11, LS04 UE06 und UE07','Sensorstrom verstellen, Drahtbruch auslösen, Rohwert der SPS in bar umrechnen und die falsche Anzeige am HMI berichtigen.','0 mA und 0 bar gelten als dasselbe.','klein bis mittel'],
+['Entriegelt heißt nicht gestartet','MECH LF 11, LS02 UE02 und UE08','Not-Halt drücken, entriegeln, quittieren und starten. Die Schaltung so ändern, dass die Zelle nie von allein anläuft.','Not-Halt entriegeln heißt weiterlaufen.','klein bis mittel'],
+['Woher kommt der Druck?','MECH LF 11, LS06 UE03 bis UE09','Hydraulikkreis mit Pumpe, Druckbegrenzung, Drossel und Zylinder. Last, Öltemperatur und Leckage ändern, Druck und Volumenstrom messen, Fehler eingrenzen. Es gibt keinen Hydraulikstand.','Die Pumpe erzeugt den Druck.','groß']
+];
+/* ===== Kritik: App, was auffällt, Vorschlag, Stand (offen, erledigt), 1 = vor dem Einsatz klären ===== */
+const MANGEL=[
+['Stillstand, Schiebetor','Bei Störung 1 und 2 führen am Tormotor „alle drei Außenleiter“ Spannung. Laut Planung hat das Tor 230 V Wechselspannung.','Text ändern: „Am Motor liegen 230 V an.“','offen',1],
+['Schiebetor in allen vier Apps','Die Endschalter AUF und ZU fehlen im Modell und im Blockschaltbild. In der Planung stehen sie für ein Signal, das kein Energiefluss ist.','Endschalter im Modell ergänzen, in „Flüsse und Blockschaltbild“ den Pfeil Torflügel, Endschalter, Steuerung.','offen',1],
+['Schiebetor in allen vier Apps','Das Modell läuft auf Rollen und Schiene, das Drehbuch beschreibt ein freitragendes Tor. Störung 3 in „Stillstand“ (feste Laufrolle) braucht die Schiene.','Im Drehbuch ein Tor auf Laufrollen beschreiben. Das ist weniger Arbeit als ein neues Modell.','offen, zu entscheiden',1],
+['Funktionseinheiten färben, Stillstand','Rot, Blau und Gelb stehen hier für Arbeits-, Übertragungs- und Steuerungseinheit. In „Flüsse und Blockschaltbild“ stehen dieselben Farben für Energie, Stoff und Information. Die LF-1-Konventionen vom 15.11. sehen für die Einheiten andere Farben vor.','Auf Grün, Orange, Grau, Violett und Braun umstellen. Für die Arbeitseinheit fehlt noch eine Farbe.','offen, zu entscheiden',1],
+['Flüsse und Blockschaltbild','Der Energiepfeil von der Steuerung zum Motor gilt als falsch. Die Lösung zum Arbeitsblatt A2 lässt die Steuerung zwischen Netz und Motor ausdrücklich gelten.','Pfeil in allen vier Anlagen unter <code>auch</code> eintragen.','offen'],
+['Stillstand','Das gedruckte Störungsprotokoll enthält immer die Musterlösung. Es zeigt nicht, was die einzelne Person herausgefunden hat.','Vor dem Druck einen eigenen Satz verlangen: „Die Ursache ist …, weil …“, wie im PC-Konfigurator.','offen'],
+['Stillstand','Es wird an Netzspannung gemessen. Der Hinweis auf die Unterweisung steht nur in der README, nicht in der App.','Hinweis beim Prüfschritt anzeigen.','offen'],
+['Schiebetor in allen vier Apps','Der Totmannbetrieb des alten Tors kommt nirgends vor. In der Planung ist er der Anlass der ganzen Lernsituation.','Einen Satz in der Aufgabe ergänzen oder mit „Halten oder antippen?“ lösen.','offen'],
+['Foto-Reise, EVA zuordnen','„Handy fotografiert“ zählt nur als Eingabe, „Foto im Chat“ nur als Ausgabe. Die Erklärungen nennen dort aber auch Codieren und Entschlüsseln, also Verarbeitung. Wer das begründet zuordnet, bekommt einen Fehler. So festigt sich die Fehlvorstellung, dass ein Gerät nur zu einer Stufe gehört.','Verarbeitung an beiden Stationen zusätzlich gelten lassen. In der Rückmeldung sagen: Das Handy nimmt auf, verarbeitet und zeigt an.','offen'],
+['PC-Konfigurator, Prüfen','Zwei der fünf Prüffragen (Datenspeicher, Grafik) lauten bei jeder möglichen Auswahl „Passt“. Das lässt sich nach kurzer Zeit raten.','Ein Mainboard ohne freien M.2-Platz oder einen Prozessor ohne eigene Grafik aufnehmen.','offen'],
+['PC-Konfigurator, CAD-Platz','Der Auftrag führt zu denselben Watt-Zahlen wie das Arbeitsblatt in LS01 UE04. Vor dem Arbeitsblatt verrät die App das Ergebnis.','Anderen Prozessor und andere Grafikkarte wählen, sodass Summe und Netzteil abweichen. Dann taugt die App auch zum Üben vorher.','offen'],
+['PC-Werkstatt','Das Modell zeigt einen anderen PC als den ESPRIMO aus der Lernsituation. Die App sagt das nicht.','Kurzen Hinweis am Anfang ergänzen.','offen'],
+['PC-Werkstatt, Foto-Reise','Beide Apps haben keinen Ausdruck. Es bleibt kein Nachweis, was jemand gekonnt hat.','Kurze Ergebnisseite zum Drucken wie in den anderen Apps.','offen'],
+['Alle Apps','Das Repository ist öffentlich, die Lösungen stehen lesbar im Quelltext. PC-Konfigurator und Foto-Reise benutzen dieselben Zahlen und Zuordnungen wie die Arbeitsblätter.','Für Bewertetes immer andere Zahlen nehmen. Wer mehr will, stellt das Repository auf privat und verteilt über LernSax.','offen, zu entscheiden'],
+['Skizze Der 3D-Drucker druckt nicht','Die Skizzen benutzen Adressen aus der Lernsituation, und die Seite ist öffentlich.','In der App und auf dieser Seite andere Adressen verwenden.','offen'],
+['Skizze Angebots-Waage','Die Punktzahlen stammen aus einer älteren Fassung der Angebote.','Andere Angebote, Preise und Gewichte als im Arbeitsblatt. Mit Reglern für die Gewichte zeigen, wann der Sieger kippt. In der Bezugskalkulation den Fehler „Rabatt und Skonto addiert“ sichtbar machen.','offen'],
+['Skizze CAD-Platz einrichten','Die fehlenden Maße nach ASR A6 stehen inzwischen im Drehbuch LF 4, Abschnitt 5.','Übernehmen: mindestens 500 mm Sehabstand, oberste Zeile auf oder unter Augenhöhe, Fenster seitlich. Vor dem Bauen am Regeltext prüfen. Einen anderen Raum als Büro 1 nehmen.','offen'],
+['Skizze Kabelkiste','Das Skript behandelt seit dem 24.12. auch VGA, DVI, PS/2 und Klinke.','Diese vier Anschlüsse aufnehmen.','offen']
+];
 /* ===== Ausgabe ===== */
 const $=i=>document.getElementById(i),alle=[...M,...F];
 const blatt=s=>`<article class="blatt" id="${s.id}"><div class="bild">${bild(s.n,s.b)}</div><div class="text"><h3>${s.n}</h3><p class="meta">${s.m}</p><p>${s.z}</p><dl><dt>Ablauf</dt><dd>${s.a}</dd><dt>Inhalt</dt><dd>${s.i}</dd><dt>Typische Fehler</dt><dd>${s.f}</dd><dt>Umfang</dt><dd>${s.u}</dd>${s.fertig?`<dt>Stand</dt><dd><a href="${s.fertig}">Gebaut, App öffnen</a></dd>`:''}${s.o?`<dt class="offen">Offen</dt><dd class="offen">${s.o}</dd>`:''}</dl></div></article>`;
 $('mech').innerHTML=M.map(blatt).join('');$('lf4').innerHTML=F.map(blatt).join('');
+$('neu').innerHTML=NEU.map(z=>`<tr><td style="font-weight:600">${z[0]}</td>${z.slice(1).map(t=>`<td>${t}</td>`).join('')}</tr>`).join('');
+$('mangel').innerHTML=MANGEL.map(z=>`<tr><td style="font-weight:600"${z[4]?' class="offen"':''}>${z[0]}</td>${z.slice(1,4).map(t=>`<td>${t}</td>`).join('')}</tr>`).join('');
 $('folge').innerHTML=FOLGE.map(i=>{const s=alle.find(x=>x.id==i);return `<li><a href="#${i}"><b>${s.n}</b><span>${M.includes(s)?'MECH LF 1':'LF 4'}</span></a></li>`}).join('');
 $('inhalt').innerHTML=Object.entries(INHALT).map(([k,z])=>`<tr><th colspan="3" scope="colgroup" style="font-weight:600;font-size:19px;padding-top:18px">${k}</th></tr>`+z.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td><span style="background:${EH[r[2]][1]};padding:2px 8px;border-radius:3px">${EH[r[2]][0]}</span></td></tr>`).join('')).join('');
 </script>
