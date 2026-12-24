@@ -15,4 +15,4 @@ Energie-, Stoff- und Informationsfluss einer Anlage erkennen und als Pfeile in e
 
 **Bedienen:** Karte und Feld oder zwei Blöcke nacheinander anklicken, am Rechner und an der Tafel auch ziehen. Ein Klick auf einen Pfeil löscht ihn. „Englische Begriffe“ schaltet Blöcke, Karten und Flüsse um. Auf dem Handy lässt sich das Blockschaltbild seitlich schieben.
 
-**Anpassen:** Blöcke, Pfeile, Karten und Störungen stehen in `index.html` im Abschnitt „1 INHALT“. Pfeile unter `auch` gelten als richtig, werden aber nicht verlangt, zum Beispiel die Stromversorgung der Lichtschranke.
+**Anpassen:** Blöcke, Pfeile, Karten und Störungen stehen in `index.html` im Abschnitt „1 INHALT“. Pfeile unter `auch` gelten als richtig, werden aber nicht verlangt, zum Beispiel die Stromversorgung der Lichtschranke. Energie darf auch vom Netz über die Steuerung zum Motor laufen.

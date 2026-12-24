@@ -10,7 +10,9 @@ Bauteile einer Anlage im 3D-Modell mit den Farben der sechs Funktionseinheiten f
 | --- | --- | --- |
 | 1 | Akkuschrauber | 8 Bauteile, ihre Funktion steht dabei, Hinweise sofort |
 | 2 | Ständerbohrmaschine | 11 Bauteile ohne Funktion, bei Fehlern erst die Frage „Was tut das Bauteil?“, Hinweis ab dem zweiten Fehler |
-| 3 | Schiebetor | 11 Bauteile, zusätzlich ohne Erklärung an den Farben |
+| 3 | Schiebetor | 12 Bauteile, zusätzlich ohne Erklärung an den Farben |
+
+**Farben:** Antrieb grün, Energieübertragung orange, Stützen und Tragen grau, Steuerung violett, Ver- und Entsorgung braun, Arbeitseinheit türkis. Rot, Blau und Gelb bleiben den Flüssen vorbehalten.
 
 **Bedienen:** Farbe wählen, dann Bauteil im Modell oder in der Liste anklicken. Ein zweiter Klick mit derselben Farbe nimmt sie zurück. Ziehen dreht das Modell, Mausrad oder zwei Finger zoomen. Pfeiltasten, Plus und Minus gehen auch.
 

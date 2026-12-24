@@ -6,7 +6,7 @@
 <title>Stillstand</title>
 <style>
 :root{--ink:#1d262e;--ink2:#54616c;--stahl:#36434f;--stahl2:#28323b;--grund:#e4e8eb;--linie:#c3ccd3;--gut:#1d7a3a;--guth:#ddf0e2;--rot:#b3231a;--roth:#fae4e1;--rat:#fdf0d8;
---an:#e39bc4;--ue:#a9d8f3;--st:#b4dfbd;--ar:#e88d86;--re:#f2c85c;--ve:#cfb098;
+--an:#a5dba4;--ue:#ffbf7d;--st:#c2cad1;--ar:#83d9d3;--re:#cbb2ee;--ve:#c59f80;
 --schrift:Bahnschrift,"DIN Alternate","Roboto Condensed","Arial Narrow",Arial,sans-serif}
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;min-height:100vh;background:var(--grund);color:var(--ink);font:400 17px/1.35 var(--schrift)}
@@ -34,7 +34,7 @@ h2{font-size:24px;line-height:1.15;font-weight:600;text-wrap:balance}h3{font-siz
 /* Störung und Beobachtungen */
 #stifte .fall{margin:0;border-radius:0;padding:11px 18px}.beob{background:#fff;padding:9px 18px 11px 34px;list-style:disc}.beob li+li{margin-top:2px}
 .weg{display:flex;gap:18px;margin-bottom:8px;color:var(--ink2)}.weg li{padding-bottom:2px;border-bottom:3px solid transparent}.weg [aria-current]{color:var(--ink);font-weight:600;border-color:var(--ink)}
-.einh{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.einh button{text-align:left;border-radius:5px;padding:7px 12px;min-height:58px;line-height:1.15;border:3px solid transparent}.einh button:hover{border-color:#1d262e66}.einh b{font-weight:600;display:block}.einh small{font-size:15px;display:block;margin-top:2px}.einh [aria-pressed=true]{background:#e9edf0;color:var(--ink2);border-color:#b4bfc7}.einh [aria-pressed=true] b{text-decoration:line-through;text-decoration-thickness:2px}
+.einh{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.einh button{text-align:left;border-radius:5px;padding:7px 12px;min-height:58px;line-height:1.15;border:3px solid transparent}.einh button:hover{border-color:#1d262e66}.einh b{font-weight:600;display:block}.einh small{font-size:15px;display:block;margin-top:2px}.einh [aria-pressed=true]{background:#fff;color:var(--ink2);border:3px dashed #b4bfc7}.einh [aria-pressed=true] b{text-decoration:line-through;text-decoration-thickness:2px}
 .pruef{display:grid;gap:7px}.pruef button{border:2px solid var(--linie);border-radius:5px;padding:7px 14px;text-align:left;min-height:46px}.pruef button:hover:enabled{border-color:var(--ink)}.pruef button:disabled{cursor:default;color:var(--ink2)}.pruef .da{background:#f3f6f8;color:var(--ink)!important}.pruef b{display:block;font-weight:600}
 .auf mark{color:var(--ink);border-radius:4px;padding:1px 7px;-webkit-box-decoration-break:clone;box-decoration-break:clone;line-height:1.5}.wahl.zwei{grid-template-columns:repeat(2,minmax(0,1fr))}.wahl+h3{margin-top:14px}.wahl [aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:#fff}
 dl{margin:12px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 16px}dt{font-weight:600}dd{margin:0}.meld p+p,.meld ul{margin-top:5px}
@@ -90,12 +90,12 @@ table{border-collapse:collapse;width:100%;max-width:1150px}th{text-align:left;fo
      de: defekte Teile, er: Erklärung, ma: Maßnahme, la: was sich im Modell trotz Störung bewegt (1 oder Liste der Unterteile)
    ===================================================================== */
 const EH={
- an:{n:'Antriebseinheit',d:'erzeugt die Bewegung',f:'#dd6fae'},
- ue:{n:'Energieüber\u00ADtragungseinheit',d:'leitet Bewegung weiter',f:'#5db6ee'},
- ar:{n:'Arbeitseinheit',d:'erledigt die eigentliche Aufgabe',f:'#dd4f47'},
- st:{n:'Stütz- und Trageinheit',d:'hält, führt und schützt',f:'#74c586'},
- re:{n:'Steuerungs- und Regelungseinheit',d:'verarbeitet Signale',f:'#f0b52a'},
- ve:{n:'Ver- und Entsorgungseinheit',d:'führt Energie und Stoffe zu',f:'#ad7a55'}};
+ an:{n:'Antriebseinheit',d:'erzeugt die Bewegung',f:'#43ab47'},
+ ue:{n:'Energieüber\u00ADtragungseinheit',d:'leitet Bewegung weiter',f:'#f58a1f'},
+ ar:{n:'Arbeitseinheit',d:'erledigt die eigentliche Aufgabe',f:'#12b5ad'},
+ st:{n:'Stütz- und Trageinheit',d:'hält, führt und schützt',f:'#8794a0'},
+ re:{n:'Steuerungs- und Regelungseinheit',d:'verarbeitet Signale',f:'#8f5fd6'},
+ ve:{n:'Ver- und Entsorgungseinheit',d:'führt Energie und Stoffe zu',f:'#8a5a34'}};
 const ANLAGEN={
 akku:{stufe:1,n:'Akkuschrauber',frei:4,
  teile:{pack:['Akkupack','ve'],motor:['Elektromotor','an'],getr:['Planetengetriebe','ue'],kupp:['Drehmomentkupplung','ue'],futter:['Bohrfutter mit Bit','ar'],geh:['Gehäuse','st'],taster:['Drücker','re'],platine:['Elektronik','re']},
@@ -128,20 +128,20 @@ bohr:{stufe:2,n:'Ständerbohrmaschine',frei:3,
   pr:[['Düse am Schlauchende ansehen','ve','Die Düse ist mit Spänen verstopft.',['kss'],1],['Füllstand im Behälter ansehen','ve','Der Behälter ist gut gefüllt.',['kss']],['Spannung an der Pumpe messen','ve','Die Pumpe hat Spannung.',['kss']],['Drehzahl messen','ue','Die Drehzahl passt zum Bohrer.',['riem']],['Schneiden des Bohrers ansehen','ar','Die Schneiden sind scharf.',['spin']]],
   ur:[['Düse verstopft'],['Behälter leer','Das lässt sich mit einem Blick auf den Füllstand klären. Beweisen können Sie es noch nicht.'],['Pumpe ohne Strom','Die Pumpe summt. Strom hat sie.'],['Bohrer stumpf','Der Bohrer ist frisch geschliffen.'],['Drehzahl zu hoch','Die Drehzahl stimmt laut Beobachtung.']],
   de:['kss'],er:'Die Pumpe fördert, aber der Kühlschmierstoff kommt nicht durch die Düse. Der Stofffluss ist unterbrochen, nicht der Energiefluss.',ma:'Maschine ausschalten, Düse reinigen, Schlauch durchspülen.'}]},
-tor:{stufe:3,n:'Schiebetor',frei:3,
- teile:{netz:['Zuleitung und Netzteil','ve'],motor:['Elektromotor','an'],getr:['Getriebe mit Ritzel','ue'],zahn:['Zahnstange','ue'],haube:['Antriebshaube','st'],blatt:['Torflügel','ar'],schiene:['Laufrollen und Schiene','st'],pfosten:['Pfosten mit Führungsrollen','st'],kasten:['Torsteuerung','re'],licht:['Lichtschranke','re'],ampel:['Ampel und Blinkleuchte','re']},
+tor:{stufe:3,n:'Schiebetor',frei:3,vor:'Das alte Tor fuhr nur, solange jemand den Taster gedrückt hielt (Totmannbetrieb). Dieses fährt allein weiter und braucht deshalb Lichtschranke und Endschalter.',
+ teile:{netz:['Zuleitung und Netzteil','ve'],motor:['Elektromotor','an'],getr:['Getriebe mit Ritzel','ue'],zahn:['Zahnstange','ue'],haube:['Antriebshaube','st'],blatt:['Torflügel','ar'],schiene:['Laufrollen und Schiene','st'],pfosten:['Pfosten mit Führungsrollen','st'],kasten:['Torsteuerung','re'],licht:['Lichtschranke','re'],ende:['Endschalter AUF und ZU','re'],ampel:['Ampel und Blinkleuchte','re']},
  st:[
  {k:'Tor steht, Motor läuft',t:'Der Motor läuft, das Tor bleibt stehen.',b:['Die Steuerung zeigt „Tor öffnet“.','Der Motor klingt gleichmäßig.','Das Tor lässt sich von Hand leicht verschieben.','Der Torflügel ist gerade und unbeschädigt.'],la:{motor:1,getr:1},
   eh:{ve:[1,'Motor und Steuerung arbeiten, Energie ist da.'],an:[1,'Der Motor läuft gleichmäßig.'],re:[1,'Die Steuerung hat den Befehl erkannt und den Motor eingeschaltet.'],st:[1,'Das Tor lässt sich leicht schieben. Rollen, Schiene und Führung sind in Ordnung.'],ar:[1,'Der Torflügel ist unbeschädigt und beweglich.'],ue:[0,'Der Motor dreht sich, die Bewegung kommt aber nicht am Tor an. Sie geht unterwegs verloren.']},
-  pr:[['Zahnstange ansehen','ue','Zwei Halter sind lose. Die Zahnstange steht einen Finger breit vom Ritzel ab.',['zahn'],1],['Notentriegelung am Getriebe ansehen','ue','Das Getriebe ist verriegelt.',['getr']],['Ritzel beobachten','ue','Das Ritzel dreht sich mit dem Motor.',['getr']],['Spannung am Motor messen','an','Alle drei Außenleiter führen Spannung.',['motor']],['Signal der Lichtschranke prüfen','re','Die Lichtschranke meldet „Weg frei“.',['licht']]],
+  pr:[['Zahnstange ansehen','ue','Zwei Halter sind lose. Die Zahnstange steht einen Finger breit vom Ritzel ab.',['zahn'],1],['Notentriegelung am Getriebe ansehen','ue','Das Getriebe ist verriegelt.',['getr']],['Ritzel beobachten','ue','Das Ritzel dreht sich mit dem Motor.',['getr']],['Spannung am Motor messen','an','Am Motor liegen 230 V an.',['motor']],['Signal der Lichtschranke prüfen','re','Die Lichtschranke meldet „Weg frei“.',['licht']]],
   ur:[['Zahnstange hat sich gelöst'],['Getriebe ist entriegelt','Möglich wäre es. Dann dürfte sich das Ritzel nicht mit dem Motor drehen.'],['Motor defekt','Der Motor läuft gleichmäßig.'],['Laufrolle blockiert','Dann ließe sich das Tor nicht leicht von Hand schieben.'],['Lichtschranke meldet ein Hindernis','Dann würde die Steuerung den Motor gar nicht laufen lassen.']],
   de:['zahn'],er:'Das Ritzel dreht sich neben der Zahnstange. Der Energiefluss reißt zwischen beiden ab.',ma:'Anlage abschalten und gegen Einschalten sichern, Zahnstange ausrichten, Halter festschrauben, Zahnspiel prüfen.'},
  {k:'Tor schließt nicht',t:'Das Tor öffnet, schließt aber nicht mehr.',b:['Beim Öffnen läuft es ruhig und vollständig auf.','Auf „Zu“ meldet die Anzeige „Hindernis“.','In der Einfahrt steht nichts.'],la:{},
   eh:{ve:[1,'Beim Öffnen arbeitet alles, Energie ist da.'],an:[1,'Der Motor bewegt das Tor beim Öffnen ohne Mühe.'],ue:[1,'Beim Öffnen wird die Bewegung einwandfrei übertragen.'],st:[1,'Das Tor läuft ruhig, Rollen und Führung sind in Ordnung.'],ar:[1,'Der Torflügel bewegt sich vollständig und ruhig.'],re:[0,'Die Anlage könnte schließen, aber eine Information hindert sie daran.']},
-  pr:[['Linsen der Lichtschranke ansehen','re','Eine Linse ist mit Spinnweben und Schmutz bedeckt.',['licht'],1],['Signal der Lichtschranke messen','re','Sie meldet dauernd ein Hindernis.',['licht','kasten']],['Taster „Zu“ prüfen','re','Das Signal kommt in der Steuerung an.',['kasten']],['Spannung am Motor beim Öffnen messen','an','Alle drei Außenleiter führen Spannung.',['motor']],['Zahnstange ansehen','ue','Die Zahnstange sitzt fest und greift sauber ein.',['zahn']]],
+  pr:[['Linsen der Lichtschranke ansehen','re','Eine Linse ist mit Spinnweben und Schmutz bedeckt.',['licht'],1],['Signal der Lichtschranke messen','re','Sie meldet dauernd ein Hindernis.',['licht','kasten']],['Taster „Zu“ prüfen','re','Das Signal kommt in der Steuerung an.',['kasten']],['Spannung am Motor beim Öffnen messen','an','Am Motor liegen 230 V an.',['motor']],['Zahnstange ansehen','ue','Die Zahnstange sitzt fest und greift sauber ein.',['zahn']]],
   ur:[['Lichtschranke verschmutzt'],['Taster „Zu“ defekt','Dann würde die Anzeige auf den Tastendruck gar nicht reagieren.'],['Motor dreht nur in eine Richtung','Die Anzeige meldet ein Hindernis. Der Motor bekommt den Befehl zum Schließen gar nicht.'],['Zahnstange hat sich gelöst','Dann würde das Tor auch nicht öffnen.'],['Leitung der Lichtschranke gebrochen','Möglich wäre es. Beweisen können Sie es nicht, und eine einfachere Ursache ist noch offen.']],
   de:['licht'],er:'Der Lichtstrahl kommt nicht durch. Für die Steuerung sieht das genauso aus wie ein Auto in der Einfahrt.',ma:'Linsen reinigen, Lichtschranke mit einem Gegenstand testen, dann „Zu“ prüfen.'},
- {k:'Tor ruckelt',t:'Das Tor ruckelt und bleibt auf halbem Weg stehen. Die Anzeige meldet „Motor überlastet“.',b:['Motor, Ritzel und Zahnstange laufen gemeinsam an.','Auch bei entriegeltem Antrieb lässt sich das Tor nur mit viel Kraft schieben.','Der Torflügel ist gerade und streift nirgends.'],la:{motor:1,getr:1,zahn:1,blatt:1},zeit:.5,
+ {k:'Tor ruckelt',t:'Das Tor ruckelt und bleibt auf halbem Weg stehen. Die Anzeige meldet „Motor überlastet“.',b:['Motor, Ritzel und Zahnstange laufen gemeinsam an.','Auch bei entriegeltem Antrieb lässt sich das Tor nur mit viel Kraft schieben.','Der Torflügel ist gerade und streift nirgends.'],la:{motor:1,getr:1,zahn:1,blatt:1,ende:1},zeit:.5,
   eh:{ve:[1,'Auch ohne Antrieb geht das Tor schwer. An der Energiezufuhr liegt es nicht.'],an:[1,'Der Motor ist überlastet, weil das Tor schwer geht. Das ist die Folge, nicht die Ursache.'],ue:[1,'Der Antrieb ist entriegelt und das Tor geht trotzdem schwer. Getriebe und Zahnstange scheiden aus.'],re:[1,'Die Steuerung meldet die Überlast richtig. Schwergängig macht sie das Tor nicht.'],ar:[1,'Der Torflügel ist gerade und streift nicht.'],st:[0,'Das Tor geht auch ohne Antrieb schwer. Es wird also nicht mehr leicht geführt oder getragen.']},
   pr:[['Laufrollen beim Schieben beobachten','st','Die mittlere Rolle dreht sich nicht, sie schleift auf der Schiene.',['schiene'],1],['Schiene ansehen','st','Die Schiene ist sauber und gerade.',['schiene']],['Führungsrollen am Pfosten drehen','st','Alle Führungsrollen drehen sich leicht.',['pfosten']],['Strom des Motors messen','an','Der Strom liegt weit über dem Nennstrom.',['motor']],['Zahnstange und Ritzel ansehen','ue','Beide greifen sauber ineinander.',['zahn','getr']]],
   ur:[['Lager einer Laufrolle ist fest'],['Schiene verschmutzt','Möglich wäre es. Ein Blick auf die Schiene klärt das.'],['Motorwicklung defekt','Das Tor geht auch ohne Motor schwer.'],['Getriebe verschlissen','Bei entriegeltem Antrieb wirkt das Getriebe nicht mehr, das Tor geht trotzdem schwer.'],['Führungsrolle klemmt','Möglich wäre es. Prüfen Sie, ob sich die Führungsrollen drehen lassen.']],
@@ -378,14 +378,14 @@ const SCHILD_M=schild(240,150,[['3~ Mot.',16,30,26,{w:700}],['400 V  50 Hz',16,6
 const GITTER=tex(200,200,c=>{c.fillStyle='#454d54';c.beginPath();c.arc(100,100,99,0,7);c.fill();c.strokeStyle='#0b0c0d';c.lineWidth=9;for(let r=22;r<96;r+=17){c.beginPath();c.arc(100,100,r,0,7);c.stroke()}c.strokeStyle='#454d54';c.lineWidth=9;for(let i=0;i<4;i++){c.beginPath();c.moveTo(100+98*Math.cos(i*.785),100+98*Math.sin(i*.785));c.lineTo(100-98*Math.cos(i*.785),100-98*Math.sin(i*.785));c.stroke()}});
 const rot=(c,d,f)=>t=>about(c,qAxis(d,f(t)*180/Math.PI),c),schieb=(d,f)=>t=>mT(...mul(d,f(t)));
 /* Drehstrommotor. B: Welle nach +z, Flansch bei z=0, Klemmenkasten nach +y */
-function emotor(g,S,B,r,l,m,f){g.with(B,k=>{k.cyl([0,0,-l*.86],[0,0,-l*.06],r*.86,m,{seg:44});
+function emotor(g,S,B,r,l,m,f,sch=SCHILD_M){g.with(B,k=>{k.cyl([0,0,-l*.86],[0,0,-l*.06],r*.86,m,{seg:44});
   rund(k,36,(q,i)=>{if(i>5&&i<13)return;q.bx(r*.84,-r*.022,-l*.85,r,r*.022,-l*.09,m)});
   dreh(k,[0,0,-l*.1],Z_,[[0,r*.9],[l*.02,r*1.02],[l*.07,r*1.02],[l*.1,r*.8],[l*.1,r*.28],[l*.13,r*.28],[l*.13,0]],m,44);
   dreh(k,[0,0,-l*.82],neg(Z_),[[0,r*.9],[l*.01,r*1.03],[l*.13,r*1.03],[l*.18,r*.86],[l*.18,0]],C.dark,44);k.pic([-r*.8,-r*.8,-l-.02],[0,r*1.6,0],[r*1.6,0,0],GITTER);
   rund(k,4,q=>q.with(mQ(qAxis(Z_,45)),w=>schraube(w,[r*.86,0,-l*.03],Z_,r*.08)));
   k.bx(-r*.5,r*.8,-l*.62,r*.5,r*1.32,-l*.2,m,.12);k.bx(-r*.54,r*1.32,-l*.64,r*.54,r*1.42,-l*.18,C.dark,.08);for(const a of[-1,1])for(const b of[-.58,-.24])schraube(k,[a*r*.42,r*1.42,b*l],Y_,r*.06);
   k.cyl([r*.5,r*1.06,-l*.41],[r*.78,r*1.06,-l*.41],r*.15,C.black,{seg:6});
-  k.bx(r*.98,-r*.36,-l*.62,r*1.03,r*.36,-l*.26,C.steel);k.pic([r*1.035,r*.34,-l*.27],[0,0,-l*.34],[0,-r*.68,0],SCHILD_M,mat('#ffffff',.4,.4))});
+  k.bx(r*.98,-r*.36,-l*.62,r*1.03,r*.36,-l*.26,C.steel);k.pic([r*1.035,r*.34,-l*.27],[0,0,-l*.34],[0,-r*.68,0],sch,mat('#ffffff',.4,.4))});
  S({lauf:rot(tp(B,[0,0,0]),td(B,Z_),f)},k=>k.with(B,q=>{q.cyl([0,0,0],[0,0,l*.24],r*.17,C.steel,{seg:20});q.bx(-r*.04,r*.12,l*.06,r*.04,r*.2,l*.22,C.brushed)}))}
 
 /* =====================================================================
@@ -401,16 +401,17 @@ function teil(id,o,f){const g=new Geo(),p={id,ex:[0,0,0],...o,subs:[],a:0,ziel:0
 const kabel=(g,p,r=.35,m=C.black,sg=10)=>g.tube(spline(p,10),r,m,sg);
 
 /* ---------- Schiebetor ---------- */
+const SCHILD_T=schild(240,150,[['1~ Mot.',16,30,26,{w:700}],['230 V  50 Hz',16,64,22],['0,55 kW',16,94,22],['1400 1/min',16,124,22]]);
 const TW=t=>(1-Math.cos(t*.6))*6.5;
 modell('tor',{yaw:.42,pit:.24,yawE:.5,pitE:.34},()=>{
  const um=new Geo();const pf=tex(900,600,(c,w,h)=>{c.fillStyle='#e3e7e9';c.fillRect(0,0,w,h);for(let j=0;j<h/20;j++)for(let i=-1;i<w/40;i++){const x=i*40+(j%2)*20,y=j*20,f=Math.hypot((x+20)/w-.5,(y/h-.5)*1.05)*2;if(f>1)continue;const v=Math.round(205+rr(-8,8)+f*18);c.fillStyle=`rgba(${v},${v+2},${v+3},${Math.min(1,(1-f)*2.2)})`;c.fillRect(x+1,y+1,38,18)}});
  um.pic([-66,.03,-34],[132,0,0],[0,0,78],pf,mat('#ffffff',.95));um.bx(-26,0,-1.6,42,.32,1.6,C.stein);bauModell.um=um;
- teil('netz',{ex:[12,0,8],m:[40,4.5,6.6]},(g)=>{g.bx(36.6,1.4,3.6,43.4,7.4,6.4,C.lgrey,.35);g.bx(37,1.8,6.4,43,7,6.7,C.white,.12);g.pic([37.5,6.6,6.72],[5,0,0],[0,-4.4,0],tex(300,264,c=>{c.fillStyle='#f4f5f3';c.fillRect(0,0,300,264);c.fillStyle='#f0bd12';c.beginPath();c.moveTo(62,28);c.lineTo(110,112);c.lineTo(14,112);c.fill();c.strokeStyle='#111';c.lineWidth=6;c.stroke();c.fillStyle='#111';c.beginPath();c.moveTo(66,48);c.lineTo(52,82);c.lineTo(63,82);c.lineTo(57,104);c.lineTo(75,74);c.lineTo(64,74);c.fill();txt(c,'Netzteil',126,46,38,'#1d262e',{w:700});txt(c,'ein 3~ 400 V',126,90,26,'#1d262e');txt(c,'Motor  3~ 400 V',22,156,29,'#1d262e');txt(c,'Steuerung  24 V =',22,200,29,'#1d262e')}));
+ teil('netz',{ex:[12,0,8],m:[40,4.5,6.6]},(g)=>{g.bx(36.6,1.4,3.6,43.4,7.4,6.4,C.lgrey,.35);g.bx(37,1.8,6.4,43,7,6.7,C.white,.12);g.pic([37.5,6.6,6.72],[5,0,0],[0,-4.4,0],tex(300,264,c=>{c.fillStyle='#f4f5f3';c.fillRect(0,0,300,264);c.fillStyle='#f0bd12';c.beginPath();c.moveTo(62,28);c.lineTo(110,112);c.lineTo(14,112);c.fill();c.strokeStyle='#111';c.lineWidth=6;c.stroke();c.fillStyle='#111';c.beginPath();c.moveTo(66,48);c.lineTo(52,82);c.lineTo(63,82);c.lineTo(57,104);c.lineTo(75,74);c.lineTo(64,74);c.fill();txt(c,'Netzteil',126,46,38,'#1d262e',{w:700});txt(c,'ein 230 V ~',126,90,26,'#1d262e');txt(c,'Motor  230 V ~',22,156,29,'#1d262e');txt(c,'Steuerung  24 V =',22,200,29,'#1d262e')}));
   for(const x of[37.5,42.5])for(const y of[2.2,6.6])schraube(g,[x,y,6.7],Z_,.22);for(const x of[37.6,42.4])g.bx(x-.4,0,4.4,x+.4,1.5,5.4,C.zink);g.cyl([39,1.5,5],[39,.8,5],.5,C.black,{seg:12});g.cyl([41.4,1.5,5],[41.4,.8,5],.5,C.black,{seg:12});
   kabel(g,[[41.4,1,5],[42,.5,8],[46,.4,11],[52,.4,10]],.4);kabel(g,[[39,1,5],[38.4,.5,8],[34.5,.4,9.5],[31.6,.4,7.4]],.3)});
- teil('motor',{ex:[5,3,12],m:[27,5.6,5.6]},(g,S)=>{emotor(g,S,basis([0,0,-1],Y_,[-1,0,0],[22.2,3.4,5]),2.2,8.4,C.guss,t=>-TW(t)*6);g.bx(24,0,3.6,28.6,1.2,6.4,C.iron,.1);});
+ teil('motor',{ex:[5,3,12],m:[27,5.6,5.6]},(g,S)=>{emotor(g,S,basis([0,0,-1],Y_,[-1,0,0],[22.2,3.4,5]),2.2,8.4,C.guss,t=>-TW(t)*6,SCHILD_T);g.bx(24,0,3.6,28.6,1.2,6.4,C.iron,.1);});
  teil('haube',{m:[29,8.2,6.5]},(g,S)=>{
-  S({huelle:1},k=>{const q=(x,a,b,h)=>({c:[x,0,5],u:Y_,v:Z_,a:h,b,e:5});loft(k,[q(17.1,0,.1,.1),q(17.1,0,2.7,7.9),q(17.6,0,3.15,8.6),q(30.8,0,3.15,8.6),q(31.4,0,2.7,7.9),q(31.4,0,.1,.1)],C.white,-Math.PI/2,Math.PI/2,1);k.bx(17.2,.1,1.9,31.3,8.2,8.1,C.white,.7);k.pic([19.4,6.6,8.13],[5,0,0],[0,-2.2,0],schild(250,110,[['Torantrieb',18,38,38,{w:700}],['3~ 400 V   600 kg',18,80,24]],'#f0f1ef'))})});
+  S({huelle:1},k=>{const q=(x,a,b,h)=>({c:[x,0,5],u:Y_,v:Z_,a:h,b,e:5});loft(k,[q(17.1,0,.1,.1),q(17.1,0,2.7,7.9),q(17.6,0,3.15,8.6),q(30.8,0,3.15,8.6),q(31.4,0,2.7,7.9),q(31.4,0,.1,.1)],C.white,-Math.PI/2,Math.PI/2,1);k.bx(17.2,.1,1.9,31.3,8.2,8.1,C.white,.7);k.pic([19.4,6.6,8.13],[5,0,0],[0,-2.2,0],schild(250,110,[['Torantrieb',18,38,38,{w:700}],['230 V ~   600 kg',18,80,24]],'#f0f1ef'))})});
  teil('getr',{ex:[0,0,9],m:[20.4,3.2,6.8]},(g,S)=>{g.bx(17.8,.2,3.2,23,.9,7,C.zink,.1);g.bx(18.3,.9,3.4,22.2,5.2,6.6,C.alu,.35);for(let i=0;i<5;i++)g.bx(18.7+i*.72,1.2,6.6,19+i*.72,4.8,6.85,C.alu);dreh(g,[20.2,1.75,3.4],neg(Z_),[[0,1.15],[.3,1.15],[.35,.8],[.35,0]],C.brushed);for(const x of[18.6,21.9])for(const y of[1.3,4.8])schraube(g,[x,y,6.6],Z_,.22);for(const x of[18.1,22.7])for(const z of[3.6,6.6])schraube(g,[x,.9,z],Y_,.25);g.cyl([20.2,5.2,5],[20.2,5.6,5],.4,C.red,{seg:6});
   S({lauf:rot([20.2,1.75,1.7],Z_,t=>-TW(t)/1.5)},k=>{zrad(k,[20.2,1.75,1],Z_,1.75,1.5,14,C.steel,.42);k.cyl([20.2,1.75,2.4],[20.2,1.75,3.6],.5,C.steel,{seg:16})})});
  teil('zahn',{ex:[0,5,5],m:[6,3.7,2.2]},(g,S)=>{S({lauf:schieb(X_,TW)},k=>{k.bx(-21.5,3.35,1.05,24.5,4.2,2.3,C.zink,.05);const p=TAU*1.5/14;for(let i=0;i*p<45.6;i++){const x=-21.4+i*p;k.with(mT(x,0,0),q=>{const a=[0,3.36],b=[.16,2.95],c=[p*.42,2.95],d=[p*.58,3.36];q.q4([a[0],a[1],2.25],[b[0],b[1],2.25],[c[0],c[1],2.25],[d[0],d[1],2.25],C.zink);q.q4([a[0],a[1],1.1],[b[0],b[1],1.1],[c[0],c[1],1.1],[d[0],d[1],1.1],C.zink);q.q4([a[0],a[1],1.1],[b[0],b[1],1.1],[b[0],b[1],2.25],[a[0],a[1],2.25],C.zink);q.q4([b[0],b[1],1.1],[c[0],c[1],1.1],[c[0],c[1],2.25],[b[0],b[1],2.25],C.zink);q.q4([c[0],c[1],1.1],[d[0],d[1],1.1],[d[0],d[1],2.25],[c[0],c[1],2.25],C.zink)})}
@@ -432,7 +433,15 @@ modell('tor',{yaw:.42,pit:.24,yawE:.5,pitE:.34},()=>{
    S({strahl:1},k=>k.cyl([-20.2,5,5.7],[11.2,5,5.7],.07,C.strahl,{seg:8}));
    });
  teil('ampel',{m:[-30,12,6.4]},g=>{g.bx(-30.6,0,4.6,-29.4,10.5,5.8,C.zink,.1);g.bx(-31.4,10,4.3,-28.6,14.2,6.2,C.dark,.3);g.cyl([-30,12.9,6.2],[-30,12.9,6.6],.6,C.green,{seg:22});g.cyl([-30,11.3,6.2],[-30,11.3,6.6],.6,C.red,{seg:22});
-   g.cyl([-24.6,20.35,0],[-24.6,20.9,0],1.1,C.dark,{seg:24});dreh(g,[-24.6,20.9,0],Y_,[[0,.95],[1.5,.95],[2.1,.6],[2.25,0]],C.lampe,24)})});
+   g.cyl([-24.6,20.35,0],[-24.6,20.9,0],1.1,C.dark,{seg:24});dreh(g,[-24.6,20.9,0],Y_,[[0,.95],[1.5,.95],[2.1,.6],[2.25,0]],C.lampe,24)});
+ teil('ende',{m:[39.4,10.6,2.2]},(g,S)=>{g.bx(38.6,0,1,40.2,.4,2.9,C.zink,.08);g.bx(39,.4,1.5,39.8,9,2.3,C.zink,.1);
+   g.bx(38.7,8.8,-.8,40.3,11.6,2.3,C.yellow,.2);g.bx(-25.5,8.8,1.1,-23.7,11.6,2.6,C.yellow,.2);
+   g.pic([38.8,11.1,2.32],[1.4,0,0],[0,-.8,0],schild(140,80,[['AUF',70,42,44,{a:'center',w:700}]],'#ffffff'));g.pic([-25.3,11.1,2.62],[1.4,0,0],[0,-.8,0],schild(140,80,[['ZU',70,42,44,{a:'center',w:700}]],'#ffffff'));
+   kabel(g,[[39.4,8.9,2],[39.4,5,2.5],[39.2,.6,2.6],[36,.4,2.6]],.16);kabel(g,[[-24.6,8.9,2],[-24.6,4,2.2],[-24.4,.6,2.6]],.16);
+   const taste=(k,x,y,z,s)=>{k.cyl([x,y,z],[x+s*1.5,y,z],.2,C.steel,{seg:12});k.ring([x,y,z-.3],Z_,.14,.45,.6,C.dark,22)};
+   S({lauf:t=>mT(Math.max(0,TW(t)-12.4),0,0)},k=>taste(k,37.85,10.2,0,1));
+   S({lauf:t=>mT(Math.min(.5,TW(t)),0,0)},k=>taste(k,-22.65,10.2,1.8,-1));
+   S({lauf:schieb(X_,TW)},k=>{k.bx(-22.2,9.4,.5,-21.4,11,2.4,C.zink,.06)})});});
 
 /* ---------- Akkuschrauber ---------- */
 const AY=31,AT=t=>t*3.2;
@@ -523,7 +532,7 @@ const breit=matchMedia('(min-width:1001px)');
 const HG=hex('#eef1f3'),FOV=.5,ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const V3={ok:!!gl,k:null,durch:true,lauf:false,T:0,sel:[],hover:null,laeuft:false,dirty:true};
 const K={yaw:0,pit:.2,d:120,t:[0,10,0]},KZ={yaw:0,pit:.2,d:120,t:[0,10,0]};let cam=null,lst=[],frei=false;
-const LEER=[.67,.71,.74,.86],FARBE=Object.fromEntries(ELISTE.map(e=>[e,[...hex(EH[e].f),.9]]));
+const LEER=[.97,.98,.99,.9],FARBE=Object.fromEntries(ELISTE.map(e=>[e,[...hex(EH[e].f),.9]]));
 function lade(k){const m=MODELL[k];if(m.fertig)return m;for(const t of m.teile)for(const s of t.subs)Object.assign(s,upload(s.g));if(m.um)m.umU=upload(m.um);m.fertig=true;return m}
 const modellJetzt=()=>V3.k&&MODELL[V3.k];
 function passe(sofort){const m=modellJetzt();if(!m||!cv.clientWidth)return;const asp=cv.clientWidth/cv.clientHeight;if(!frei){KZ.yaw=m.yaw;KZ.pit=m.pit}
@@ -575,7 +584,7 @@ const meldung=s=>`<p class="fall">${s.t}</p><ul class="beob">${s.b.map(t=>`<li>$
 const weg=n=>['Ausschließen','Prüfen','Festlegen'].map((t,i)=>`<li ${i==n?'aria-current="step"':''}>${t}</li>`).join('');
 /* Teil 1: Einheiten ausschließen */
 function sAus(s,d){const m=d.m,zeigen=A().stufe<3||d.v>1;
- return `<h2>Welche Einheiten können nicht schuld sein?</h2><p class="auf">Streichen Sie jede Einheit, die diese Störung nach den Beobachtungen nicht verursachen kann. Ein Klick im Modell geht auch.</p><div class="einh">${ELISTE.map(e=>`<button class="${e}" data-a="aus" data-v="${e}" aria-pressed="${d.aus.includes(e)}"><b>${EH[e].n}</b>${A().stufe==1?`<small>${EH[e].d}</small>`:''}</button>`).join('')}</div>`+
+ return `<h2>Welche Einheiten können nicht schuld sein?</h2><p class="auf">Streichen Sie jede Einheit, die diese Störung nach den Beobachtungen nicht verursachen kann. Ein Klick im Modell geht auch.</p>${A().vor&&!D().s&&!m?`<p class="auf">${A().vor}</p>`:''}<div class="einh">${ELISTE.map(e=>`<button class="${e}" data-a="aus" data-v="${e}" aria-pressed="${d.aus.includes(e)}"><b>${EH[e].n}</b>${A().stufe==1?`<small>${EH[e].d}</small>`:''}</button>`).join('')}</div>`+
  (m?`<div class="meld halt" role="status">${m.zu.length?`<p><b>${m.zu.length==1?'Eine Einheit ist':m.zu.length+' Einheiten sind'} zu Unrecht gestrichen.</b>${zeigen?'':' Lesen Sie die Beobachtungen noch einmal.'}</p>`:''}${m.fehlt.length?`<p><b>${m.fehlt.length==1?'Eine Einheit':m.fehlt.length+' Einheiten'} können Sie noch ausschließen.</b></p>`:''}${zeigen?`<ul>${[...m.zu,...m.fehlt].slice(0,3).map(e=>`<li><b>${EH[e].n}:</b> ${s.eh[e][1]}</li>`).join('')}</ul>`:''}</div>`:'')+
  `<div class="tun">${knopf('fest1','Auswahl prüfen','haupt',d.aus.length?'':'disabled')}<span>${d.aus.length} von 6 gestrichen</span></div>`}
 /* Teil 2: Prüfungen */
